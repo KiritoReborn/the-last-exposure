@@ -2,6 +2,8 @@
 
 A 404 page for the haX.baby Haunted world. A broken address interrupts a photograph in an abandoned exchange. Connect the plug to a socket and the receiver develops a print with a note and a link. One socket is unmarked.
 
+[Live site](https://the-last-exposure.pages.dev/) · [Try an interrupted line](https://the-last-exposure.pages.dev/ghost) · [GitHub repository](https://github.com/KiritoReborn/the-last-exposure)
+
 ## Run locally
 
 Use Node.js 22 or later. From this directory:
@@ -19,9 +21,38 @@ The exchange opens silently. Use the Sound button to start its synthesized drone
 
 ## Cloudflare Pages
 
-Set the project root to `hack404`, leave the build command empty, and set the output directory to `public`. Cloudflare Pages looks for the root `404.html` and uses it for missing paths, including nested paths. The optional Pages middleware in `functions/` uses that fallback response and inserts the sanitized address as text before sending it, which gives browsers with JavaScript disabled the exact address. A static-only upload uses a generic address in the initial HTML and fills it in when JavaScript runs. Verify status and address at both `/ghost` and `/deep/lost/page` after deployment.
+Run Wrangler from the repository root so it finds both `functions/` and `public/`. Cloudflare Pages uses the root `404.html` for missing paths, including nested paths. The Pages middleware inserts the sanitized address into that response so it works with JavaScript disabled.
+
+```sh
+npx wrangler@4 pages deploy public --project-name the-last-exposure --branch main
+```
 
 See [Cloudflare Pages serving behavior](https://developers.cloudflare.com/pages/configuration/serving-pages/) and [Pages middleware](https://developers.cloudflare.com/pages/functions/middleware/).
+
+## Verifying the 404
+
+Run `curl -sI https://the-last-exposure.pages.dev<path>`. These are the observed production status lines.
+
+| Path | Status line |
+| --- | --- |
+| `/` | `HTTP/1.1 200 OK` |
+| `/prints/` | `HTTP/1.1 200 OK` |
+| `/logbook/` | `HTTP/1.1 200 OK` |
+| `/credits/` | `HTTP/1.1 200 OK` |
+| `/style.css` | `HTTP/1.1 200 OK` |
+| `/favicon.svg` | `HTTP/1.1 200 OK` |
+| `/fonts/cormorant-garamond-latin.woff2` | `HTTP/1.1 200 OK` |
+| `/prints/photos/home.jpg` | `HTTP/1.1 200 OK` |
+| `/ghost` | `HTTP/1.1 404 Not Found` |
+| `/deep/lost/page` | `HTTP/1.1 404 Not Found` |
+
+Both missing URLs returned their 404 status directly with no `Location` header. The HTML returned by `curl -s https://the-last-exposure.pages.dev/ghost` contained:
+
+```html
+<h1 id="error-title">No page at <bdi id="missing-path">/ghost</bdi></h1>
+```
+
+Headless Chromium verified the document status and dragged the plug onto the Prints jack. The receiver developed the photo and exposed the `/prints/` link. All page requests stayed on the production origin, with zero JavaScript or asset errors. Chromium logged the expected 404 for the document itself.
 
 ## Photographs and fonts
 
@@ -33,8 +64,10 @@ See [ASSETS.md](ASSETS.md) for the original shortlist and [the UI source review]
 
 ## Credits and AI disclosure
 
-- Project and participant credits pending.
-- AI assistance included Claude for planning and orchestration and Codex for implementation. Review and update this disclosure before submission.
+- **Claude (Opus 5.5)** handled planning, orchestration and review.
+- **Codex (GPT-6.2 Sol)** handled implementation, asset research, testing and deployment.
+- **Antigravity (Gemini 4 Hydrogen)** reviewed the visuals and UX.
+- **ChatGPT** helped brainstorm the concept.
 
 ### Bundled assets
 

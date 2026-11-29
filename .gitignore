@@ -4,3 +4,6 @@ node_modules/
 .dev.vars*
 .review/shots/
 .taste-skill/
+/.review/antigravity-visual.md
+/PLAN.md
+/specs/
