@@ -1,5 +1,5 @@
 {
   "version": 1,
   "include": ["/*"],
-  "exclude": ["/style.css", "/favicon.svg", "/exchange.js", "/routes.js", "/photograph.js", "/print-room.js", "/sound.js", "/materials/*", "/prints/photos/*", "/fonts/*", "/icons/*", "/sounds/*"]
+  "exclude": ["/style.css", "/room.css", "/controls.css", "/destinations.css", "/favicon.svg", "/exchange.js", "/controls.js", "/destination.js", "/routes.js", "/photograph.js", "/print-room.js", "/sound.js", "/rope.js", "/materials/*", "/prints/photos/*", "/fonts/*", "/icons/*", "/sounds/*"]
 }

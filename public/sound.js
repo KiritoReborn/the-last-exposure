@@ -8,6 +8,7 @@ export function createSound(toggle) {
   let noise;
   let motor;
   let activation = 0;
+  let lastRustle = -1;
   const text = toggle.querySelector('span') ?? toggle;
   try { preferred = localStorage.getItem(preferenceKey) === 'on'; } catch {}
 
@@ -81,6 +82,8 @@ export function createSound(toggle) {
       if (id !== activation || context.state !== 'running') return false;
       master.gain.setTargetAtTime(.52, context.currentTime, .08);
       playing = true;
+      texture({ frequency: 740, gain: .058, duration: .29 });
+      tone('triangle', 118, master, .035, .25, 102);
       label();
       return true;
     } catch {
@@ -110,9 +113,31 @@ export function createSound(toggle) {
 
   label();
   return {
-    async connect(reduced, stillCurrent) {
-      if (!playing && (!preferred || !await start())) return;
-      if (!stillCurrent()) return;
+    mechanism(kind) {
+      if (!playing) return;
+      const cues = {
+        guard: [540, .07, .08, 330],
+        power: [178, .13, .16, 80],
+        ring: [320, .065, .21, 230],
+        detent: [680, .07, .07, 380],
+        patch: [216, .085, .15, 57],
+        lever: [140, .12, .19, 52],
+        release: [115, .07, .12, 65],
+        denied: [106, .035, .17, 74],
+      };
+      const [frequency, gain, duration, slide] = cues[kind];
+      tone('triangle', frequency, master, gain, duration, slide);
+      if (kind === 'ring') {
+        for (let i = 0; i < 4; i++) texture({ frequency: 920, gain: .045, duration: .067, delay: i * .13 });
+      }
+    },
+    rustle() {
+      if (!playing || context.currentTime - lastRustle < .12) return;
+      lastRustle = context.currentTime;
+      texture({ frequency: 680, gain: .038, duration: .14 });
+    },
+    connect(reduced) {
+      if (!playing) return;
       motor?.();
       motor = null;
       tone('sine', 210, master, .19, .15, 55);

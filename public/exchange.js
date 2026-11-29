@@ -1,6 +1,8 @@
 import { addressSize, matchRoute, routes, sanitizePath, secret } from './routes.js';
 import { drawExposure, hash, loadPhoto } from './photograph.js';
 import { createSound } from './sound.js';
+import { makeRope } from './rope.js';
+import { makeConsole } from './controls.js';
 
 const rawPath = window.location.pathname;
 const address = document.querySelector('#missing-path');
@@ -9,7 +11,7 @@ const segments = displayPath.match(/[^/]*\/|[^/]+$/g) ?? [];
 address.replaceChildren();
 for (const segment of segments) {
   address.append(segment);
-  if (segment.endsWith('/')) address.append(document.createElement('wbr'));
+  if (segment !== '/' && segment.endsWith('/')) address.append(document.createElement('wbr'));
 }
 address.closest('h1').className = addressSize(displayPath);
 
@@ -17,30 +19,69 @@ const bench = document.querySelector('#workbench');
 const print = document.querySelector('#photograph');
 const note = document.querySelector('#print-note');
 const destination = document.querySelector('#destination');
+const reset = document.querySelector('#reset-line');
 const status = document.querySelector('#line-status');
+const dispatch = document.querySelector('#dispatch-text');
+const shortcut = document.querySelector('#quick-connect');
 const plug = document.querySelector('#plug');
 const grommet = document.querySelector('.grommet');
 const cradle = document.querySelector('.cradle');
+const board = document.querySelector('.board');
 const sockets = [...document.querySelectorAll('.socket')];
 const paths = [...document.querySelectorAll('#cord path')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const compact = matchMedia('(max-width: 675px)');
 const toggle = document.querySelector('#sound-toggle');
 const sound = createSound(toggle);
 toggle.hidden = false;
+const ticket = document.querySelector('[data-ticket]');
+const typed = ticket.querySelector('.typed-ticket');
+const opening = new AbortController();
+let typeFrame = 0;
+let startedTyping;
+const ticketText = Array.from(`No page at ${displayPath}`);
+function skipOpening() {
+  opening.abort();
+  cancelAnimationFrame(typeFrame);
+  delete document.body.dataset.opening;
+  delete ticket.dataset.typing;
+  typed.textContent = '';
+}
+function typeTicket(now) {
+  startedTyping ??= now;
+  const elapsed = now - startedTyping;
+  const characters = Math.floor(Math.max(0, elapsed - 445) / 12);
+  if (characters < ticketText.length) typed.textContent = ticketText.slice(0, characters).join('');
+  else delete ticket.dataset.typing;
+  if (elapsed < 2450) typeFrame = requestAnimationFrame(typeTicket);
+  else skipOpening();
+}
+if (!reduced.matches) {
+  document.body.dataset.opening = '';
+  ticket.dataset.typing = '';
+  const options = { capture: true, passive: true, signal: opening.signal };
+  for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(type, skipOpening, options);
+  typeFrame = requestAnimationFrame(typeTicket);
+}
 
 const match = matchRoute(rawPath);
 const suggested = sockets.find((socket) => socket.dataset.route === (match ?? 'home'));
-const suggestion = suggested.querySelector('.suggestion');
-suggestion.textContent = match ? 'closest match' : 'suggested';
-suggestion.hidden = false;
+const suggestion = match ? 'Closest match' : 'Suggested line';
+const quickRoute = document.querySelector('#quick-route');
+quickRoute.textContent = `${suggestion}: ${routes[suggested.dataset.route].label}`;
+suggested.setAttribute('aria-describedby', quickRoute.id);
 suggested.classList.add('is-suggested');
+shortcut.hidden = false;
 
 let haunted = false;
 try {
   const key = 'forgotten-exchange.visits';
-  const visits = Math.min(3, (Number(localStorage.getItem(key)) || 0) + 1);
+  const visits = Math.min(999999, (Math.max(0, Number(localStorage.getItem(key))) || 0) + 1);
   haunted = visits >= 3;
   localStorage.setItem(key, String(visits));
+  const visitNote = document.querySelector('#visit-note');
+  visitNote.textContent = visits === 1 ? 'First call on this line.' : `Call received again. This ledger has counted ${visits} visits.`;
+  visitNote.hidden = false;
 } catch {
   // Storage can be disabled without disabling the receiver.
 }
@@ -52,27 +93,58 @@ let cue;
 let timer;
 let finishReception;
 let revision = 0;
+let revealControls = false;
 let cordFrame = 0;
 let cordTarget;
 let tip;
 let origin;
+let bounds;
+let settleUntil = 0;
+const rope = makeRope();
 const photos = new Map();
 const seed = hash(rawPath);
 const initial = { seed, scene: routes.home.scene, partial: true, haunted };
-drawExposure(print, initial);
+function announce(message, strip = message) {
+  dispatch.textContent = strip;
+  status.textContent = message;
+}
+function clearDestination() {
+  destination.hidden = true;
+  destination.removeAttribute('href');
+  destination.textContent = '';
+}
+function fadeExposure(paint) {
+  if (reduced.matches) { paint(); return; }
+  print.parentElement.querySelector('.prior-exposure')?.remove();
+  const before = print.cloneNode();
+  before.removeAttribute('id');
+  before.removeAttribute('role');
+  before.removeAttribute('aria-label');
+  before.className = 'prior-exposure';
+  before.setAttribute('aria-hidden', 'true');
+  before.getContext('2d').drawImage(print, 0, 0);
+  print.parentElement.append(before);
+  paint();
+  before.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320 }).finished.then(() => before.remove(), () => before.remove());
+}
+const panel = makeConsole({ bench, reduced, sound, announce, onPrint: () => receive(), onPowerOff: () => disconnect() });
+announce(`${quickRoute.textContent}. Waiting for main power.`, `${quickRoute.textContent}. Power off.`);
 bench.hidden = false;
+document.querySelector('.directory details').open = false;
+document.documentElement.classList.remove('exchange-js');
+drawExposure(print, initial);
 
 const loadingHome = loadPhoto('home').then((image) => {
   if (image) photos.set('home', image);
-  if (image && revision === 0) drawExposure(print, { ...initial, image });
-});
-loadingHome.then(() => {
-  for (const key of [...Object.keys(routes), 'secret']) {
-    if (key === 'home') continue;
-    loadPhoto(key).then((image) => {
-      if (image) photos.set(key, image);
-    });
+  if (image && revision === 0) {
+    const paint = () => drawExposure(print, { ...initial, image });
+    if (performance.now() > 750) fadeExposure(paint);
+    else paint();
   }
+});
+// Start the suggested image after the first exposure. Other lines load on demand.
+loadingHome.then(() => loadPhoto(suggested.dataset.route)).then((image) => {
+  if (image) photos.set(suggested.dataset.route, image);
 });
 
 function center(element, space) {
@@ -94,41 +166,40 @@ function drawCord(now = performance.now()) {
   const radians = tip.angle * Math.PI / 180;
   const tail = 62 * tip.scale;
   const end = { x: tip.x - tail * Math.cos(radians), y: tip.y - tail * Math.sin(radians) };
-  const dx = end.x - origin.x;
-  const dy = end.y - origin.y;
-  const swaying = !active && !drag && !reduced.matches && !document.hidden;
-  const sag = Math.max(38, Math.min(107, Math.hypot(dx, dy) * .36)) +
-    (swaying ? Math.sin(now / 1150) * 2.8 : 0);
-  const low = Math.max(origin.y, end.y) + sag;
-  const lead = Math.max(24, Math.min(82, sag));
-  const shape = `M ${origin.x} ${origin.y} C ${origin.x + dx * .27} ${low}, ${end.x - Math.cos(radians) * lead} ${end.y - Math.sin(radians) * lead + sag * .55}, ${end.x} ${end.y}`;
+  const shape = rope(origin, end, bounds.width, bounds.floor, reduced.matches, compact.matches && !drag);
   for (const path of paths) path.setAttribute('d', shape);
   plug.style.transform = `translate(${tip.x - 66}px, ${tip.y - 23}px) rotate(${tip.angle}deg) scaleX(${tip.scale})`;
-  if (swaying && !cordFrame) cordFrame = requestAnimationFrame(drawCord);
+  if (!reduced.matches && !document.hidden && !cordFrame && (drag || now < settleUntil)) {
+    cordFrame = requestAnimationFrame(drawCord);
+  }
 }
 
 function moveCord() {
-  const bounds = bench.getBoundingClientRect();
+  const rect = bench.getBoundingClientRect();
   const space = {
-    left: bounds.left + bench.clientLeft,
-    top: bounds.top + bench.clientTop,
+    left: rect.left + bench.clientLeft,
+    top: rect.top + bench.clientTop,
     width: bench.clientWidth,
     height: bench.clientHeight,
   };
+  space.floor = compact.matches ? board.getBoundingClientRect().bottom - space.top - 11 : space.height - 8;
+  bounds = space;
+  settleUntil = performance.now() + 1050;
   origin = center(grommet, space);
   const target = drag ? hover : active;
   if (target) {
-    cordTarget = { ...center(target.querySelector('.jack'), space), angle: -52, scale: .84 };
+    const jack = center(target.querySelector('.jack'), space);
+    cordTarget = { ...jack, angle: jack.x - origin.x < 80 ? -105 : -61, scale: .80 };
   } else if (drag) {
     cordTarget = {
       x: Math.max(0, Math.min(space.width, drag.x - space.left)),
       y: Math.max(0, Math.min(space.height + 30, drag.y - space.top)),
-      angle: -19,
+      angle: drag.angle,
       scale: 1,
     };
   } else {
     const dock = center(cradle, space);
-    cordTarget = { x: dock.x + 33, y: dock.y - 3, angle: -4, scale: 1 };
+    cordTarget = { x: dock.x + 30, y: dock.y - 3, angle: -4, scale: 1 };
   }
   if (reduced.matches && cordFrame) {
     cancelAnimationFrame(cordFrame);
@@ -140,11 +211,44 @@ function moveCord() {
 function changeState(state) {
   bench.dataset.state = state;
   document.body.dataset.state = state;
+  panel.refresh();
 }
 
-function connect(socket, fromKeyboard = false) {
+function connect(socket, auto = false, restore = false, showActions = false) {
+  const key = socket.dataset.route;
+  panel.stopShortcut();
+  if (!panel.canPatch(key, auto)) { moveCord(); return; }
+  skipOpening();
   clearTimeout(timer);
   clearTimeout(cue);
+  finishReception = null;
+  revealControls = showActions;
+  ++revision;
+  active = socket;
+  for (const choice of sockets) {
+    choice.setAttribute('aria-pressed', String(choice === active));
+    choice.classList.remove('is-striking');
+  }
+  clearDestination();
+  reset.hidden = false;
+  bench.dataset.phase = '';
+  changeState('patched');
+  const automatic = panel.patched(key, auto);
+  panel.refresh();
+  moveCord();
+  loadPhoto(key).then((image) => { if (image) photos.set(key, image); });
+  announce(`Line connected to ${key === 'secret' ? 'the unmarked jack' : routes[key].label}. Pull Print to receive the photograph.`);
+  if (!restore) sound.mechanism('patch');
+  if (automatic) receive(restore);
+  else if (!reduced.matches) {
+    socket.classList.add('is-striking');
+    bench.dataset.phase = 'patch';
+  }
+}
+
+function receive(restore = false) {
+  if (!active || bench.dataset.state !== 'patched') return;
+  const socket = active;
   const current = ++revision;
   const key = socket.dataset.route;
   const last = key === 'secret';
@@ -157,16 +261,7 @@ function connect(socket, fromKeyboard = false) {
     drawExposure(print, { ...exposure, image: renderedImage });
   };
 
-  active = socket;
-  for (const choice of sockets) {
-    choice.setAttribute('aria-pressed', String(choice === active));
-    choice.classList.remove('is-striking');
-  }
-  destination.hidden = true;
-  status.textContent = last ? 'Receiving on the unmarked line.' : `Receiving from ${line.label}.`;
-  bench.dataset.phase = '';
-  changeState('interrupted');
-  moveCord();
+  announce(last ? 'Receiving on the unmarked line.' : `Receiving from ${line.label}.`);
 
   const complete = () => {
     clearTimeout(cue);
@@ -178,21 +273,28 @@ function connect(socket, fromKeyboard = false) {
     print.setAttribute('aria-label', last ? 'The missing operator’s last photograph.' : `A developed photograph from ${line.label}.`);
     if (!last) {
       destination.href = line.href;
-      destination.textContent = `Go to ${line.label}`;
+      destination.textContent = `Go to ${line.label.replace(/^The /, 'the ')}`;
       destination.hidden = false;
     }
+    reset.hidden = false;
     bench.dataset.phase = '';
     changeState('ready');
-    sound.complete();
-    status.textContent = last ? `Last print received. ${line.note}` : `Print received. ${line.note} Go to ${line.label} is beside the print.`;
-    if (fromKeyboard && !last && document.activeElement === socket) destination.focus();
+    if (!restore) sound.complete();
+    announce(last ? `Last print received. ${line.note} Plug another line to continue.` : `Print received. ${line.note} The destination key is ready.`,
+      last ? 'Last print received. Plug another line.' : 'Print complete. Destination ready.');
+    if (compact.matches && revealControls) {
+      const action = last ? reset : destination;
+      if (action.getBoundingClientRect().bottom > innerHeight) action.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'instant' : 'smooth' });
+    }
   };
 
-  sound.connect(reduced.matches, () => current === revision);
-  if (reduced.matches) {
+  if (!restore) sound.connect(reduced.matches);
+  if (reduced.matches || restore) {
     complete();
   } else {
     // Commit the reset so switching sockets restarts the discharge and feed.
+    bench.dataset.phase = '';
+    socket.classList.remove('is-striking');
     void bench.offsetHeight;
     socket.classList.add('is-striking');
     changeState('receiving');
@@ -209,16 +311,23 @@ function connect(socket, fromKeyboard = false) {
 
   loadPhoto(key).then((found) => {
     if (found) photos.set(key, found);
-    if (current === revision && phase === 'complete' && found && renderedImage !== found) paint();
+    if (current !== revision || phase !== 'complete' || !found || renderedImage === found) return;
+    fadeExposure(paint);
   });
 }
 
 function socketAt(event) {
-  return sockets.find((socket) => {
-    const bounds = socket.getBoundingClientRect();
-    return event.clientX >= bounds.left && event.clientX <= bounds.right &&
-      event.clientY >= bounds.top && event.clientY <= bounds.bottom;
-  }) ?? null;
+  let nearest = null;
+  let limit = event.pointerType === 'touch' ? 42 : 40;
+  for (const socket of sockets) {
+    const jack = socket.querySelector('.jack').getBoundingClientRect();
+    const distance = Math.hypot(event.clientX - jack.left - jack.width / 2, event.clientY - jack.top - jack.height / 2);
+    if (distance < limit) {
+      nearest = socket;
+      limit = distance;
+    }
+  }
+  return nearest;
 }
 
 function markDropTarget(socket) {
@@ -232,28 +341,37 @@ plug.addEventListener('pointerdown', (event) => {
   if (drag || event.button !== 0) return;
   event.preventDefault();
   plug.setPointerCapture(event.pointerId);
-  drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  const stay = active;
+  if (stay) disconnect();
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, angle: tip?.angle ?? -20, ignore: stay };
   bench.classList.add('is-dragging');
-  markDropTarget(socketAt(event));
+  sound.rustle();
+  markDropTarget(stay ? null : socketAt(event));
   moveCord();
 });
 
 plug.addEventListener('pointermove', (event) => {
   if (drag?.id !== event.pointerId) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  drag.angle = Math.max(-70, Math.min(30, .68 * drag.angle + .32 * (-20 + dy * .65 - dx * .2)));
   drag.x = event.clientX;
   drag.y = event.clientY;
-  markDropTarget(socketAt(event));
+  sound.rustle();
+  const next = socketAt(event);
+  if (next !== drag.ignore) drag.ignore = null;
+  markDropTarget(next === drag.ignore ? null : next);
   moveCord();
 });
 
 function endDrag(event) {
   if (drag?.id !== event.pointerId) return;
+  const ignored = drag.ignore;
   drag = null;
   bench.classList.remove('is-dragging');
   const socket = event.type === 'pointerup' ? socketAt(event) : null;
   markDropTarget(null);
-  if (socket) {
-    socket.focus({ preventScroll: true });
+  if (socket && socket !== ignored) {
     connect(socket);
   } else {
     moveCord();
@@ -261,12 +379,64 @@ function endDrag(event) {
 }
 
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) plug.addEventListener(type, endDrag);
-for (const socket of sockets) socket.addEventListener('click', (event) => connect(socket, event.detail === 0));
-new ResizeObserver(moveCord).observe(bench);
-document.querySelector('.board').addEventListener('animationend', moveCord);
+for (const socket of sockets) socket.addEventListener('click', (event) => connect(socket, event.detail === 0 && panel.keyboardBypass(), false, event.detail > 0));
+shortcut.addEventListener('click', (event) => {
+  skipOpening();
+  if (active) disconnect();
+  panel.runShortcut(suggested.dataset.route, () => connect(suggested, true, false, event.detail > 0));
+});
+function disconnect() {
+  ++revision;
+  clearTimeout(timer);
+  clearTimeout(cue);
+  finishReception = null;
+  active = null;
+  try { if (history.state?.exposure) history.replaceState(null, ''); } catch {}
+  for (const socket of sockets) {
+    socket.setAttribute('aria-pressed', 'false');
+    socket.classList.remove('is-striking');
+  }
+  clearDestination();
+  reset.hidden = true;
+  note.textContent = 'Transmission interrupted.';
+  print.setAttribute('aria-label', 'A partially received photograph of the exchange.');
+  drawExposure(print, { ...initial, image: photos.get('home') });
+  print.parentElement.querySelector('.prior-exposure')?.remove();
+  bench.dataset.phase = '';
+  changeState('interrupted');
+  panel.patched('');
+  sound.mechanism('release');
+  announce('Line disconnected. Choose another socket.');
+  moveCord();
+}
+reset.addEventListener('click', () => {
+  disconnect();
+  suggested.focus();
+});
+destination.addEventListener('click', (event) => {
+  try { history.replaceState({ exposure: active?.dataset.route }, ''); } catch {}
+  if (reduced.matches || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
+  event.preventDefault();
+  const next = destination.href;
+  document.body.classList.add('leaving-room');
+  setTimeout(() => location.assign(next), 390);
+});
+addEventListener('pageshow', () => document.body.classList.remove('leaving-room'));
+const resize = new ResizeObserver(() => {
+  if (!drag) tip = null;
+  moveCord();
+});
+resize.observe(bench);
+resize.observe(board);
+board.addEventListener('animationend', moveCord);
 document.addEventListener('visibilitychange', moveCord);
 reduced.addEventListener('change', () => {
-  if (reduced.matches) finishReception?.();
+  if (reduced.matches) {
+    skipOpening();
+    finishReception?.();
+  }
   moveCord();
 });
 moveCord();
+const recovered = sockets.find((socket) => socket.dataset.route === history.state?.exposure);
+if (recovered) connect(recovered, true, true);

@@ -7,16 +7,31 @@
   <meta name="theme-color" content="#12090c">
   <title>Line interrupted · The Forgotten Exchange</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/caveat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/room.css">
+  <link rel="stylesheet" href="/controls.css">
+  <script>document.documentElement.classList.add('exchange-js');</script>
   <script src="/exchange.js" type="module"></script>
 </head>
-<body class="error-page">
+<body class="error-page room-page">
   <main class="shell">
+    <div class="pendant" aria-hidden="true"><i></i><b></b></div>
+    <div class="room-beam" aria-hidden="true"></div>
+    <div class="opening-shade" aria-hidden="true"></div>
     <header class="mast">
-      <h1 id="error-title">No page at <bdi id="missing-path">this address</bdi></h1>
+      <div class="ticket-machine">
+        <div class="ticket" data-ticket>
+          <h1 id="error-title">No page at <bdi id="missing-path">this address</bdi></h1>
+          <span class="typed-ticket" aria-hidden="true"></span>
+        </div>
+      </div>
       <div class="mast-controls">
         <a class="home-link" href="/">Home <span aria-hidden="true">↗</span></a>
         <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" hidden><span>Sound off</span></button>
+        <button id="quick-connect" class="quick-connect" type="button" aria-describedby="quick-route" hidden>Connect me</button>
+        <span id="quick-route" class="sr-only"></span>
       </div>
       <p>The line went dead before the photograph came through.</p>
     </header>
@@ -36,7 +51,6 @@
             </div>
             <figcaption>
               <span id="print-note">Transmission interrupted.</span>
-              <a id="destination" href="/" hidden></a>
             </figcaption>
           </figure>
         </div>
@@ -46,30 +60,70 @@
         <span class="fasteners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <header class="board-heading">
           <h2 id="board-title">The switchboard</h2>
-          <p>Drag the plug or select a socket.</p>
+          <p>Operate the board or tap a socket to connect.</p>
         </header>
+        <div class="instrument-panel" role="group" aria-label="Line instruments">
+          <div class="meters">
+            <div class="meter"><i aria-hidden="true"></i><span>Bus</span><span class="sr-only meter-value">0 percent</span></div>
+            <div class="meter"><i aria-hidden="true"></i><span>Line</span><span class="sr-only meter-value">0 percent</span></div>
+            <div class="meter"><i aria-hidden="true"></i><span>Signal</span><span class="sr-only meter-value">0 percent</span></div>
+          </div>
+          <p class="teletype"><span aria-hidden="true">EXCH&gt; </span><span id="dispatch-text">Waiting for main power.</span></p>
+        </div>
+        <div class="power-bay">
+          <div class="power-control">
+            <button id="power-guard" type="button" aria-label="Main power guard" aria-pressed="false"><i aria-hidden="true"></i><span>Guard</span></button>
+            <button id="main-power" type="button" aria-pressed="false" aria-disabled="true"><i aria-hidden="true"></i><span>Main power</span></button>
+          </div>
+          <button id="ring-crank" type="button" aria-label="Ring crank" aria-pressed="false" aria-disabled="true"><i aria-hidden="true"></i><span>Ring</span></button>
+          <label class="selector">
+            <i aria-hidden="true"></i><span>Line selector</span>
+            <select id="line-selector" aria-disabled="true">
+              <option value="">Choose</option>
+              <option value="home">Front desk</option>
+              <option value="prints">Prints</option>
+              <option value="logbook">Logbook</option>
+              <option value="credits">Credits</option>
+            </select>
+          </label>
+        </div>
         <div class="sockets">
           <button class="socket" type="button" data-route="home" aria-pressed="false">
-            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Front desk</span><span class="suggestion" hidden></span>
+            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Front desk</span>
           </button>
           <button class="socket" type="button" data-route="prints" aria-pressed="false">
-            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Prints</span><span class="suggestion" hidden></span>
+            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Prints</span>
           </button>
           <button class="socket" type="button" data-route="logbook" aria-pressed="false">
-            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Logbook</span><span class="suggestion" hidden></span>
+            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Logbook</span>
           </button>
           <button class="socket" type="button" data-route="credits" aria-pressed="false">
-            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Credits</span><span class="suggestion" hidden></span>
+            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Credits</span>
+          </button>
+        </div>
+        <div class="archive-jacks" role="group" aria-label="Retired lines">
+          <div class="retired"><span class="engraving">Quay</span><i class="jack"></i></div>
+          <div class="retired"><span class="engraving">Wren St</span><i class="jack"></i></div>
+          <div class="retired"><span class="engraving">Ferry</span><i class="jack"></i></div>
+          <div class="retired"><span class="engraving">Pier</span><i class="jack"></i></div>
+          <div class="retired"><span class="engraving">Glass</span><i class="jack"></i></div>
+          <div class="retired"><span class="engraving">Broad Ln</span><i class="jack"></i></div>
+          <div class="retired"><span class="engraving">Harbour</span><i class="jack"></i></div>
+          <button class="socket secret" type="button" data-route="secret" aria-label="Unmarked socket" aria-pressed="false">
+            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span>
           </button>
         </div>
         <div class="board-foot">
           <span class="grommet" aria-hidden="true"></span>
           <span class="cradle" aria-hidden="true"></span>
-          <button class="socket secret" type="button" data-route="secret" aria-label="Unmarked socket" aria-pressed="false">
-            <span class="jack" aria-hidden="true"></span>
-          </button>
+          <button id="print-lever" class="key-test" type="button" aria-label="Print lever" aria-disabled="true"><i aria-hidden="true"></i> Print</button>
         </div>
       </section>
+
+      <div class="receiver-actions">
+        <a id="destination" hidden></a>
+        <button id="reset-line" type="button" hidden>Plug another line</button>
+      </div>
 
       <svg id="cord" class="cord" aria-hidden="true">
         <path id="cord-shadow" class="cord-shadow"></path>
@@ -82,14 +136,22 @@
       <p id="line-status" class="sr-only" role="status" aria-live="polite"></p>
     </div>
 
+    <aside class="desk-ledger">
+      <a href="/logbook/">Operator’s logbook</a>
+      <p>The last call came from a room with no door. I left the receiver running.</p>
+      <p id="visit-note" hidden></p>
+    </aside>
+
     <nav class="directory" aria-labelledby="directory-title">
-      <h2 id="directory-title">Pages you can reach</h2>
-      <ul>
-        <li><a href="/">Front desk</a></li>
-        <li><a href="/prints/">Developed prints</a></li>
-        <li><a href="/logbook/">The logbook</a></li>
-        <li><a href="/credits/">Credits</a></li>
-      </ul>
+      <details open>
+        <summary id="directory-title">Pages you can reach</summary>
+        <ul>
+          <li><a href="/">Front desk</a></li>
+          <li><a href="/prints/">Developed prints</a></li>
+          <li><a href="/logbook/">The logbook</a></li>
+          <li><a href="/credits/">Credits</a></li>
+        </ul>
+      </details>
     </nav>
   </main>
 </body>

@@ -3,25 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12090c">
   <title>The logbook · The Forgotten Exchange</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/destinations.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/destination.js" type="module"></script>
 </head>
-<body>
-  <main class="shell static-page">
-    <header class="mast">
-      <h1>The logbook</h1>
-      <a class="home-link" href="/">Home <span aria-hidden="true">↗</span></a>
-      <p>The last entry is in the operator’s hand.</p>
-    </header>
-    <section class="static-slip">
-      <h2>Closing shift</h2>
-      <p>I disconnected the stairwell after the first print. The receiver took another exposure anyway.</p>
-      <p>Leave the lamp on. Someone may still be sending.</p>
-    </section>
-    <nav class="directory" aria-label="Exchange directory">
-      <ul><li><a href="/prints/">Developed prints</a></li><li><a href="/credits/">Credits</a></li></ul>
+<body class="destination-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <main id="main" class="destination-shell">
+    <nav class="destination-nav" aria-label="Exchange directory">
+      <a class="back-desk" href="/">Home</a>
+      <a href="/prints/">Prints</a>
+      <a href="/logbook/" aria-current="page">Logbook</a>
+      <a href="/credits/">Credits</a>
+      <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" hidden><span>Sound off</span></button>
     </nav>
+
+    <header class="log-mast">
+      <h1>The logbook</h1>
+      <p>Ruled pages from the night the operator vanished. The last line stops mid-sentence.</p>
+    </header>
+
+    <article class="ledger-spread" aria-labelledby="ledger-title">
+      <header class="ledger-head">
+        <h2 id="ledger-title">Closing shift</h2>
+        <span>Exchange · Night watch</span>
+      </header>
+      <ol class="log-entries">
+        <li class="log-entry">
+          <time datetime="22:14">22:14</time>
+          <p>Fog reached the exchange. The caller at the pier asked me to hold the line open until the photograph came through.</p>
+        </li>
+        <li class="log-entry">
+          <time datetime="22:47">22:47</time>
+          <p>Receiver ran warm. A damaged print of the old rooms arrived first. Walls gone, outlines still there.</p>
+        </li>
+        <li class="log-entry">
+          <time datetime="23:08">23:08</time>
+          <p>Photograph of the landing came in. I had just locked the door at the foot of those stairs.</p>
+        </li>
+        <li class="log-entry">
+          <time datetime="23:41">23:41</time>
+          <p>Sound on the unmarked jack. Not a ring, more like paper feeding with nobody at the roller.</p>
+        </li>
+        <li class="log-entry">
+          <time datetime="00:03">00:03</time>
+          <p>Someone picked up in the room behind me. Left the receiver running. If you hear it, check the unmarked jack.</p>
+        </li>
+        <li class="log-entry unfinished">
+          <time datetime="00:19">00:19</time>
+          <p>I am going to the other side of the door to see who is</p>
+        </li>
+      </ol>
+    </article>
+
+    <footer class="destination-footer">
+      <p><a href="/ghost/deep">Return to the interrupted line</a></p>
+    </footer>
   </main>
 </body>
 </html>

@@ -1,0 +1,330 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const base = process.env.EXCHANGE_URL ?? 'http://localhost:4040';
+const scripts = process.env.TASTE_SKILL_DIR
+  ? pathToFileURL(join(resolve(process.env.TASTE_SKILL_DIR), 'scripts/lib/cdp.mjs'))
+  : new URL('../.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs', import.meta.url);
+const { Browser, sleep } = await import(scripts);
+const shots = fileURLToPath(new URL('./.taste-skill/v2/browser/', import.meta.url));
+await mkdir(shots, { recursive: true });
+const browser = await Browser.launch({ extraArgs: ['--disable-back-forward-cache', '--disable-gpu'] });
+async function openPage(config) {
+  const page = await browser.newPage(config);
+  page.eval = async (query, arg) => {
+    const expression = `(${query})(${arg === undefined ? '' : JSON.stringify(arg)})`;
+    const result = await page.send('Runtime.evaluate', { expression, returnByValue: true }, 8000).catch((error) => {
+      throw new Error(`Chromium evaluation failed for ${String(query).slice(0, 160)}`, { cause: error });
+    });
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
+    return result.result?.value;
+  };
+  return page;
+}
+
+const state = (page) => page.eval(() => document.querySelector('#workbench').dataset.state);
+const go = (page, path, settleMs = 300) => page.goto(base + path, { settleMs, timeoutMs: 8000 });
+const screenshot = (page, name, fullPage = false) => page.screenshot({ path: join(shots, name + '.jpg'), fullPage });
+const active = (page) => page.eval(() => document.activeElement.dataset.route ?? document.activeElement.id);
+const center = (page, selector) => page.eval((query) => {
+  const { x, y, width, height } = document.querySelector(query).getBoundingClientRect();
+  return { x: x + width / 2, y: y + height / 2 };
+}, selector);
+const click = (page, selector) => page.eval((query) => document.querySelector(query).click(), selector);
+async function press(page, key, vk, modifiers = 0) {
+  for (const type of ['keyDown', 'keyUp']) {
+    await page.send('Input.dispatchKeyEvent', {
+      type, key, code: key.length === 1 ? 'Key' + key.toUpperCase() : key,
+      windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers,
+      ...(type === 'keyDown' && key === 'Enter' ? { text: '\r' } : {}),
+    });
+  }
+}
+async function mouse(page, type, at) {
+  await page.send('Input.dispatchMouseEvent', {
+    type, ...at, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1,
+  });
+}
+async function waitFor(probe, expected, timeout = 7500) {
+  const deadline = Date.now() + timeout;
+  let result;
+  do {
+    result = await probe();
+    if (result === expected) return;
+    await sleep(175);
+  } while (Date.now() < deadline);
+  assert.equal(result, expected);
+}
+const assertRopeFitsBoard = (page) => page.eval(() => {
+  const path = document.querySelector('#cord-line');
+  const bounds = document.querySelector('.board').getBoundingClientRect();
+  const origin = path.ownerSVGElement.getBoundingClientRect();
+  for (let step = 0; step <= 40; step++) {
+    const p = path.getPointAtLength(path.getTotalLength() * step / 40);
+    if (p.y + origin.top + 8 > bounds.bottom || p.x + origin.left < bounds.left) return false;
+  }
+  return true;
+});
+function observe(page) {
+  const bugs = { errors: [], failedAssets: [], foreign: [], photos: [] };
+  const { browser: events, sessionId: id } = page;
+  events.on(id, 'Runtime.exceptionThrown', (event) => bugs.errors.push(event));
+  events.on(id, 'Log.entryAdded', ({ entry }) => {
+    if (entry.level === 'error' && !entry.text.startsWith('Failed to load resource')) bugs.errors.push(entry);
+  });
+  events.on(id, 'Network.responseReceived', ({ response, type }) => {
+    if (response.status >= 400 && type !== 'Document') bugs.failedAssets.push(response.url);
+  });
+  events.on(id, 'Network.requestWillBeSent', ({ request }) => {
+    if (!/^https?:/.test(request.url)) return;
+    if (new URL(request.url).origin !== base) bugs.foreign.push(request.url);
+    if (request.url.includes('/prints/photos/')) bugs.photos.push(new URL(request.url).pathname);
+  });
+  return bugs;
+}
+
+try {
+  const page = await openPage({ width: 1440, height: 900 });
+  const monitor = observe(page);
+  for (const domain of ['Runtime', 'Network', 'Log']) await page.send(domain + '.enable');
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    window.layoutShift = 0;
+    window.audioStartCount = 0;
+    window.AudioContext = class extends AudioContext {
+      constructor(...args) { super(...args); window.audioStartCount++; }
+    };
+    new PerformanceObserver((records) => {
+      for (const entry of records.getEntries()) if (!entry.hadRecentInput) window.layoutShift += entry.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  ` });
+  await go(page, '/logbok');
+  assert.ok(await page.eval(() => document.body.hasAttribute('data-opening')));
+  assert.equal(await page.eval(() => document.querySelector('h1').textContent), 'No page at /logbok');
+  assert.equal(await page.eval(() => document.querySelector('.is-suggested').dataset.route), 'logbook');
+  await press(page, 'Tab', 9);
+  assert.ok(await page.eval(() => document.activeElement.matches('.home-link:focus-visible') && !document.body.hasAttribute('data-opening')));
+  await sleep(850);
+  assert.ok(monitor.photos.length <= 2 && monitor.photos.includes('/prints/photos/home.jpg'));
+  assert.ok(await page.eval(() => document.querySelector('#cord-line').getAttribute('d').split(' Q ').length >= 24));
+  const cls = await page.eval(() => window.layoutShift);
+  assert.ok(cls < .025, 'Initial layout shift ' + cls);
+
+  // Live bug 2. Focus stays in sequence in both directions after keyboard printing.
+  await page.eval(() => document.querySelector('[data-route=prints]').focus());
+  await press(page, 'Enter', 13);
+  await waitFor(() => state(page), 'ready');
+  assert.equal(await active(page), 'prints');
+  await press(page, 'Tab', 9);
+  assert.equal(await active(page), 'logbook');
+  await press(page, 'Tab', 9, 8);
+  assert.equal(await active(page), 'prints');
+  assert.equal(await page.eval(() => document.querySelector('#destination').pathname), '/prints/');
+  await screenshot(page, 'desktop-ready');
+
+  // Live bugs 1 and 8. Disconnect a seated plug and magnetize only near a jack; home turns inward.
+  const grip = await center(page, '.plug-hardware');
+  const missed = { x: 450, y: 230 };
+  await mouse(page, 'mousePressed', grip);
+  assert.equal(await state(page), 'interrupted');
+  await mouse(page, 'mouseMoved', missed);
+  await mouse(page, 'mouseReleased', missed);
+  assert.ok(await page.eval(() => !document.querySelector('.socket[aria-pressed=true]')));
+  await sleep(550);
+  const parked = await center(page, '.plug-hardware');
+  const home = await center(page, '[data-route=home] .jack');
+  await mouse(page, 'mousePressed', parked);
+  await mouse(page, 'mouseMoved', { x: home.x, y: home.y - 61 });
+  assert.equal(await page.eval(() => document.querySelector('.is-drop-target')), null);
+  await mouse(page, 'mouseMoved', { x: home.x, y: home.y + 29 });
+  assert.equal(await page.eval(() => document.querySelector('.is-drop-target')?.dataset.route), 'home');
+  await mouse(page, 'mouseReleased', { x: home.x, y: home.y + 29 });
+  await waitFor(() => state(page), 'ready');
+  assert.ok(await page.eval(() => {
+    const [x, y] = document.querySelector('#cord-line').getAttribute('d').split(' L ').at(-1).split(' ').map(Number);
+    const origin = document.querySelector('#cord').getBoundingClientRect();
+    const jack = document.querySelector('[data-route=home] .jack').getBoundingClientRect();
+    return Number.isFinite(y) && x + origin.left > jack.x + jack.width / 2;
+  }));
+
+  // Live bug 6. A secret print clears the previous href and leaves a visible reset action.
+  await click(page, '[data-route=secret]');
+  await waitFor(() => state(page), 'ready');
+  assert.ok(await page.eval(() => {
+    const link = document.querySelector('#destination');
+    return link.hidden && !link.hasAttribute('href') && !document.querySelector('#reset-line').hidden;
+  }));
+  assert.match(await page.eval(() => document.querySelector('#line-status').textContent), /Last print received/);
+  assert.equal(await page.eval(() => window.audioStartCount), 0);
+  const soundPoint = await center(page, '#sound-toggle');
+  await mouse(page, 'mousePressed', soundPoint);
+  await mouse(page, 'mouseReleased', soundPoint);
+  await waitFor(() => page.eval(() => document.querySelector('#sound-toggle').getAttribute('aria-pressed')), 'true');
+  assert.equal(await page.eval(() => window.audioStartCount), 1);
+
+  // Physical console sequence, denied out-of-order operation, teletype and navigation dance.
+  await go(page, '/ghost/deep');
+  assert.equal(await page.eval(() => document.querySelector('#sound-toggle').textContent), 'Resume sound');
+  await click(page, '#ring-crank');
+  assert.match(await page.eval(() => document.querySelector('#dispatch-text').textContent), /Main power is off/);
+  await click(page, '#power-guard');
+  await click(page, '#main-power');
+  assert.match(await page.eval(() => document.querySelector('.meter-value').textContent), /30 percent/);
+  await page.eval(() => document.querySelector('#ring-crank').focus());
+  await press(page, 'Enter', 13);
+  await waitFor(() => page.eval(() => document.querySelector('#line-selector').disabled), false);
+  await page.eval(() => document.querySelector('#line-selector').focus());
+  await press(page, 'End', 35);
+  assert.equal(await page.eval(() => document.querySelector('#line-selector').value), 'credits');
+  await page.eval(() => document.querySelector('[data-route=prints]').focus());
+  await press(page, 'Enter', 13);
+  assert.match(await page.eval(() => document.querySelector('#line-status').textContent), /selected jack/);
+  await click(page, '[data-route=credits]');
+  assert.equal(await state(page), 'patched');
+  await page.eval(() => document.querySelector('#print-lever').focus());
+  await press(page, 'Enter', 13);
+  await waitFor(() => state(page), 'receiving');
+  await sleep(380);
+  await screenshot(page, 'desktop-feeding');
+  await waitFor(() => state(page), 'ready');
+  assert.equal(await active(page), 'print-lever');
+  await press(page, 'Tab', 9);
+  assert.equal(await active(page), 'destination');
+  await press(page, 'Enter', 13);
+  await sleep(550);
+  await waitFor(() => page.eval(() => location.pathname), '/credits/');
+  assert.equal(await page.eval(() => document.querySelector('h1').textContent), 'Credits');
+  assert.equal(await page.eval(() => window.audioStartCount), 0, 'Saved sound remains off until toggled on a new document');
+
+  // Exercise restoration with a new document and no browser back/forward cache.
+  const back = await openPage({ width: 1440, height: 900, reducedMotion: true });
+  await go(back, '/logbok');
+  await click(back, '#quick-connect');
+  assert.equal(await state(back), 'ready');
+  const keyCenter = await center(back, '#destination');
+  await mouse(back, 'mousePressed', keyCenter);
+  await mouse(back, 'mouseReleased', keyCenter);
+  await sleep(600);
+  const navigation = await back.send('Page.getNavigationHistory');
+  assert.ok(navigation.entries[navigation.currentIndex].url.endsWith('/logbook/'));
+  await back.send('Page.navigateToHistoryEntry', { entryId: navigation.entries[navigation.currentIndex - 1].id });
+  await sleep(750);
+  const restored = await back.send('Runtime.evaluate', {
+    expression: `[location.pathname, document.body.dataset.state, document.querySelector('#destination')?.pathname,
+      document.body.classList.contains('leaving-room')]`,
+    returnByValue: true,
+  }, 4500);
+  assert.deepEqual(restored.result.value, ['/logbok', 'ready', '/logbook/', false]);
+  await back.close();
+  console.log('Desktop input, navigation and restoration passed.');
+
+  await go(page, '/old/gallry/2019');
+  await click(page, '[data-route=prints]');
+  await sleep(210);
+  await page.setViewport({ width: 390, height: 844, mobile: true });
+  await waitFor(() => state(page), 'ready');
+  assert.ok(await assertRopeFitsBoard(page), 'Resizing during feed must re-anchor the cable');
+  await page.setViewport({ width: 1440, height: 900 });
+  await go(page, '/' + 'a'.repeat(180), 2600);
+  assert.ok(await page.eval(() => {
+    const path = document.querySelector('#missing-path');
+    return path.textContent.length === 48 && !path.querySelector('wbr') &&
+      document.querySelector('#error-title').getBoundingClientRect().height < 120;
+  }));
+  await screenshot(page, 'desktop-long-address');
+
+  await page.eval(() => localStorage.clear());
+  const firstVisits = [];
+  for (let i = 0; i < 3; i++) {
+    await go(page, '/ghost/deep', 420);
+    firstVisits.push(await page.eval(() => document.querySelector('#photograph').toDataURL()));
+  }
+  assert.equal(firstVisits[0], firstVisits[1]);
+  assert.notEqual(firstVisits[1], firstVisits[2]);
+  assert.deepEqual(monitor.errors, []);
+  assert.deepEqual(monitor.failedAssets, []);
+  assert.deepEqual(monitor.foreign, []);
+  console.log('Desktop accessibility and same-origin network passed.');
+
+  for (const [width, height] of [[680, 800], [768, 1024], [390, 844], [360, 740]]) {
+    const device = await openPage({ width, height, mobile: width < 500, reducedMotion: true });
+    await go(device, '/old/gallry/2019');
+    assert.ok(await device.eval(() => document.documentElement.scrollWidth === innerWidth));
+    assert.equal(await device.eval(() => document.body.hasAttribute('data-opening')), false);
+    assert.equal(await device.eval(() => document.querySelector('.is-suggested').dataset.route), 'prints');
+
+    // Live bugs 3 and 5. Screws don't intersect heading and all plates have one height.
+    assert.ok(await device.eval(() => {
+      const title = document.querySelector('#board-title').getBoundingClientRect();
+      const screw = document.querySelector('.fasteners i').getBoundingClientRect();
+      const all = [...document.querySelectorAll('.sockets .engraving')];
+      return (screw.right <= title.left || screw.bottom <= title.top) &&
+        new Set(all.map((plate) => plate.getBoundingClientRect().height)).size === 1 &&
+        all.every((plate) => getComputedStyle(plate, '::before').display === 'none');
+    }));
+    await screenshot(device, `initial-${width}`);
+    if (width < 500) {
+      const point = await center(device, '[data-route=prints]');
+      assert.ok(point.y < height, 'Phone socket is initially reachable');
+      await device.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+      await device.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } else await click(device, '#quick-connect');
+    assert.equal(await state(device), 'ready');
+    assert.equal(await device.eval(() => getComputedStyle(document.querySelector('#cord-signal')).animationName), 'none');
+    assert.equal(await device.eval(() => document.querySelector('#destination').pathname), '/prints/');
+
+    // Live bugs 4 and 7. No cord falls off the phone board; wrapped notes have a real paper margin.
+    if (width < 500) assert.ok(await assertRopeFitsBoard(device), 'Prints rope exceeds phone board');
+    assert.ok(await device.eval(() => {
+      const caption = document.querySelector('#print-note').getBoundingClientRect();
+      const paper = document.querySelector('.print').getBoundingClientRect();
+      const key = document.querySelector('#destination').getBoundingClientRect();
+      return paper.bottom - caption.bottom >= 4 && key.top > paper.bottom;
+    }));
+    await click(device, '[data-route=secret]');
+    assert.equal(await state(device), 'ready');
+    if (width < 500) assert.ok(await assertRopeFitsBoard(device), 'Secret rope exceeds phone board');
+    await screenshot(device, `secret-${width}`, true);
+    await device.eval(() => {
+      document.querySelector('.directory details').open = true;
+      document.querySelector('.directory').scrollIntoView({ block: 'end' });
+    });
+    assert.ok(await device.eval(() => document.querySelector('.home-link').getBoundingClientRect().top >= 0));
+    assert.ok(await device.eval(() => [...document.querySelectorAll('.directory a')].every((link) => link.getBoundingClientRect().bottom <= innerHeight)));
+    await device.close();
+    console.log(`${width}px view and regression checks passed.`);
+  }
+
+  const noScript = await openPage({ width: 390, height: 844, mobile: true });
+  await noScript.send('Emulation.setScriptExecutionDisabled', { value: true });
+  await go(noScript, '/deep/lost/page');
+  assert.equal(await noScript.eval(() => document.querySelector('h1').textContent), 'No page at /deep/lost/page');
+  assert.equal(await noScript.eval(() => document.querySelectorAll('.directory a').length), 4);
+  assert.ok(await noScript.eval(() => document.querySelector('.directory details').open));
+  assert.equal(await noScript.eval(() => document.querySelector('.home-link').pathname), '/');
+  assert.ok(await noScript.eval(() => document.querySelector('#workbench').hidden &&
+    document.querySelector('.desk-ledger').getBoundingClientRect().top > document.querySelector('.mast p').getBoundingClientRect().bottom));
+  await screenshot(noScript, 'no-script');
+
+  for (const [pathname, selector] of [['/', '.operator-note'], ['/prints/', '.print-line'], ['/logbook/', '.ledger-spread'], ['/credits/', '.plaque']]) {
+    const name = pathname.split('/')[1] || 'front';
+    for (const width of [1440, 390]) {
+      const destination = await openPage({ width, height: width === 1440 ? 900 : 844, mobile: width === 390, reducedMotion: true });
+      await go(destination, pathname);
+      assert.ok(await destination.eval((query) => Boolean(document.querySelector(query)) && document.documentElement.scrollWidth === innerWidth, selector));
+      await screenshot(destination, `${name}-${width}`);
+      if (pathname === '/prints/') {
+        assert.equal(await destination.eval(() => document.querySelectorAll('[data-inspect]').length), 4);
+        await click(destination, '[data-inspect]');
+        assert.ok(await destination.eval(() => document.querySelector('dialog').open));
+        await press(destination, 'Escape', 27);
+        assert.ok(await destination.eval(() => !document.querySelector('dialog').open));
+      }
+      await destination.close();
+    }
+  }
+  console.log(`Chromium passed keyboard, manual procedure, shortcut, drag/unplug/snap, mobile reach and cord bounds, caption clearance, secret/reset, audio opt-in, no-script, Back, destinations, and same-origin requests. Initial CLS ${cls.toFixed(4)}.`);
+} finally {
+  await browser.close();
+}

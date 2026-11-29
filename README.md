@@ -15,9 +15,11 @@ node test.mjs
 
 Open [the front desk](http://localhost:4040/) or [an interrupted line](http://localhost:4040/ghost/deep). The server reads `PORT` when set. It serves only `public/` and returns HTTP 404 with the requested address and working fallback links for missing paths.
 
-Drag the plug, select a socket, or use Tab and Enter. The receiver settles immediately when reduced motion is enabled. A third visit to an interrupted line on the same origin changes the image if local storage is available.
+The operator’s lamp strikes and the call ticket types out the address on arrival. Click, tap, scroll or press a key to skip the opening. Lift the main power guard, switch it on, ring, select a line, seat the plug and pull Print. Connect me runs the same sequence for the closest match. A socket also works directly before you start the manual sequence. Once the print develops, use the brass destination key or plug another line. Reduced motion skips the opening, cord motion and development sequence. A third visit to an interrupted line changes the image if local storage is available.
 
-The exchange opens silently. Use the Sound button to start its synthesized drone and mechanical effects. A saved opt-in can resume with the next sound or socket interaction. The print and status text carry the information from the sound cues.
+The optional `node browser-test.mjs` suite exercises the interaction in Chromium while the server is running. It uses the design-taste-frontend skill’s Chromium driver. Set `TASTE_SKILL_DIR` to the skill directory if it lives outside the Orca workspace, and `EXCHANGE_URL` to check a different local origin.
+
+The exchange opens silently. Use the Sound button to start its synthesized drone and mechanical effects. A saved opt-in labels the button Resume sound on your next visit. The print and status text carry the information from the sound cues.
 
 ## Cloudflare Pages
 
@@ -68,6 +70,7 @@ See [ASSETS.md](ASSETS.md) for the original shortlist and [the UI source review]
 - **Codex (GPT-6.2 Sol)** handled implementation, asset research, testing and deployment.
 - **Antigravity (Gemini 4 Hydrogen)** reviewed the visuals and UX.
 - **ChatGPT** helped brainstorm the concept.
+- **Cursor (Composer)** prototyped the front desk, drying line, ledger and credits plaque used in v2.
 
 ### Bundled assets
 
@@ -82,6 +85,7 @@ The site serves these files from `public/`. The MIT source copies live in the se
 | `prints/photos/secret.jpg` | Unknown photographer, Toledo Lucas County Public Library collection, U.S. public domain | [Operator at the Home Telephone Company](https://commons.wikimedia.org/wiki/File:Operator_at_the_Home_Telephone_Company_-_DPLA_-_e9ee6c418653b5d2bad1763faabb57fe.jpg) |
 | `fonts/cormorant-garamond-latin.woff2`, `fonts/cormorant-garamond-OFL.txt` | Christian Thalmann and the Cormorant Project Authors, SIL OFL 1.1 | [Font](https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2) · [Licence](https://github.com/google/fonts/blob/main/ofl/cormorantgaramond/OFL.txt) |
 | `fonts/ibm-plex-mono-latin.woff2`, `fonts/ibm-plex-mono-OFL.txt` | IBM Corp. and the IBM Plex team, SIL OFL 1.1 | [Font](https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2) · [Licence](https://github.com/google/fonts/blob/main/ofl/ibmplexmono/OFL.txt) |
+| `fonts/caveat-latin.woff2`, `fonts/OFL-Caveat.txt` | The Caveat Project Authors, SIL OFL 1.1 | [Font](https://fonts.gstatic.com/s/caveat/v23/Wnz6HAc5bAfYB2Q7ZjYY.woff2) · [Licence](https://github.com/google/fonts/blob/main/ofl/caveat/OFL.txt) |
 | `icons/volume-2.svg`, `icons/volume-x.svg`, `icons/lucide-LICENSE.txt` | Lucide contributors, ISC. The supplied notice also covers MIT-licensed Feather icons. | [Volume 2](https://lucide.dev/icons/volume-2) · [Volume X](https://lucide.dev/icons/volume-x) · [Licence](https://github.com/lucide-icons/lucide/blob/main/LICENSE) |
 | `materials/dark-wood.webp` | Dario Barresi, Dimitrios Savva and Rico Cilliers, CC0 1.0 | [Dark Wood](https://polyhaven.com/a/dark_wood) |
 | `materials/wood-table-worn.webp` | Dimitrios Savva and Rico Cilliers, CC0 1.0 | [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) |
@@ -92,6 +96,8 @@ The site serves these files from `public/`. The MIT source copies live in the se
 ### Hardware studies
 
 The switch, jack press feedback, pilot lens, plug collar and roller are original CSS illustrations. Their mechanical studies were Nawsome's illuminated rocker, round switch and SVG switch, Nicolas Jesenberger's raised push button, TheAbieza's rotating turntable, and Pradeep Saran's metal switch. The independent brass jack and plate layout was informed by Rengised's analog controls. [UI source review](.review/ui-sources.md)
+
+The manual power, ring, patch and print sequence takes inspiration from operating the hands-on controls in [Iron Nest](https://store.steampowered.com/app/2950790/IRON_NEST_Heavy_Turret_Simulator/).
 
 These paths are relative to the project root.
 

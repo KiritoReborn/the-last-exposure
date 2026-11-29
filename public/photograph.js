@@ -193,26 +193,31 @@ function grain(ctx, rand, haze, missing, seed) {
 function missingEmulsion(ctx, patch, seed) {
   const { x, y, width, height } = patch;
   const rand = random(seed ^ 0xde60bb);
-  const points = [];
-  for (let i = 0; i <= width; i += 7) points.push([x + i, y + (rand() - .5) * 12]);
-  for (let i = 7; i <= height; i += 7) points.push([x + width + (rand() - .5) * 10, y + i]);
-  for (let i = width; i >= 0; i -= 7) points.push([x + i, y + height + (rand() - .5) * 10]);
-  for (let i = height - 7; i > 0; i -= 7) points.push([x + (rand() - .5) * 9, y + i]);
-  const fibre = ctx.createLinearGradient(x, y, x + width * .65, y + height);
-  fibre.addColorStop(0, '#c3ac8e');
-  fibre.addColorStop(.24, '#e6d5b8');
-  fibre.addColorStop(.75, '#e0d0b3');
-  fibre.addColorStop(1, '#b99f82');
+  const centerX = x + width / 2;
+  const centerY = y + height / 2;
+  const points = Array.from({ length: 27 }, (_, i) => {
+    const angle = i / 27 * Math.PI * 2;
+    const edge = .74 + rand() * .31;
+    const skew = Math.sin(angle * 3 + seed % 7) * .13;
+    return [centerX + (Math.cos(angle) * (edge + skew) + .24 * Math.sin(angle)) * width / 2,
+      centerY + Math.sin(angle) * height * (edge + skew) / 2];
+  });
+  const fibre = ctx.createRadialGradient(centerX - width * .09, centerY - height * .12, 0, centerX, centerY, width * .55);
+  fibre.addColorStop(0, '#e0cfb4');
+  fibre.addColorStop(.49, '#d7c3a5');
+  fibre.addColorStop(.79, '#ad8b6bd6');
+  fibre.addColorStop(1, '#3b211a9e');
   ctx.save();
-  ctx.shadowBlur = 4;
-  ctx.shadowColor = '#362315b3';
+  ctx.filter = 'blur(1.3px)';
   polygon(ctx, fibre, points);
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = '#82654b9c';
-  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = '#412c255f';
+  ctx.lineWidth = 3.5;
   ctx.stroke();
-  for (const level of [y + 7, y + height - 14, y + height + 3]) {
-    line(ctx, '#e7d4af45', 1.35, [[x - 26 - rand() * 15, level], [x + width + 25, level + rand() * 2]]);
+  ctx.filter = 'none';
+  ctx.clip();
+  for (let i = 0; i < 160; i++) {
+    ctx.fillStyle = i % 3 ? '#52382629' : '#f5e9d27a';
+    ctx.fillRect(x + rand() * width, y + rand() * height, 1 + rand() * 5, 1 + rand() * 1.4);
   }
   ctx.restore();
 }
@@ -265,7 +270,12 @@ export function drawExposure(canvas, { seed, scene, image, partial = false, haun
   halation.addColorStop(1, '#d0bc8f00');
   ctx.fillStyle = halation;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const missing = damaged ? { x: 82 + seed % 559, y: 66 + seed % (partial ? 154 : 273), width: 117, height: 74 } : null;
+  const missing = damaged ? {
+    x: 68 + seed % 582,
+    y: 57 + seed % (partial ? 131 : 288),
+    width: 85 + seed % 58,
+    height: 49 + seed % 49,
+  } : null;
   if (haunted && !last) {
     let figureX = x - 9;
     const right = missing && missing.x + missing.width;

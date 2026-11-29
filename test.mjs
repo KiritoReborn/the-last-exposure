@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { request } from 'node:http';
-import { matchRoute, sanitizePath } from './public/routes.js';
+import { addressSize, matchRoute, sanitizePath } from './public/routes.js';
 import { makeServer } from './server.mjs';
 
 assert.equal(matchRoute('/logbok'), 'logbook');
@@ -16,6 +16,7 @@ assert.equal(sanitizePath('/bad%zz%2Fok/%E0%A4%A'), '/bad%zz/ok/%E0%A4%A');
 assert.equal(sanitizePath('/%F0%9F%8C%AB'), '/🌫');
 assert.equal(sanitizePath('/' + 'a'.repeat(90)), '/' + 'a'.repeat(46) + '…');
 assert.equal(Array.from(sanitizePath('/' + '霧'.repeat(80))).length, 48);
+assert.equal(addressSize(sanitizePath('/' + 'a'.repeat(180))), 'dense-address');
 
 const server = await makeServer();
 server.listen(0, '127.0.0.1');
@@ -35,9 +36,10 @@ function check(path, method = 'GET') {
 }
 
 try {
-  const valid = ['/', '/prints/', '/logbook/', '/credits/', '/style.css', '/exchange.js',
+  const valid = ['/', '/prints/', '/logbook/', '/credits/', '/style.css', '/room.css', '/controls.css', '/destinations.css',
+    '/exchange.js', '/controls.js', '/rope.js', '/destination.js',
     '/routes.js', '/photograph.js', '/print-room.js', '/sound.js', '/favicon.svg',
-    '/materials/walnut.svg', '/materials/paper.svg', '/materials/brass.svg'];
+    '/materials/walnut.svg', '/materials/paper.svg', '/materials/brass.svg', '/fonts/caveat-latin.woff2'];
   const missing = ['/ghost', '/deep/lost/page', '/%2e%2e/PLAN.md', '/..%5cPLAN.md', '/prints/photos/missing.jpg', '/references/uiverse/LICENSE.txt'];
   await Promise.all(valid.map(async (path) => assert.equal((await check(path)).status, 200, path)));
   await Promise.all(missing.map(async (path) => {

@@ -22,6 +22,7 @@ export function sanitizePath(path) {
 
 export function addressSize(label) {
   const length = Array.from(label).length;
+  if (label.split('/').some((part) => Array.from(part).length > 29)) return 'dense-address';
   if (length > 21) return 'long-address';
   if (length > 14) return 'medium-address';
   return '';

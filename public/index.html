@@ -3,29 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Last Exposure · The Forgotten Exchange</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#12090c">
+  <title>Front desk · The Forgotten Exchange</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/destinations.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/destination.js" type="module"></script>
 </head>
-<body>
-  <main class="shell static-page">
-    <header class="mast">
-      <h1>The Forgotten<br>Exchange</h1>
-      <p>The last operator left the receiver running. The exchange still prints photographs from broken lines.</p>
-    </header>
-    <section class="static-slip">
-      <h2>The Last Exposure</h2>
-      <p>A photograph is waiting on an interrupted line.</p>
-      <a href="/ghost/deep">Open the interrupted line <span aria-hidden="true">↗</span></a>
-    </section>
-    <nav class="directory" aria-labelledby="directory-title">
-      <h2 id="directory-title">Pages you can reach</h2>
-      <ul>
-        <li><a href="/prints/">Developed prints</a></li>
-        <li><a href="/logbook/">The logbook</a></li>
-        <li><a href="/credits/">Credits</a></li>
-      </ul>
+<body class="destination-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <main id="main" class="destination-shell">
+    <nav class="destination-nav" aria-label="Exchange directory">
+      <a class="back-desk" href="/" aria-current="page">Home</a>
+      <a href="/prints/">Prints</a>
+      <a href="/logbook/">Logbook</a>
+      <a href="/credits/">Credits</a>
+      <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" hidden><span>Sound off</span></button>
     </nav>
+
+    <header class="desk-mast">
+      <div>
+        <h1>The Forgotten <br>Exchange</h1>
+        <p class="tag">A night desk still warm from the last shift. Photographs once travelled these lines; the operator never came back for the morning watch.</p>
+      </div>
+      <aside class="visit-meter" aria-label="Visit counter">
+        <span class="label">Visits tonight</span>
+        <div class="digits" id="visit-digits" aria-live="polite">
+          <span>0</span><span>0</span><span>0</span><span>1</span>
+        </div>
+      </aside>
+    </header>
+
+    <section class="desk-stage" aria-label="Operator’s desk">
+      <article class="operator-note">
+        <h2>From the night operator</h2>
+        <p>If you found this desk empty, you arrived after the last call.</p>
+        <p>Hold the line kindly. A photograph is still waiting somewhere on the wire. Put it through when the receiver lights.</p>
+        <p>I left the unmarked jack warm. Check it if the room goes quiet.</p>
+        <a class="line-key" href="/ghost/deep">Open an interrupted line <span aria-hidden="true">↗</span></a>
+      </article>
+      <figure class="desk-photo">
+        <img src="/prints/photos/home.jpg" width="1280" height="960" alt="Interior of an abandoned building with damaged walls exposing room outlines">
+        <figcaption>Where the exchange used to stand.</figcaption>
+      </figure>
+    </section>
+
+    <section class="directory-board" aria-labelledby="dir-title">
+      <h2 id="dir-title">Directory board</h2>
+      <ul class="jack-row">
+        <li>
+          <a href="/prints/">
+            <span class="jack-hole" aria-hidden="true"></span>
+            <span class="jack-label">Prints</span>
+          </a>
+        </li>
+        <li>
+          <a href="/logbook/">
+            <span class="jack-hole" aria-hidden="true"></span>
+            <span class="jack-label">Logbook</span>
+          </a>
+        </li>
+        <li>
+          <a href="/credits/">
+            <span class="jack-hole" aria-hidden="true"></span>
+            <span class="jack-label">Credits</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <footer class="destination-footer">
+      <p><a href="/ghost/deep">Return to the interrupted line</a></p>
+    </footer>
   </main>
 </body>
 </html>

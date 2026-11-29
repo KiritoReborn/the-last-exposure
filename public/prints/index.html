@@ -3,25 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12090c">
   <title>Developed prints · The Forgotten Exchange</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
-  <script src="/print-room.js" type="module"></script>
+  <link rel="stylesheet" href="/destinations.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/destination.js" type="module"></script>
 </head>
-<body>
-  <main class="shell static-page">
-    <header class="mast">
-      <h1>Developed prints</h1>
-      <a class="home-link" href="/">Home <span aria-hidden="true">↗</span></a>
-      <p>The last print on the drying rack came from the pier.</p>
-    </header>
-    <figure class="archive-print print">
-      <canvas id="archive-photo" width="840" height="540" role="img" aria-label="A wooden pier disappearing into dense fog."></canvas>
-      <figcaption>A receipt from the far end of the pier.</figcaption>
-    </figure>
-    <nav class="directory" aria-label="Exchange directory">
-      <ul><li><a href="/logbook/">The logbook</a></li><li><a href="/credits/">Credits</a></li></ul>
+<body class="destination-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <main id="main" class="destination-shell">
+    <nav class="destination-nav" aria-label="Exchange directory">
+      <a class="back-desk" href="/">Home</a>
+      <a href="/prints/" aria-current="page">Prints</a>
+      <a href="/logbook/">Logbook</a>
+      <a href="/credits/">Credits</a>
+      <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" hidden><span>Sound off</span></button>
     </nav>
+
+    <header class="prints-mast">
+      <h1>Developed prints</h1>
+      <p>Clipped to the drying line before the operator left. Tap a print to inspect it; captions are in their hand.</p>
+    </header>
+
+    <section class="darkroom" aria-label="Drying line">
+      <div class="line-rail" aria-hidden="true"></div>
+      <ul class="print-line">
+        <li>
+          <a class="print-clip" data-inspect href="/prints/photos/prints.jpg">
+            <span class="peg" aria-hidden="true"></span>
+            <span class="print-paper">
+              <img src="/prints/photos/prints.jpg" width="1280" height="960" alt="A lamplit pier disappearing into dense fog" loading="lazy">
+              <span class="caption">The pier. Nobody answered at the far end.</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="print-clip" data-inspect href="/prints/photos/home.jpg">
+            <span class="peg" aria-hidden="true"></span>
+            <span class="print-paper">
+              <img src="/prints/photos/home.jpg" width="1280" height="960" alt="Damaged interior walls exposing room outlines" loading="lazy">
+              <span class="caption">Where the exchange used to stand.</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="print-clip" data-inspect href="/prints/photos/logbook.jpg">
+            <span class="peg" aria-hidden="true"></span>
+            <span class="print-paper">
+              <img src="/prints/photos/logbook.jpg" width="1127" height="1600" alt="Wooden stairwell at Primitive Hall" loading="lazy">
+              <span class="caption">The night shift’s last round.</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="print-clip" data-inspect href="/prints/photos/credits.jpg">
+            <span class="peg" aria-hidden="true"></span>
+            <span class="print-paper">
+              <img src="/prints/photos/credits.jpg" width="1090" height="1600" alt="Trees standing in a foggy forest" loading="lazy">
+              <span class="caption">Fog on the road to the exchange.</span>
+            </span>
+          </a>
+        </li>
+</ul>
+    </section>
+
+    <footer class="destination-footer">
+      <p><a href="/ghost/deep">Return to the interrupted line</a></p>
+    </footer>
   </main>
+
+  <dialog class="inspect-dialog" id="inspect" aria-labelledby="inspect-caption">
+    <div class="inspect-panel">
+      <img id="inspect-img" alt="">
+      <p class="caption" id="inspect-caption"></p>
+      <button type="button" class="inspect-close" id="inspect-close">Close</button>
+    </div>
+  </dialog>
+
 </body>
 </html>
