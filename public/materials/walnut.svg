@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="360" viewBox="0 0 840 360">
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence baseFrequency=".004 .15" numOctaves="3" seed="74" type="fractalNoise" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="linear" slope=".85" intercept=".12"/>
+      <feFuncG type="linear" slope=".6" intercept=".06"/>
+      <feFuncB type="linear" slope=".42" intercept=".025"/>
+    </feComponentTransfer>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#grain)" opacity=".38"/>
+  <g fill="none" stroke="#241612" opacity=".16">
+    <path d="M0 69c240-14 370 18 575 1 80-7 170-13 265-6M0 88c211-16 397 16 575-2 118-11 196-9 265-6M0 101c200-16 333 17 575-4 120-10 185-6 265-6"/>
+    <path d="M0 221c162-20 267-7 421 2 196 15 272-17 419-6M0 237c166-20 260-11 401 1 199 14 268-14 439-10M0 252c194-22 244-13 396 1 192 13 281-11 444-13"/>
+    <path d="M0 321c237 20 374-10 526-10 146 0 227 13 314 0M0 333c218 15 386-10 526-9 146 1 242 11 314-3"/>
+  </g>
+</svg>

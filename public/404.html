@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#12090c">
+  <title>Line interrupted · The Forgotten Exchange</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/exchange.js" type="module"></script>
+</head>
+<body class="error-page">
+  <main class="shell">
+    <header class="mast">
+      <h1 id="error-title">No page at <bdi id="missing-path">this address</bdi></h1>
+      <div class="mast-controls">
+        <a class="home-link" href="/">Home <span aria-hidden="true">↗</span></a>
+        <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" hidden><span>Sound off</span></button>
+      </div>
+      <p>The line went dead before the photograph came through.</p>
+    </header>
+
+    <div class="workbench" id="workbench" data-enhanced hidden>
+      <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <section class="receiver" aria-labelledby="receiver-title">
+        <div class="printer">
+          <h2 id="receiver-title">Print receiver</h2>
+          <span class="lamp" aria-hidden="true"></span>
+          <div class="roller" aria-hidden="true"><span></span><i></i><i></i></div>
+        </div>
+        <div class="receiver-slot">
+          <figure class="print">
+            <div class="exposure">
+              <canvas id="photograph" width="840" height="540" role="img" aria-label="A partially received photograph of the exchange."></canvas>
+            </div>
+            <figcaption>
+              <span id="print-note">Transmission interrupted.</span>
+              <a id="destination" href="/" hidden></a>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="board" aria-labelledby="board-title">
+        <span class="fasteners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <header class="board-heading">
+          <h2 id="board-title">The switchboard</h2>
+          <p>Drag the plug or select a socket.</p>
+        </header>
+        <div class="sockets">
+          <button class="socket" type="button" data-route="home" aria-pressed="false">
+            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Front desk</span><span class="suggestion" hidden></span>
+          </button>
+          <button class="socket" type="button" data-route="prints" aria-pressed="false">
+            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Prints</span><span class="suggestion" hidden></span>
+          </button>
+          <button class="socket" type="button" data-route="logbook" aria-pressed="false">
+            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Logbook</span><span class="suggestion" hidden></span>
+          </button>
+          <button class="socket" type="button" data-route="credits" aria-pressed="false">
+            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Credits</span><span class="suggestion" hidden></span>
+          </button>
+        </div>
+        <div class="board-foot">
+          <span class="grommet" aria-hidden="true"></span>
+          <span class="cradle" aria-hidden="true"></span>
+          <button class="socket secret" type="button" data-route="secret" aria-label="Unmarked socket" aria-pressed="false">
+            <span class="jack" aria-hidden="true"></span>
+          </button>
+        </div>
+      </section>
+
+      <svg id="cord" class="cord" aria-hidden="true">
+        <path id="cord-shadow" class="cord-shadow"></path>
+        <path id="cord-line" class="cord-line"></path>
+        <path id="cord-weave" class="cord-weave"></path>
+        <path class="cord-halo" pathLength="1"></path>
+        <path id="cord-signal" class="cord-signal" pathLength="1"></path>
+      </svg>
+      <div id="plug" class="plug" aria-hidden="true"><span class="plug-hardware"></span></div>
+      <p id="line-status" class="sr-only" role="status" aria-live="polite"></p>
+    </div>
+
+    <nav class="directory" aria-labelledby="directory-title">
+      <h2 id="directory-title">Pages you can reach</h2>
+      <ul>
+        <li><a href="/">Front desk</a></li>
+        <li><a href="/prints/">Developed prints</a></li>
+        <li><a href="/logbook/">The logbook</a></li>
+        <li><a href="/credits/">Credits</a></li>
+      </ul>
+    </nav>
+  </main>
+</body>
+</html>

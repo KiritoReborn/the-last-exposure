@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": ["/style.css", "/favicon.svg", "/exchange.js", "/routes.js", "/photograph.js", "/print-room.js", "/sound.js", "/materials/*", "/prints/photos/*", "/fonts/*", "/icons/*", "/sounds/*"]
+}
