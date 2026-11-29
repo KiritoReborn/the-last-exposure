@@ -96,7 +96,13 @@
   background: #2d2018 url('/materials/dark-wood.webp') center / 32rem;
   background-blend-mode: multiply;
 }
-.power-control { display: grid; grid-template-columns: minmax(0,.78fr) minmax(0,1.25fr); gap: .15rem; }
+.power-control {
+  --toggle-center: 70%;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, .4fr) minmax(0, .6fr);
+  gap: .15rem;
+}
 .power-bay button, .selector {
   min-width: 0;
   min-height: 3.8rem;
@@ -117,16 +123,50 @@
 .power-bay button:is(:hover, :focus-visible), .selector:focus-within { background: #513424; }
 .power-bay [aria-disabled="true"] i, #print-lever[aria-disabled="true"] i { filter: brightness(.69); }
 .power-bay i { display: block; position: relative; }
-#power-guard i {
-  width: 1.85rem;
-  height: 1.3rem;
-  transform-origin: 50% 0;
-  border: .13rem solid #b6744e;
-  background: #79463ad9;
+.power-control button > span { grid-row: 2; }
+.power-control #power-guard i {
+  position: absolute;
+  z-index: 1;
+  left: var(--toggle-center);
+  top: .72rem;
+  width: 2.52rem;
+  height: 1.98rem;
+  transform: translateX(-50%);
+  transform-origin: 50% .18rem;
+  border: .14rem solid #a35139;
+  border-right-color: #54261d;
+  border-bottom-color: #421d17;
+  border-radius: .3rem .3rem .62rem .62rem;
+  background: #a33b2c;
+  box-shadow: inset 0 .18rem #d27f57, inset 0 -.26rem #67271e; /* taste-skill-ignore: stamped edge of the raised safety cover */
   transition: transform .26s cubic-bezier(.18,.67,.26,1.22);
 }
-#power-guard[aria-pressed="true"] i { transform: perspective(2rem) rotateX(59deg); }
-#main-power i {
+.power-control #power-guard i::before {
+  position: absolute;
+  inset: -.28rem 8% auto;
+  height: .36rem;
+  content: '';
+  border-inline: .17rem solid #6d462d;
+  border-radius: .2rem;
+  background: #c49a66;
+}
+.power-control #power-guard i::after {
+  position: absolute;
+  inset: .49rem .54rem auto;
+  height: .52rem;
+  content: '';
+  border-block: .12rem solid #6f2b21;
+  border-radius: .1rem;
+  background: #bc6448;
+}
+.power-control #power-guard[aria-pressed="true"] i {
+  transform: translateX(-50%) perspective(5rem) rotateX(110deg);
+}
+.power-control #main-power i {
+  position: absolute;
+  left: var(--toggle-center);
+  top: 1.16rem;
+  transform: translateX(-50%);
   width: 1.12rem;
   aspect-ratio: 1;
   border: .17rem solid #ab8057;
@@ -269,6 +309,8 @@
   .room-page .sockets .socket { grid-template-rows: .52rem 1.67rem 2.2rem; }
   .power-bay { padding-block: .2rem; }
   .power-bay button { min-height: 2.75rem; }
+  .power-control #power-guard i { top: .77rem; }
+  .power-control #main-power i { top: 1.11rem; }
   .selector select { min-height: 2.75rem; }
   .instrument-panel { padding-block: .15rem; }
   .teletype { min-height: 3.8em; }

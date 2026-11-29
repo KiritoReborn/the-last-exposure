@@ -24,11 +24,13 @@ const status = document.querySelector('#line-status');
 const dispatch = document.querySelector('#dispatch-text');
 const shortcut = document.querySelector('#quick-connect');
 const plug = document.querySelector('#plug');
+const plugTip = plug.querySelector('.plug-tip');
 const grommet = document.querySelector('.grommet');
 const cradle = document.querySelector('.cradle');
 const board = document.querySelector('.board');
 const sockets = [...document.querySelectorAll('.socket')];
-const paths = [...document.querySelectorAll('#cord path')];
+const cord = document.querySelector('#cord');
+const paths = [...cord.querySelectorAll('path')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const compact = matchMedia('(max-width: 675px)');
 const toggle = document.querySelector('#sound-toggle');
@@ -38,7 +40,7 @@ const ticket = document.querySelector('[data-ticket]');
 const typed = ticket.querySelector('.typed-ticket');
 const opening = new AbortController();
 let typeFrame = 0;
-let startedTyping;
+const startedTyping = performance.now();
 const ticketText = Array.from(`No page at ${displayPath}`);
 function skipOpening() {
   opening.abort();
@@ -48,9 +50,8 @@ function skipOpening() {
   typed.textContent = '';
 }
 function typeTicket(now) {
-  startedTyping ??= now;
   const elapsed = now - startedTyping;
-  const characters = Math.floor(Math.max(0, elapsed - 445) / 12);
+  const characters = Math.floor(Math.max(0, elapsed - 360) / 8);
   if (characters < ticketText.length) typed.textContent = ticketText.slice(0, characters).join('');
   else delete ticket.dataset.typing;
   if (elapsed < 2450) typeFrame = requestAnimationFrame(typeTicket);
@@ -130,6 +131,8 @@ function fadeExposure(paint) {
 const panel = makeConsole({ bench, reduced, sound, announce, onPrint: () => receive(), onPowerOff: () => disconnect() });
 announce(`${quickRoute.textContent}. Waiting for main power.`, `${quickRoute.textContent}. Power off.`);
 bench.hidden = false;
+const pivot = { x: plugTip.offsetLeft + plugTip.offsetWidth / 2, y: plugTip.offsetTop + plugTip.offsetHeight / 2 };
+plug.style.transformOrigin = `${pivot.x}px ${pivot.y}px`;
 document.querySelector('.directory details').open = false;
 document.documentElement.classList.remove('exchange-js');
 drawExposure(print, initial);
@@ -154,7 +157,8 @@ function center(element, space) {
 
 function drawCord(now = performance.now()) {
   cordFrame = 0;
-  const ease = reduced.matches || !tip ? 1 : drag ? .68 : .24;
+  // The loose plug follows the hand. Once seated, its metal tip is fixed to the jack.
+  const ease = reduced.matches || !tip || (active && !drag) ? 1 : drag ? .68 : .24;
   const distance = tip ? Math.hypot(cordTarget.x - tip.x, cordTarget.y - tip.y) : 0;
   if (!tip || ease === 1 || (distance < .35 && Math.abs(cordTarget.angle - tip.angle) < .35)) {
     tip = { ...cordTarget };
@@ -164,24 +168,19 @@ function drawCord(now = performance.now()) {
   }
 
   const radians = tip.angle * Math.PI / 180;
-  const tail = 62 * tip.scale;
+  const tail = (pivot.x - 4) * tip.scale;
   const end = { x: tip.x - tail * Math.cos(radians), y: tip.y - tail * Math.sin(radians) };
   const shape = rope(origin, end, bounds.width, bounds.floor, reduced.matches, compact.matches && !drag);
   for (const path of paths) path.setAttribute('d', shape);
-  plug.style.transform = `translate(${tip.x - 66}px, ${tip.y - 23}px) rotate(${tip.angle}deg) scaleX(${tip.scale})`;
+  plug.style.transform = `translate(${tip.x - pivot.x}px, ${tip.y - pivot.y}px) rotate(${tip.angle}deg) scaleX(${tip.scale})`;
   if (!reduced.matches && !document.hidden && !cordFrame && (drag || now < settleUntil)) {
     cordFrame = requestAnimationFrame(drawCord);
   }
 }
 
 function moveCord() {
-  const rect = bench.getBoundingClientRect();
-  const space = {
-    left: rect.left + bench.clientLeft,
-    top: rect.top + bench.clientTop,
-    width: bench.clientWidth,
-    height: bench.clientHeight,
-  };
+  const rect = cord.getBoundingClientRect();
+  const space = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
   space.floor = compact.matches ? board.getBoundingClientRect().bottom - space.top - 11 : space.height - 8;
   bounds = space;
   settleUntil = performance.now() + 1050;
@@ -201,7 +200,7 @@ function moveCord() {
     const dock = center(cradle, space);
     cordTarget = { x: dock.x + 30, y: dock.y - 3, angle: -4, scale: 1 };
   }
-  if (reduced.matches && cordFrame) {
+  if ((reduced.matches || (active && !drag)) && cordFrame) {
     cancelAnimationFrame(cordFrame);
     cordFrame = 0;
   }
@@ -235,7 +234,6 @@ function connect(socket, auto = false, restore = false, showActions = false) {
   changeState('patched');
   const automatic = panel.patched(key, auto);
   panel.refresh();
-  moveCord();
   loadPhoto(key).then((image) => { if (image) photos.set(key, image); });
   announce(`Line connected to ${key === 'secret' ? 'the unmarked jack' : routes[key].label}. Pull Print to receive the photograph.`);
   if (!restore) sound.mechanism('patch');
@@ -244,6 +242,7 @@ function connect(socket, auto = false, restore = false, showActions = false) {
     socket.classList.add('is-striking');
     bench.dataset.phase = 'patch';
   }
+  moveCord();
 }
 
 function receive(restore = false) {
@@ -282,6 +281,7 @@ function receive(restore = false) {
     if (!restore) sound.complete();
     announce(last ? `Last print received. ${line.note} Plug another line to continue.` : `Print received. ${line.note} The destination key is ready.`,
       last ? 'Last print received. Plug another line.' : 'Print complete. Destination ready.');
+    moveCord();
     if (compact.matches && revealControls) {
       const action = last ? reset : destination;
       if (action.getBoundingClientRect().bottom > innerHeight) action.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'instant' : 'smooth' });
@@ -428,6 +428,10 @@ const resize = new ResizeObserver(() => {
 });
 resize.observe(bench);
 resize.observe(board);
+// The teletype can reflow the sockets while the outside of the board stays the same size.
+for (const part of board.querySelectorAll('.board-heading, .instrument-panel, .power-bay, .sockets, .archive-jacks')) {
+  resize.observe(part);
+}
 board.addEventListener('animationend', moveCord);
 document.addEventListener('visibilitychange', moveCord);
 reduced.addEventListener('change', () => {

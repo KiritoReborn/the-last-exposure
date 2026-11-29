@@ -251,6 +251,7 @@ function drawPhoto(ctx, image, seed) {
   ctx.drawImage(image, -(w - width) * (.25 + seed % 51 / 100), -(h - height) * .45, w, h);
 }
 
+let fallbackCanvas;
 export function drawExposure(canvas, { seed, scene, image, partial = false, haunted = false, last = false, damaged = true }) {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const rand = random(seed);
@@ -258,10 +259,19 @@ export function drawExposure(canvas, { seed, scene, image, partial = false, haun
   const y = 238 + rand() * 66;
   ctx.save();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.filter = 'blur(2px)';
-  if (image) drawPhoto(ctx, image, seed);
-  else if (scene === 'pier' || scene === 'fog') waterfront(ctx, scene, rand, x, y);
-  else corridor(ctx, scene, rand, x, y);
+  if (image) {
+    drawPhoto(ctx, image, seed);
+  } else {
+    // Soften the composed negative once. A filter on each grain stroke stalls software canvas.
+    fallbackCanvas ??= document.createElement('canvas');
+    if (fallbackCanvas.width !== canvas.width) fallbackCanvas.width = canvas.width;
+    if (fallbackCanvas.height !== canvas.height) fallbackCanvas.height = canvas.height;
+    const fallback = fallbackCanvas.getContext('2d');
+    if (scene === 'pier' || scene === 'fog') waterfront(fallback, scene, rand, x, y);
+    else corridor(fallback, scene, rand, x, y);
+    ctx.filter = 'blur(2px)';
+    ctx.drawImage(fallbackCanvas, 0, 0);
+  }
   ctx.restore();
 
   const halation = ctx.createRadialGradient(x, y - 4, 2, x, y - 4, 240);

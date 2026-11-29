@@ -116,13 +116,13 @@ h1, h2, h3 { font-weight: 400; }
 .destination-footer a { color: var(--brass); }
 
 /* —— Front desk —— */
-.desk-mast {
+.desk-scene {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
-  gap: clamp(1.2rem, 4vw, 3.5rem);
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(1.1rem, 2.6vw, 2rem) clamp(1.4rem, 5vw, 5rem);
   margin: clamp(1.6rem, 5vw, 3.8rem) 0 clamp(1.4rem, 3vw, 2.4rem);
 }
+.desk-mast { grid-area: 1 / 1; align-self: center; }
 .desk-mast h1 {
   font-size: clamp(2.6rem, 8vw, 5.6rem);
   line-height: .92;
@@ -136,6 +136,8 @@ h1, h2, h3 { font-weight: 400; }
   font-size: clamp(1.05rem, 2vw, 1.25rem);
 }
 .visit-meter {
+  grid-area: 2 / 2;
+  align-self: start;
   justify-self: end;
   width: min(100%, 16rem);
   padding: .85rem 1rem 1rem;
@@ -179,27 +181,8 @@ h1, h2, h3 { font-weight: 400; }
 
 }
 
-.desk-stage {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: clamp(1rem, 3.5vw, 2.8rem);
-  padding: clamp(1rem, 2.8vw, 2rem);
-  border: solid #523428;
-  border-width: .14rem .14rem .85rem;
-  border-bottom-color: #1c100c;
-  background: #6d4a34 url('/materials/wood-table-worn.webp') center / 42rem auto;
-  background-blend-mode: multiply;
-
-}
-.desk-stage::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 18% 8%, #9e342f70, transparent 50%); /* taste-skill-ignore: safelight on the oak desk */
-}
 .operator-note {
+  grid-area: 2 / 1;
   position: relative;
   z-index: 1;
   padding: clamp(1.1rem, 3vw, 1.9rem);
@@ -219,9 +202,10 @@ h1, h2, h3 { font-weight: 400; }
   font: 600 clamp(1.35rem, 3.2vw, 1.85rem)/1.18 var(--hand);
   margin: 0 0 .65rem;
 }
-.operator-note p:last-of-type { margin-bottom: 1rem; }
+.operator-note p:last-of-type { margin-bottom: 0; }
 .line-key {
   display: inline-block;
+  margin-top: 1.05rem;
   padding: .55rem 1rem .6rem;
   border-bottom: .28rem solid #714926;
   background: #e3b778;
@@ -231,11 +215,12 @@ h1, h2, h3 { font-weight: 400; }
 }
 .line-key:hover, .line-key:focus-visible { background: #ffe4b3; }
 .desk-photo {
+  grid-area: 1 / 2;
   position: relative;
   z-index: 1;
   display: block;
   margin: 0;
-  align-self: stretch;
+  align-self: center;
   padding: .55rem;
   background: var(--paper) url('/materials/paper.svg');
   box-shadow: .25rem .4rem .85rem #0a0504a0; /* taste-skill-ignore: loose archival print on the desk */
@@ -243,10 +228,9 @@ h1, h2, h3 { font-weight: 400; }
 }
 .desk-photo img {
   width: 100%;
-  height: 100%;
-  min-height: 14rem;
+  height: auto;
   object-fit: cover;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1.58;
   filter: sepia(.38) contrast(.88) brightness(.84);
 }
 .desk-photo figcaption {
@@ -642,8 +626,7 @@ h1, h2, h3 { font-weight: 400; }
   max-width: 46rem;
   margin: 0 auto;
   padding: clamp(1.4rem, 4vw, 2.5rem) clamp(1.2rem, 3.5vw, 2.6rem);
-  background: #b88855 url('/materials/brass.svg') center / 100% 100%;
-  background-blend-mode: screen;
+  background: #dfb985 url('/materials/paper.svg') repeat;
   color: #1a1008;
   border: .55rem double #715033;
 }
@@ -717,8 +700,8 @@ h1, h2, h3 { font-weight: 400; }
 
 /* —— responsive —— */
 @media (max-width: 780px) {
-  .desk-mast,
-  .desk-stage { grid-template-columns: 1fr; }
+  .desk-scene { grid-template-columns: minmax(0, 1fr); }
+  .desk-scene > * { grid-area: auto / 1; }
   .visit-meter { justify-self: stretch; width: 100%; }
   .jack-row { grid-template-columns: 1fr; }
   .jack-row a {

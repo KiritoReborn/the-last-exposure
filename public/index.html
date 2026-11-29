@@ -21,26 +21,24 @@
       <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" hidden><span>Sound off</span></button>
     </nav>
 
-    <header class="desk-mast">
-      <div>
-        <h1>The Forgotten <br>Exchange</h1>
+    <section class="desk-scene" aria-labelledby="desk-title">
+      <header class="desk-mast">
+        <h1 id="desk-title">The Forgotten <br>Exchange</h1>
         <p class="tag">A night desk still warm from the last shift. Photographs once travelled these lines; the operator never came back for the morning watch.</p>
-      </div>
+        <a class="line-key" href="/ghost/deep">Open an interrupted line <span aria-hidden="true">↗</span></a>
+      </header>
       <aside class="visit-meter" aria-label="Visit counter">
         <span class="label">Visits tonight</span>
         <div class="digits" id="visit-digits" aria-live="polite">
           <span>0</span><span>0</span><span>0</span><span>1</span>
         </div>
       </aside>
-    </header>
 
-    <section class="desk-stage" aria-label="Operator’s desk">
-      <article class="operator-note">
-        <h2>From the night operator</h2>
+      <article class="operator-note" aria-labelledby="operator-note-title">
+        <h2 id="operator-note-title">From the night operator</h2>
         <p>If you found this desk empty, you arrived after the last call.</p>
         <p>Hold the line kindly. A photograph is still waiting somewhere on the wire. Put it through when the receiver lights.</p>
         <p>I left the unmarked jack warm. Check it if the room goes quiet.</p>
-        <a class="line-key" href="/ghost/deep">Open an interrupted line <span aria-hidden="true">↗</span></a>
       </article>
       <figure class="desk-photo">
         <img src="/prints/photos/home.jpg" width="1280" height="960" alt="Interior of an abandoned building with damaged walls exposing room outlines">

@@ -72,7 +72,7 @@
         </div>
         <div class="power-bay">
           <div class="power-control">
-            <button id="power-guard" type="button" aria-label="Main power guard" aria-pressed="false"><i aria-hidden="true"></i><span>Guard</span></button>
+            <button id="power-guard" type="button" aria-label="Main power guard" aria-controls="main-power" aria-pressed="false"><i aria-hidden="true"></i><span>Guard</span></button>
             <button id="main-power" type="button" aria-pressed="false" aria-disabled="true"><i aria-hidden="true"></i><span>Main power</span></button>
           </div>
           <button id="ring-crank" type="button" aria-label="Ring crank" aria-pressed="false" aria-disabled="true"><i aria-hidden="true"></i><span>Ring</span></button>
@@ -132,7 +132,7 @@
         <path class="cord-halo" pathLength="1"></path>
         <path id="cord-signal" class="cord-signal" pathLength="1"></path>
       </svg>
-      <div id="plug" class="plug" aria-hidden="true"><span class="plug-hardware"></span></div>
+      <div id="plug" class="plug" aria-hidden="true"><span class="plug-hardware"></span><span class="plug-tip"></span></div>
       <p id="line-status" class="sr-only" role="status" aria-live="polite"></p>
     </div>
 

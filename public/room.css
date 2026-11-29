@@ -164,8 +164,8 @@
   animation: lamp-on 1.05s both;
 }
 .room-page[data-opening] .ticket { animation: ticket-feed .7s .27s cubic-bezier(.16,.67,.24,1) both; }
-.ticket[data-typing] h1 { opacity: 0; }
-.ticket[data-typing] .typed-ticket { display: block; }
+.ticket[data-typing] h1 { animation: reveal-ticket-heading .86s step-end both; }
+.ticket[data-typing] .typed-ticket { display: block; animation: finish-ticket-copy .86s step-end both; }
 .room-page[data-opening] .is-suggested .line-lamp { animation: call-waiting .75s .8s 2; }
 .room-page.leaving-room .opening-shade { visibility: visible; opacity: 1; transition: opacity .37s; }
 .room-page.leaving-room .receiver .print { transform: translateY(-100%) rotate(-2deg); transition: transform .42s cubic-bezier(.22,.62,.3,1); }
@@ -176,6 +176,8 @@
   100% { visibility: hidden; opacity: 0; }
 }
 @keyframes ticket-feed { from { transform: translateY(-105%); } }
+@keyframes reveal-ticket-heading { from { opacity: 0; } to { opacity: 1; } }
+@keyframes finish-ticket-copy { from { opacity: 1; } to { opacity: 0; } }
 @keyframes call-waiting { 40%, 60% { opacity: .25; } }
 
 .room-page .workbench {
@@ -418,9 +420,10 @@
   .room-page .jack { width: 2.18rem; }
   .archive-jacks { padding: 0 .18rem; border-block-start: 0; }
   .archive-jacks .retired { display: none; }
-  .archive-jacks .retired:nth-child(-n+3) { display: grid; min-height: 2.75rem; grid-template-rows: .62rem 1.55rem; }
-  .archive-jacks .retired .engraving { display: none; }
-  .room-page .socket.secret { grid-column: 4; min-width: 2.75rem; min-height: 2.75rem; grid-template-rows: .62rem 1.55rem; }
+  .archive-jacks .retired:nth-child(-n+3) { display: grid; min-height: 2.75rem; grid-template-rows: 1rem 1.45rem; }
+  .archive-jacks .retired .engraving { min-height: 1rem; height: auto; }
+  .room-page .archive-jacks .jack { width: 1.44rem; }
+  .room-page .socket.secret { grid-column: 4; min-width: 2.75rem; min-height: 2.75rem; grid-template-rows: 1rem 1.45rem; }
   .room-page .board-foot { min-height: 2.85rem; margin: .13rem 0 0; }
   .room-page .cradle { width: 3.2rem; margin-right: .63rem; }
   .room-page .key-test { min-height: 2.5rem; font-size: .9rem; }

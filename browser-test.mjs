@@ -8,7 +8,7 @@ const scripts = process.env.TASTE_SKILL_DIR
   ? pathToFileURL(join(resolve(process.env.TASTE_SKILL_DIR), 'scripts/lib/cdp.mjs'))
   : new URL('../.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs', import.meta.url);
 const { Browser, sleep } = await import(scripts);
-const shots = fileURLToPath(new URL('./.taste-skill/v2/browser/', import.meta.url));
+const shots = fileURLToPath(new URL('./.taste-skill/v2/review-fixes/browser/', import.meta.url));
 await mkdir(shots, { recursive: true });
 const browser = await Browser.launch({ extraArgs: ['--disable-back-forward-cache', '--disable-gpu'] });
 async function openPage(config) {
@@ -16,7 +16,7 @@ async function openPage(config) {
   page.eval = async (query, arg) => {
     const expression = `(${query})(${arg === undefined ? '' : JSON.stringify(arg)})`;
     const result = await page.send('Runtime.evaluate', { expression, returnByValue: true }, 8000).catch((error) => {
-      throw new Error(`Chromium evaluation failed for ${String(query).slice(0, 160)}`, { cause: error });
+      throw new Error(`Chromium evaluation failed for ${arg ?? String(query).slice(0, 160)}`, { cause: error });
     });
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
     return result.result?.value;
@@ -33,6 +33,21 @@ const center = (page, selector) => page.eval((query) => {
   return { x: x + width / 2, y: y + height / 2 };
 }, selector);
 const click = (page, selector) => page.eval((query) => document.querySelector(query).click(), selector);
+async function assertPlugSeated(page, route) {
+  const position = await page.eval(() => {
+    const active = document.querySelector('.socket[aria-pressed="true"]');
+    const jack = active?.querySelector('.jack').getBoundingClientRect();
+    const tip = document.querySelector('.plug-tip').getBoundingClientRect();
+    return {
+      width: innerWidth,
+      route: active?.dataset.route,
+      distance: jack ? Math.hypot(tip.x + tip.width / 2 - jack.x - jack.width / 2,
+        tip.y + tip.height / 2 - jack.y - jack.height / 2) : null,
+    };
+  });
+  assert.equal(position.route, route, `${position.width}px connected route`);
+  assert.ok(position.distance <= 6, `${position.width}px ${route} tip is ${position.distance}px from its jack`);
+}
 async function press(page, key, vk, modifiers = 0) {
   for (const type of ['keyDown', 'keyUp']) {
     await page.send('Input.dispatchKeyEvent', {
@@ -115,6 +130,7 @@ try {
   await page.eval(() => document.querySelector('[data-route=prints]').focus());
   await press(page, 'Enter', 13);
   await waitFor(() => state(page), 'ready');
+  await assertPlugSeated(page, 'prints');
   assert.equal(await active(page), 'prints');
   await press(page, 'Tab', 9);
   assert.equal(await active(page), 'logbook');
@@ -168,7 +184,10 @@ try {
   assert.equal(await page.eval(() => document.querySelector('#sound-toggle').textContent), 'Resume sound');
   await click(page, '#ring-crank');
   assert.match(await page.eval(() => document.querySelector('#dispatch-text').textContent), /Main power is off/);
-  await click(page, '#power-guard');
+  await page.eval(() => document.querySelector('#power-guard').focus());
+  await press(page, 'Enter', 13);
+  assert.equal(await page.eval(() => document.querySelector('#power-guard').getAttribute('aria-pressed')), 'true');
+  assert.equal(await page.eval(() => document.querySelector('#main-power').getAttribute('aria-disabled')), 'false');
   await click(page, '#main-power');
   assert.match(await page.eval(() => document.querySelector('.meter-value').textContent), /30 percent/);
   await page.eval(() => document.querySelector('#ring-crank').focus());
@@ -182,12 +201,14 @@ try {
   assert.match(await page.eval(() => document.querySelector('#line-status').textContent), /selected jack/);
   await click(page, '[data-route=credits]');
   assert.equal(await state(page), 'patched');
+  await assertPlugSeated(page, 'credits');
   await page.eval(() => document.querySelector('#print-lever').focus());
   await press(page, 'Enter', 13);
   await waitFor(() => state(page), 'receiving');
   await sleep(380);
   await screenshot(page, 'desktop-feeding');
   await waitFor(() => state(page), 'ready');
+  await assertPlugSeated(page, 'credits');
   assert.equal(await active(page), 'print-lever');
   await press(page, 'Tab', 9);
   assert.equal(await active(page), 'destination');
@@ -224,6 +245,7 @@ try {
   await sleep(210);
   await page.setViewport({ width: 390, height: 844, mobile: true });
   await waitFor(() => state(page), 'ready');
+  await assertPlugSeated(page, 'prints');
   assert.ok(await assertRopeFitsBoard(page), 'Resizing during feed must re-anchor the cable');
   await page.setViewport({ width: 1440, height: 900 });
   await go(page, '/' + 'a'.repeat(180), 2600);
@@ -246,6 +268,22 @@ try {
   assert.deepEqual(monitor.failedAssets, []);
   assert.deepEqual(monitor.foreign, []);
   console.log('Desktop accessibility and same-origin network passed.');
+  await page.close();
+
+  const viewports = [[1440, 900], [768, 1024], [390, 844], [360, 740]];
+  for (const route of ['home', 'prints', 'logbook', 'credits', 'secret']) {
+    const alignment = await openPage({ width: 1440, height: 900, reducedMotion: true });
+    await go(alignment, '/ghost/deep');
+    await click(alignment, `[data-route="${route}"]`);
+    await assertPlugSeated(alignment, route);
+    for (const [width, height] of [...viewports.slice(1), viewports[0]]) {
+      await alignment.setViewport({ width, height, mobile: width < 500 });
+      await sleep(90);
+      await assertPlugSeated(alignment, route);
+    }
+    await alignment.close();
+  }
+  console.log('All five plug tips stayed within 6px through all four viewport widths.');
 
   for (const [width, height] of [[680, 800], [768, 1024], [390, 844], [360, 740]]) {
     const device = await openPage({ width, height, mobile: width < 500, reducedMotion: true });
@@ -265,6 +303,9 @@ try {
     }));
     await screenshot(device, `initial-${width}`);
     if (width < 500) {
+      assert.ok(await device.eval(() => [...document.querySelectorAll('.retired')]
+        .filter((jack) => jack.getClientRects().length)
+        .every((jack) => jack.querySelector('.engraving').getClientRects().length)));
       const point = await center(device, '[data-route=prints]');
       assert.ok(point.y < height, 'Phone socket is initially reachable');
       await device.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
@@ -284,6 +325,11 @@ try {
     }));
     await click(device, '[data-route=secret]');
     assert.equal(await state(device), 'ready');
+    assert.ok(await device.eval(() => {
+      const cover = document.querySelector('#power-guard i').getBoundingClientRect();
+      const gauges = document.querySelector('.meters').getBoundingClientRect();
+      return cover.top >= gauges.bottom - 1;
+    }), `Open guard overlaps the gauges at ${width}px`);
     if (width < 500) assert.ok(await assertRopeFitsBoard(device), 'Secret rope exceeds phone board');
     await screenshot(device, `secret-${width}`, true);
     await device.eval(() => {
@@ -324,7 +370,7 @@ try {
       await destination.close();
     }
   }
-  console.log(`Chromium passed keyboard, manual procedure, shortcut, drag/unplug/snap, mobile reach and cord bounds, caption clearance, secret/reset, audio opt-in, no-script, Back, destinations, and same-origin requests. Initial CLS ${cls.toFixed(4)}.`);
+  console.log(`Chromium passed keyboard, manual procedure, shortcut, drag/unplug/snap, plug seating, mobile reach and cord bounds, caption clearance, secret/reset, audio opt-in, no-script, Back, destinations, and same-origin requests. Initial CLS ${cls.toFixed(4)}.`);
 } finally {
   await browser.close();
 }

@@ -364,7 +364,6 @@ h2 { font-size: clamp(1.4rem, 2.6vw, 2.1rem); line-height: 1.1; letter-spacing: 
   inset: 0 auto auto 0;
   width: 73px;
   height: 46px;
-  transform-origin: 66px 23px;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -376,9 +375,9 @@ h2 { font-size: clamp(1.4rem, 2.6vw, 2.1rem); line-height: 1.1; letter-spacing: 
   background: repeating-linear-gradient(90deg, #241612 0 3px, #745037 3px 5px); /* taste-skill-ignore: knurled plug grip */
   box-shadow: 0 .2rem .27rem #100604; /* taste-skill-ignore: plug cast shadow */
 }
-.plug-hardware::before, .plug-hardware::after { position: absolute; content: ''; background: #b18a57 url('/materials/brass.svg') center / 100% 100%; }
-.plug-hardware::before { left: 100%; top: -2px; width: 7px; height: 20px; border-radius: .14rem; }
-.plug-hardware::after { left: calc(100% + 7px); top: 3px; width: 9px; height: 10px; border-radius: 0 .18rem .18rem 0; }
+.plug-hardware::before, .plug-tip { position: absolute; background: #b18a57 url('/materials/brass.svg') center / 100% 100%; }
+.plug-hardware::before { content: ''; left: 100%; top: -2px; width: 7px; height: 20px; border-radius: .14rem; }
+.plug-tip { left: 58px; top: 18px; width: 9px; height: 10px; border-radius: 0 .18rem .18rem 0; }
 .workbench.is-dragging .plug { cursor: grabbing; }
 .cord { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .cord, .cord * { pointer-events: none !important; }
