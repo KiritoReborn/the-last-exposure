@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12090c">
+  <title>Front desk · The Forgotten Exchange</title>
+  <link rel="stylesheet" href="../pages.css">
+</head>
+<body class="proto-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <main id="main" class="proto-shell">
+    <nav class="proto-nav" aria-label="Exchange directory">
+      <a class="back-desk" href="./" aria-current="page">Front desk</a>
+      <a href="../prints/">Prints</a>
+      <a href="../logbook/">Logbook</a>
+      <a href="../credits/">Credits</a>
+    </nav>
+
+    <header class="desk-mast">
+      <div>
+        <h1>The Forgotten<br>Exchange</h1>
+        <p class="tag">A night desk still warm from the last shift. Photographs once travelled these lines; the operator never came back for the morning watch.</p>
+      </div>
+      <aside class="visit-meter" aria-label="Visit counter">
+        <span class="label">Visits tonight</span>
+        <div class="digits" id="visit-digits" aria-live="polite">
+          <span>0</span><span>0</span><span>0</span><span>1</span>
+        </div>
+      </aside>
+    </header>
+
+    <section class="desk-stage" aria-label="Operator’s desk">
+      <article class="operator-note">
+        <h2>From the night operator</h2>
+        <p>If you found this desk empty, you arrived after the last call.</p>
+        <p>Hold the line kindly. A photograph is still waiting somewhere on the wire—put it through when the receiver lights.</p>
+        <p>I left the unmarked jack warm. Check it if the room goes quiet.</p>
+        <a class="line-key" href="../../public/404.html">Open an interrupted line <span aria-hidden="true">↗</span></a>
+      </article>
+      <figure class="desk-photo">
+        <img src="../../public/prints/photos/home.jpg" width="1280" height="960" alt="Interior of an abandoned building with damaged walls exposing room outlines">
+        <figcaption>Where the exchange used to stand.</figcaption>
+      </figure>
+    </section>
+
+    <section class="directory-board" aria-labelledby="dir-title">
+      <h2 id="dir-title">Directory board</h2>
+      <ul class="jack-row">
+        <li>
+          <a href="../prints/">
+            <span class="jack-hole" aria-hidden="true"></span>
+            <span class="jack-label">Prints</span>
+          </a>
+        </li>
+        <li>
+          <a href="../logbook/">
+            <span class="jack-hole" aria-hidden="true"></span>
+            <span class="jack-label">Logbook</span>
+          </a>
+        </li>
+        <li>
+          <a href="../credits/">
+            <span class="jack-hole" aria-hidden="true"></span>
+            <span class="jack-label">Credits</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <footer class="proto-footer">
+      <p>Prototype only — not merged into the live site. <a href="./">Front desk</a></p>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      var key = 'tle-proto-visits';
+      var n = 1;
+      try {
+        n = (parseInt(localStorage.getItem(key), 10) || 0) + 1;
+        localStorage.setItem(key, String(n));
+      } catch (e) { n = 1; }
+      var s = String(Math.min(n, 9999)).padStart(4, '0');
+      var root = document.getElementById('visit-digits');
+      if (!root) return;
+      root.innerHTML = '';
+      root.setAttribute('aria-label', n + ' visits tonight');
+      for (var i = 0; i < s.length; i++) {
+        var d = document.createElement('span');
+        d.textContent = s.charAt(i);
+        root.appendChild(d);
+      }
+    })();
+  </script>
+</body>
+</html>
