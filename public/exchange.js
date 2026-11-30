@@ -42,13 +42,13 @@ const cordGrab = cord.querySelector('#cord-grab');
 const paths = [...cord.querySelectorAll('path')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const compact = matchMedia('(max-width: 675px)');
-const wall = initBackground(document.querySelector('.shell'));
+const achievements = makeAchievements(document.querySelector('#achievement-toast'), document.querySelector('.desk-records'));
+const wall = initBackground(document.querySelector('.shell'), { onChalk: () => achievements.award('chalk') });
 document.body.classList.add('has-background');
 addEventListener('pagehide', (event) => { if (!event.persisted) wall.destroy(); });
 const cordSpace = addRoomDepth(document.body, bench, reduced, moveCord);
 const toggle = document.querySelector('#sound-toggle');
 const sound = createSound(toggle, { recordings: true });
-const achievements = makeAchievements(document.querySelector('#achievement-toast'));
 const desk = addDeskObjects(sound, reduced, achievements);
 const beam = document.querySelector('.room-beam');
 toggle.hidden = false;
@@ -170,7 +170,11 @@ function showPrintBack(flipped) {
   print.parentElement.setAttribute('aria-hidden', String(flipped));
   if (flipped) desk.stow();
 }
-flip.addEventListener('click', () => showPrintBack(!printFaces.hasAttribute('data-flipped')));
+flip.addEventListener('click', () => {
+  const flipped = !printFaces.hasAttribute('data-flipped');
+  showPrintBack(flipped);
+  if (flipped) achievements.award('flip');
+});
 function fadeExposure(paint) {
   if (reduced.matches) { paint(); return; }
   print.parentElement.querySelector('.prior-exposure')?.remove();
@@ -443,6 +447,7 @@ function receive(restore = false) {
     flip.hidden = false;
     bench.dataset.phase = '';
     changeState('ready');
+    achievements.develop(key);
     if (!restore) sound.complete();
     announce(last ? `Last print received. ${line.note} Plug another line to continue.` : `Print received. ${line.note} The destination key is ready.`,
       last ? 'Last print received. Plug another line.' : 'Print complete. Destination ready.');

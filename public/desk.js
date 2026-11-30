@@ -17,6 +17,8 @@ export function addDeskObjects(sound, reduced, achievements) {
   let point = { x: .36, y: .56 };
   let pointer;
   let strike;
+  let bellHold;
+  let heldBell = false;
 
   handset.addEventListener('click', () => {
     const lifted = handset.getAttribute('aria-pressed') === 'false';
@@ -25,7 +27,7 @@ export function addDeskObjects(sound, reduced, achievements) {
     sound.mechanism('detent');
     if (lifted) achievements.award('handset');
   });
-  bell.addEventListener('click', () => {
+  function ringBell() {
     sound.mechanism('bell');
     bellCaption.textContent = 'A bell rings. No one comes.';
     if (!reduced.matches) {
@@ -35,6 +37,25 @@ export function addDeskObjects(sound, reduced, achievements) {
       );
     }
     achievements.award('bell');
+  }
+  function releaseBell() {
+    clearTimeout(bellHold);
+    bell.removeAttribute('data-winding');
+  }
+  bell.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    heldBell = false;
+    if (reduced.matches) return;
+    bell.dataset.winding = '';
+    bellHold = setTimeout(() => {
+      heldBell = true;
+      ringBell();
+    }, 680);
+  });
+  for (const event of ['pointerup', 'pointerleave', 'pointercancel']) bell.addEventListener(event, releaseBell);
+  reduced.addEventListener('change', releaseBell);
+  bell.addEventListener('click', (event) => {
+    if (event.detail === 0 || !heldBell) ringBell();
   });
   props.querySelector('#desk-envelopes').addEventListener('toggle', (event) => {
     if (event.newState === 'open') sound.rustle();

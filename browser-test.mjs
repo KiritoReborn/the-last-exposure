@@ -405,15 +405,15 @@ try {
   await waitFor(() => state(cable), 'ready');
   await assertPlugSeated(cable, 'secret');
   assert.ok(await cable.eval(() => !document.querySelector('.exchange-bg').classList.contains('is-lightning')));
-  assert.match(await cable.eval(() => document.querySelector('#achievement-toast').textContent), /Dialled 404/);
+  assert.equal(await cable.eval(() => localStorage.getItem('exchange.achievement.echo')), 'yes');
   await click(cable, '#flip-print');
   assert.equal(await cable.eval(() => getComputedStyle(document.querySelector('.print-faces .exposure')).visibility), 'hidden');
   assert.equal(await cable.eval(() => getComputedStyle(document.querySelector('#print-back')).visibility), 'visible');
-  assert.equal(await cable.eval(() => sessionStorage.getItem('exchange.achievement.secret')), 'yes');
+  assert.equal(await cable.eval(() => localStorage.getItem('exchange.achievement.secret')), 'yes');
   await cable.eval(() => {
     for (let turns = 0; turns < 5; turns++) document.querySelector('#ring-crank').click();
   });
-  assert.equal(await cable.eval(() => sessionStorage.getItem('exchange.achievement.rings')), 'yes');
+  assert.equal(await cable.eval(() => localStorage.getItem('exchange.achievement.rings')), 'yes');
   await cable.close();
 
   for (const [width, height] of [[1440, 900], [390, 844]]) {
@@ -455,6 +455,8 @@ try {
       assert.match(await room.eval(() => document.querySelector('#loupe-caption').textContent), /III/);
       await click(room, '#equip-loupe');
       await room.eval(() => window.scrollTo(0, 0));
+      assert.match(await room.eval(() => document.querySelector('#discovery-count').textContent), /^[3-8]\/8$/);
+      assert.equal(await room.eval(() => localStorage.getItem('exchange.achievement.loupe')), 'yes');
     }
 
     if (width === 1440) {
@@ -526,9 +528,15 @@ try {
     await screenshot(room, `delivered-${width}`, true);
     await click(room, '#flip-print');
     assert.equal(await room.eval(() => document.querySelector('#print-back').getAttribute('aria-hidden')), 'false');
+    assert.equal(await room.eval(() => localStorage.getItem('exchange.achievement.flip')), 'yes');
+    assert.ok(await room.eval(() => document.querySelector('#developed-progress').value >= 1));
     await sleep(660);
     await screenshot(room, `print-back-${width}`, true);
     await click(room, '#flip-print');
+    await click(room, '.discovery-tray summary');
+    assert.equal(await room.eval(() => document.querySelectorAll('#discovery-list li').length), 8);
+    await screenshot(room, `discoveries-${width}`, true);
+    await click(room, '.discovery-tray summary');
     if (width === 1440) {
       assert.ok(await room.eval(() => {
         for (const digit of ['4', '0', '4']) document.querySelector(`[data-digit="${digit}"]`).click();

@@ -59,7 +59,7 @@ function makeRoomMarkup() {
  * Mount the self-contained exchange-room background into a positioned scene root.
  * The returned controller can be notified of scene events and destroyed on unmount.
  */
-export function initBackground(rootEl, { reducedMotion = false } = {}) {
+export function initBackground(rootEl, { reducedMotion = false, onChalk } = {}) {
   if (!(rootEl instanceof Element)) {
     throw new TypeError('initBackground expects a root DOM element');
   }
@@ -429,6 +429,7 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
     torchKey.setAttribute('aria-pressed', String(enabled));
     chalk.setAttribute('aria-hidden', String(!enabled));
     host.classList.toggle('has-fixed-torch', enabled);
+    if (enabled) onChalk?.();
   };
 
   const handlePaperEnter = (index) => {

@@ -1,3 +1,5 @@
+import { photoIds } from './routes.js';
+
 export function startScope(bench, reduced) {
   const scope = bench.querySelector('#line-scope');
   const ink = scope.getContext('2d');
@@ -157,7 +159,7 @@ export function startRotary(bench, reduced, onDigit) {
   });
 }
 
-export function makeAchievements(toast) {
+export function makeAchievements(toast, records) {
   const messages = {
     secret: 'Found the unmarked jack',
     rings: 'Rang 5 times',
@@ -165,17 +167,42 @@ export function makeAchievements(toast) {
     handset: 'Heard the night operator',
     bell: 'Rang the service bell',
     loupe: 'Read the rack mark through the loupe',
+    flip: 'Read the back of a print',
+    chalk: 'Found every chalk mark',
   };
-  const earned = new Set();
+  const keys = Object.keys(messages);
+  const earned = new Set(keys.filter((key) => recalled(`exchange.achievement.${key}`) === 'yes'));
+  const developed = new Set([...photoIds].filter((key) => recalled(`exchange.developed.${key}`) === 'yes'));
+  const list = records.querySelector('#discovery-list');
+  const count = records.querySelector('#discovery-count');
+  const progress = records.querySelector('#developed-progress');
+  const progressLabel = records.querySelector('#developed-count');
   const pending = [];
-  let ringing = 0;
+  let ringing = Math.max(0, Math.min(5, Number(recalled('exchange.rings')) || 0));
   let active = false;
-  try {
-    for (const key of Object.keys(messages)) {
-      if (sessionStorage.getItem(`exchange.achievement.${key}`) === 'yes') earned.add(key);
+
+  function recalled(key) {
+    // The first exchange saved progress for the current tab only.
+    try { return localStorage.getItem(key) ?? sessionStorage.getItem(key); } catch { return null; }
+  }
+  function save(key, value) {
+    try { localStorage.setItem(key, value); } catch {
+      try { sessionStorage.setItem(key, value); } catch {}
     }
-    ringing = Math.max(0, Math.min(5, Number(sessionStorage.getItem('exchange.rings')) || 0));
-  } catch {}
+  }
+  function render() {
+    count.textContent = `${earned.size}/${keys.length}`;
+    progressLabel.textContent = `Developed ${developed.size} of ${photoIds.size} prints`;
+    progress.value = developed.size;
+    list.replaceChildren(...keys.map((key) => {
+      const item = document.createElement('li');
+      item.toggleAttribute('data-earned', earned.has(key));
+      item.textContent = earned.has(key) ? messages[key] : 'Undiscovered';
+      return item;
+    }));
+  }
+  render();
+  records.hidden = false;
 
   function showNext() {
     const message = pending.shift();
@@ -192,16 +219,23 @@ export function makeAchievements(toast) {
   function award(key) {
     if (earned.has(key)) return;
     earned.add(key);
-    try { sessionStorage.setItem(`exchange.achievement.${key}`, 'yes'); } catch {}
+    save(`exchange.achievement.${key}`, 'yes');
     pending.push(messages[key]);
     if (!active) showNext();
+    render();
   }
   return {
     award,
+    develop(key) {
+      if (developed.has(key)) return;
+      developed.add(key);
+      save(`exchange.developed.${key}`, 'yes');
+      render();
+    },
     ring() {
       if (ringing >= 5) return;
       ringing++;
-      try { sessionStorage.setItem('exchange.rings', String(ringing)); } catch {}
+      save('exchange.rings', String(ringing));
       if (ringing === 5) award('rings');
     },
   };

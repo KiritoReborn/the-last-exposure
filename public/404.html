@@ -194,6 +194,16 @@
       <p id="visit-note" hidden></p>
     </aside>
 
+    <section class="desk-records" aria-label="Operator’s records" hidden>
+      <div class="print-progress">
+        <label for="developed-progress" id="developed-count">Developed 0 of 5 prints</label>
+        <progress id="developed-progress" value="0" max="5"></progress>
+      </div>
+      <details class="discovery-tray">
+        <summary>Discoveries <span id="discovery-count">0/8</span></summary>
+        <ol id="discovery-list"></ol>
+      </details>
+    </section>
     <section class="desk-props" aria-label="Things on the operator’s desk" hidden>
       <div class="desk-object">
         <button class="prop-control telephone" id="handset" type="button" aria-controls="handset-caption" aria-pressed="false" title="Lift the receiver">
@@ -211,15 +221,17 @@
         </div>
       </details>
       <div class="desk-object">
-        <button class="prop-control bell" id="desk-bell" type="button" title="Ring the brass service bell">
+        <button class="prop-control bell" id="desk-bell" type="button" aria-describedby="bell-hint">
           <span class="prop-model" aria-hidden="true"><i></i><b></b></span>Service bell
         </button>
+        <span class="desk-hint" id="bell-hint">Tap to ring or hold to wind the striker.</span>
         <p id="bell-caption" class="prop-caption" role="status"></p>
       </div>
       <div class="desk-object">
-        <button class="prop-control lens" id="equip-loupe" type="button" aria-controls="loupe" aria-pressed="false" title="Move the loupe to the photograph">
+        <button class="prop-control lens" id="equip-loupe" type="button" aria-controls="loupe" aria-pressed="false" aria-describedby="loupe-hint">
           <span class="prop-model" aria-hidden="true"><i></i></span>Loupe
         </button>
+        <span class="desk-hint" id="loupe-hint">Move the loupe across the print to find the rack mark.</span>
       </div>
       <div class="desk-object">
         <figure class="prop-control ashtray">

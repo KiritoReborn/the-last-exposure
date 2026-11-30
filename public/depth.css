@@ -159,13 +159,13 @@
     border-block: .4rem solid #70482e;
     border-bottom: 1.05rem solid #2d1a11;
     background:
-      radial-gradient(ellipse at 33% 34%, #ac4f3972, #21120df0 82%),
+      radial-gradient(ellipse at var(--light-x) var(--light-y), #ac4f3972, #21120df0 82%),
       #87553a url('/materials/wood-table-worn.webp') calc(50% - var(--room-x) * 11px) center / 70rem auto;
     background-blend-mode: normal, multiply;
     translate: calc(var(--room-x) * -11px) calc(var(--room-y) * -5px);
   }
   [data-state="ready"] .desk-surface {
-    background-image: radial-gradient(ellipse at 29% 27%, #db994d65, #29150eec 83%), url('/materials/wood-table-worn.webp');
+    background-image: radial-gradient(ellipse at var(--light-x) var(--light-y), #db994d65, #29150eec 83%), url('/materials/wood-table-worn.webp');
   }
   .room-page :is(.pendant, .room-beam) {
     translate: calc(var(--room-x) * 12px) calc(var(--room-y) * 7px);
