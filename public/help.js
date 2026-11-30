@@ -39,7 +39,11 @@ export function mountHelp(t) {
 
   copy.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      // Some browsers leave the permission prompt pending forever; fall back after 800 ms.
+      await Promise.race([
+        navigator.clipboard.writeText(location.href),
+        new Promise((_, reject) => setTimeout(reject, 800)),
+      ]);
     } catch {
       const field = Object.assign(document.createElement('textarea'), { value: location.href });
       document.body.append(field);

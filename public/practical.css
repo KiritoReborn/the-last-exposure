@@ -1,0 +1,225 @@
+.practical-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.proto-nav .copy-page-link {
+  min-height: 2.5rem;
+  padding: .3rem .6rem;
+  border: 1px solid var(--brass);
+  background: #170e0d;
+  color: #e8c89a;
+  font: 600 .95rem/1.2 var(--display);
+}
+.proto-nav .copy-page-link:hover,
+.proto-nav .copy-page-link:focus-visible {
+  background: #352720;
+  color: #fff0d6;
+}
+
+.proto-footer .sitemap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+  margin-top: .8rem;
+}
+.proto-footer .sitemap a {
+  color: #e8c89a;
+}
+
+.shortcut-dialog {
+  width: min(34rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: min(90vh, 46rem);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--brass);
+  background: rgb(28 16 14 / 96%);
+  color: var(--bone);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 55%);
+}
+.shortcut-dialog[open] {
+  animation: shortcut-arrive 160ms ease-out both;
+}
+.shortcut-dialog::backdrop {
+  background: rgb(18 9 12 / 72%);
+  backdrop-filter: blur(5px);
+}
+.shortcut-panel {
+  padding: clamp(1.25rem, 5vw, 2rem);
+}
+.shortcut-panel h2 {
+  font: 600 clamp(1.65rem, 6vw, 2.2rem)/1.1 var(--display);
+}
+.shortcut-panel > p {
+  margin-top: .45rem;
+  color: #ead5be;
+}
+.shortcut-list {
+  display: grid;
+  gap: .55rem;
+  margin: 1.3rem 0;
+}
+.shortcut-list > div {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: .75rem;
+  align-items: baseline;
+}
+.shortcut-list dt {
+  padding: .2rem .35rem;
+  background: #352720;
+  color: #fff0d6;
+  text-align: center;
+  font: 600 1rem/1.4 var(--instrument);
+}
+.shortcut-list dd {
+  color: var(--bone);
+}
+.shortcut-close {
+  min-height: 2.75rem;
+  padding: .45rem 1rem;
+  border: 1px solid var(--brass);
+  background: var(--brass);
+  color: #21150f;
+  font-weight: 700;
+}
+.shortcut-close:hover,
+.shortcut-close:focus-visible {
+  background: #f0c982;
+}
+
+@keyframes shortcut-arrive {
+  from { opacity: 0; transform: translateY(.5rem); }
+  to { opacity: 1; transform: none; }
+}
+
+.missed-addresses {
+  max-width: 48rem;
+  margin: 2rem auto 0;
+  padding: clamp(1.1rem, 4vw, 1.8rem);
+  transform: rotate(.25deg);
+  background:
+    repeating-linear-gradient(transparent, transparent 2.25rem, #c9a882 2.25rem, #c9a882 2.3rem),
+    #e8d4b4 url('/materials/paper.svg') repeat;
+  color: #2c1e19;
+  box-shadow: inset 0 0 0 1px #c9a88288, inset 2.7rem 0 0 #d4b894;
+}
+.missed-addresses h2 {
+  margin: 0 0 1rem 2.7rem;
+  font: 600 clamp(1.45rem, 4vw, 1.8rem)/1.2 var(--display);
+  color: #2c1e19;
+}
+.missed-addresses-list {
+  display: grid;
+  gap: .5rem;
+  margin: 0 0 0 2.7rem;
+  padding: 0;
+  list-style: none;
+}
+.missed-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .15rem 1rem;
+  align-items: baseline;
+  min-width: 0;
+  padding: .3rem 0;
+  border-bottom: 1px solid #b79670;
+}
+.missed-path {
+  overflow-wrap: anywhere;
+  font: 600 clamp(1.18rem, 3.5vw, 1.5rem)/1.3 var(--hand);
+  color: #2c1e19;
+}
+.missed-count {
+  font: 600 .9rem/1.4 var(--instrument);
+  color: #4a342c;
+}
+.missed-entry a {
+  grid-column: 1 / -1;
+  width: fit-content;
+  color: #2a180c;
+  font: 600 1.08rem/1.35 var(--hand);
+}
+.missed-empty {
+  padding: .4rem 0;
+  color: #2c1e19;
+  font: 600 1.35rem/1.4 var(--hand);
+}
+
+@media (max-width: 400px) {
+  .missed-addresses { transform: none; }
+  .missed-addresses h2,
+  .missed-addresses-list { margin-left: 1.5rem; }
+  .missed-entry { grid-template-columns: 1fr; gap: .1rem; }
+  .missed-entry a { grid-column: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shortcut-dialog[open] { animation: none; }
+}
+
+@media print {
+  .print-page,
+  .print-page * {
+    color: #000 !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .print-page {
+    background: #fff !important;
+    color-scheme: light;
+  }
+  .print-page::before,
+  .print-page::after,
+  .print-page .v3-scene,
+  .print-page .proto-nav,
+  .print-page .tilt-toggle,
+  .print-page .sound-toggle,
+  .print-page .copy-page-link,
+  .print-page .ledger-turn-button,
+  .print-page .plaque-glint,
+  .print-page .rivet-bl,
+  .print-page .rivet-br {
+    display: none !important;
+  }
+  .print-page .proto-shell {
+    width: 100%;
+    padding: 0;
+  }
+  .print-page .ledger-spread,
+  .print-page .missed-addresses,
+  .print-page .plaque {
+    max-width: none;
+    margin: 0 0 1rem;
+    padding: 1rem;
+    border: 1px solid #000;
+    transform: none !important;
+  }
+  .print-page .ledger-spread::before { display: none; }
+  .print-page-logbook .ledger-leaf {
+    display: block !important;
+    position: static !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .print-page .log-entry,
+  .print-page .missed-entry,
+  .print-page .plaque section {
+    break-inside: avoid;
+  }
+  .print-page a { text-decoration: underline; }
+}

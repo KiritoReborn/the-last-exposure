@@ -4,16 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#12090c">
+  <meta name="description" content="Read the last ruled pages from the night the operator vanished, and see which addresses visitors are missing most.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The logbook · The Forgotten Exchange">
+  <meta property="og:description" content="Read the last ruled pages from the night the operator vanished, and see which addresses visitors are missing most.">
+  <meta property="og:image" content="https://the-last-exposure.pages.dev/prints/photos/home.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://the-last-exposure.pages.dev/prints/photos/home.jpg">
   <title>The logbook · The Forgotten Exchange</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/pages.css">
   <link rel="stylesheet" href="/pages-atmos.css">
+  <link rel="stylesheet" href="/practical.css">
   <script src="/destination.js" type="module"></script>
   <script src="/destination-depth.js" type="module"></script>
   <script src="/pages-atmos.js" type="module"></script>
+  <script type="module" src="/shortcuts.js"></script>
+  <script type="module" src="/missed.js"></script>
   <script src="/sw-register.js" defer></script>
 </head>
-<body class="proto-page v3-page">
+<body class="proto-page v3-page print-page print-page-logbook">
   <div class="v3-scene" aria-hidden="true">
     <div class="v3-scene__back" data-depth="0.18"></div>
     <div class="v3-scene__desk" data-depth="0.48"></div>
@@ -27,6 +38,7 @@
       <a href="/credits/">Credits</a>
       <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" hidden><span>Sound off</span></button>
       <button class="tilt-toggle" type="button" data-tilt-toggle aria-pressed="false" hidden>Enable tilt</button>
+      <button class="copy-page-link" type="button" data-copy-page-link>Copy link to this page</button>
       <span class="tilt-status" role="status" aria-live="polite"></span>
     </nav>
 
@@ -73,8 +85,20 @@
       <button class="ledger-turn-button" type="button" data-turn-page aria-controls="ledger-leaf-two" aria-pressed="false" hidden>Turn to the next page</button>
     </article>
 
+    <section class="missed-addresses" aria-labelledby="missed-addresses-title" data-depth="0.35">
+      <h2 id="missed-addresses-title">Most-missed addresses</h2>
+      <ol class="missed-addresses-list" id="missed-addresses-list" aria-live="polite" aria-relevant="additions text">
+        <li class="missed-empty">No missed calls logged yet.</li>
+      </ol>
+    </section>
+
     <footer class="proto-footer" data-depth="0.18">
       <p><a href="/ghost/deep">Return to the interrupted line</a></p>
+      <noscript><p>JavaScript is not needed to use this directory.</p></noscript>
+      <nav class="sitemap" aria-label="Sitemap">
+        <a href="/">Front desk</a><a href="/prints/">Developed prints</a>
+        <a href="/logbook/">The logbook</a><a href="/credits/">Credits</a>
+      </nav>
     </footer>
   </main>
 </body>

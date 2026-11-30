@@ -716,7 +716,7 @@
 }
 .room-page.has-background .shell::before { content: none; }
 .room-page.has-background .mast { pointer-events: none; }
-.room-page.has-background .mast :is(.ticket-machine, .mast-controls, p) { pointer-events: auto; }
+.room-page.has-background .mast :is(.ticket-machine, .mast-controls, .help-desk, p) { pointer-events: auto; }
 .room-page .exchange-bg {
   --window-top: 4.5rem;
   --window-right: var(--gutter);

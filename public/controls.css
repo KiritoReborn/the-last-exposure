@@ -269,6 +269,7 @@
   letter-spacing: -.044em;
   padding-inline: .12rem;
 }
+html[lang="te"] .room-page .sockets .engraving { color: #110906; }
 .room-page .board .fasteners { inset: .17rem .1rem; }
 .room-page .board .fasteners i:nth-child(odd) { left: 0; }
 .room-page .cradle {
@@ -455,3 +456,11 @@
 .help-body h2 { margin: 0 0 .3rem; font-size: 1rem; color: #2a1a16; }
 .help-body ul { display: grid; gap: .2rem; margin: 0; padding-left: 1.1rem; }
 .help-body [hidden] { display: none; }
+
+/* Phones: park the closed Help tab beside the subtitle so the sockets stay
+   above the fold; once opened it returns to the flow below the subtitle. */
+@media (max-width: 600px) {
+  :has(> .help-desk) { position: relative; }
+  :has(> .help-desk) > p[data-copy]:not(.offline-banner) { padding-right: 5.25rem; }
+  .help-desk:not([open]) { position: absolute; right: 0; bottom: 0; width: auto; margin: 0; z-index: 40; }
+}

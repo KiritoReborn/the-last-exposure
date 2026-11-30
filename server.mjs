@@ -14,6 +14,7 @@ const mime = {
   '.webp': 'image/webp',
   '.mp3': 'audio/mpeg',
   '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.ttf': 'font/ttf',
   '.woff2': 'font/woff2',
 };
@@ -67,6 +68,9 @@ export async function makeServer() {
     const [pathname, query] = (req.url ?? '/').split('?', 2);
     if (pathname === '/api/notes') {
       return end(200, 'application/json; charset=utf-8', JSON.stringify({ shared: false, notes: [] }), { 'cache-control': 'no-store' });
+    }
+    if (pathname === '/api/missed') {
+      return end(200, 'application/json; charset=utf-8', '[]', { 'cache-control': 'no-store' });
     }
     const photo = new URLSearchParams(query).get('photo');
     if (pathname === '/prints/' && photoIds.has(photo)) {

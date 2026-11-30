@@ -1,6 +1,32 @@
-import { addressSize, photoIds, sanitizePath } from '../public/routes.js';
+import { addressSize, decodedPath, photoIds, sanitizePath } from '../public/routes.js';
 
-export async function onRequest({ request, env, next }) {
+function countMiss(context, env, pathname) {
+  const path = Array.from(decodedPath(pathname).replace(/[\p{Cc}\p{Cf}]/gu, '').toLowerCase())
+    .slice(0, 120)
+    .join('') || '/';
+  if (!env.NOTES || path.startsWith('/api/') ||
+      /\.(?:avif|bmp|css|eot|gif|ico|jpe?g|js|json|map|mp3|ogg|otf|pdf|png|svg|txt|ttf|wasm|webmanifest|webp|woff2?)$/.test(path)) {
+    return;
+  }
+
+  try {
+    context.waitUntil((async () => {
+      try {
+        const key = `miss:${path}`;
+        const current = Number(await env.NOTES.get(key));
+        const count = Number.isSafeInteger(current) && current > 0 ? current : 0;
+        await env.NOTES.put(key, String(count + 1));
+      } catch (error) {
+        console.error('Unable to count a missed address.', error);
+      }
+    })());
+  } catch (error) {
+    console.error('Unable to schedule missed-address counting.', error);
+  }
+}
+
+export async function onRequest(context) {
+  const { request, env, next } = context;
   const url = new URL(request.url);
   const photo = url.searchParams.get('photo');
   if ((request.method === 'GET' || request.method === 'HEAD') &&
@@ -15,7 +41,9 @@ export async function onRequest({ request, env, next }) {
     } });
   }
   const response = await next();
-  if (response.status !== 404 || request.method !== 'GET') return response;
+  if (response.status !== 404) return response;
+  countMiss(context, env, url.pathname);
+  if (request.method !== 'GET') return response;
   if (!response.headers.get('content-type')?.includes('text/html')) return response;
 
   const path = sanitizePath(url.pathname);
