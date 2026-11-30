@@ -1,6 +1,10 @@
 .exchange-js .room-page .workbench[hidden] { display: grid !important; visibility: hidden; }
 .exchange-js .room-page .workbench[hidden] + .desk-ledger { margin-top: -1.2rem; }
 .exchange-js .room-page .directory ul { display: none; }
+.workbench {
+  /* Samples of an underdamped spring. The first overshoot is the detent. */
+  --spring-ease: linear(0, .08 8%, .45 18%, .88 29%, 1.13 41%, 1.15 50%, 1.07 62%, .985 78%, 1);
+}
 .quick-connect {
   min-height: 2.75rem;
   padding: .2rem .65rem;
@@ -62,7 +66,7 @@
   transform-origin: 50% 100%;
   transform: rotate(var(--bearing, -66deg));
   background: #8e271e;
-  transition: transform .49s cubic-bezier(.20,.85,.28,1.25);
+  transition: transform .48s var(--spring-ease);
 }
 .meter i::after {
   position: absolute;
@@ -139,7 +143,7 @@
   border-radius: .3rem .3rem .62rem .62rem;
   background: #a33b2c;
   box-shadow: inset 0 .18rem #d27f57, inset 0 -.26rem #67271e; /* taste-skill-ignore: stamped edge of the raised safety cover */
-  transition: transform .26s cubic-bezier(.18,.67,.26,1.22);
+  transition: transform .34s var(--spring-ease);
 }
 .power-control #power-guard i::before {
   position: absolute;
@@ -183,7 +187,7 @@
   background: #bc905a;
   transform: rotate(25deg);
   transform-origin: 50% 90%;
-  transition: transform .19s cubic-bezier(.17,.75,.25,1.3);
+  transition: transform .29s var(--spring-ease);
 }
 #main-power[aria-pressed="true"] i::before { transform: rotate(-28deg); background: #f3c98d; }
 #ring-crank { touch-action: none; cursor: grab; }
@@ -197,8 +201,9 @@
 }
 #ring-crank i {
   transform: rotate(var(--turn, 0deg));
-  transition: transform .67s cubic-bezier(.18,.67,.22,1);
+  transition: transform var(--spin-time, .67s) cubic-bezier(.19,.65,.34,1);
 }
+#ring-crank.is-turning i { transition: none; }
 #ring-crank i::after {
   position: absolute;
   inset: -13% -12% auto auto;
@@ -209,7 +214,7 @@
   background: #dbb17d;
 }
 .selector { grid-template-rows: 1.35rem auto auto; }
-.selector i { width: 1.26rem; transform: rotate(var(--detent, -65deg)); transition: transform .23s; cursor: grab; touch-action: none; }
+.selector i { width: 1.26rem; transform: rotate(var(--detent, -65deg)); transition: transform .32s var(--spring-ease); cursor: grab; touch-action: none; }
 .selector i::after { position: absolute; inset: 5% 44% 55%; content: ''; background: #f1c985; }
 .selector select {
   width: 100%;
@@ -269,11 +274,40 @@
   border: 1px solid #8e613d; /* taste-skill-ignore: raised edge of the brass handle */
   background: #e3b77f;
   content: '';
-  transform: rotate(-28deg);
+  transform: rotate(calc(-28deg + var(--pull-angle, 0deg)));
   transform-origin: 50% 90%;
-  transition: transform .29s cubic-bezier(.18,.69,.25,1.18);
+  transition: transform .4s var(--spring-ease);
 }
-[data-state="receiving"] #print-lever i::before, [data-state="ready"] #print-lever i::before { transform: rotate(44deg); }
+#print-lever.is-pulling i::before { transition: none; }
+#print-lever.is-fired i::before { animation: pull-lever .49s var(--spring-ease); }
+@keyframes pull-lever {
+  32% { transform: rotate(36deg); }
+  67% { transform: rotate(-35deg); }
+}
+.workbench[data-state="ready"] .print { animation: paper-sway .73s ease-out; }
+@keyframes paper-sway {
+  0% { rotate: .9deg; }
+  26% { rotate: -.65deg; }
+  53% { rotate: .3deg; }
+  76% { rotate: -.12deg; }
+}
+.sparks, .sparks i { position: absolute; inset: 50% auto auto 50%; pointer-events: none; }
+.sparks { z-index: 2; }
+.sparks i {
+  width: 5px;
+  height: 2px;
+  border-radius: 50%;
+  background: #ffe2a2;
+  box-shadow: 0 0 4px #ff9a42;
+  animation: spark-flight .3s cubic-bezier(.18,.62,.36,1) both;
+}
+@keyframes spark-flight {
+  from { transform: rotate(var(--spark-angle)); }
+  to {
+    transform: translate(var(--spark-x), var(--spark-y)) rotate(var(--spark-angle)) scaleX(.24);
+    opacity: 0;
+  }
+}
 .workbench[data-phase="patch"] :is(.cord-halo, .cord-signal) { animation: signal .72s linear both; }
 .room-page .workbench { column-gap: clamp(1.8rem, 4.8vw, 5rem); }
 .room-page .receiver { grid-column: 1; grid-row: 1; padding-bottom: 3.55rem; }
@@ -318,4 +352,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .room-page *, .room-page *::before, .room-page *::after { animation: none !important; transition: none !important; }
+  .sparks { display: none; }
 }

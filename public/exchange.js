@@ -103,6 +103,7 @@ let tip;
 let origin;
 let bounds;
 let settleUntil = 0;
+let seating = null;
 const rope = makeRope();
 const photos = new Map();
 const seed = hash(rawPath);
@@ -162,8 +163,18 @@ function drawCord(now = performance.now()) {
   // The loose plug follows the hand. Once seated, its metal tip is fixed to the jack.
   const ease = reduced.matches || !tip || (active && !drag) ? 1 : drag ? .68 : .24;
   const distance = tip ? Math.hypot(cordTarget.x - tip.x, cordTarget.y - tip.y) : 0;
-  if (!tip || ease === 1 || (distance < .35 && Math.abs(cordTarget.angle - tip.angle) < .35)) {
+  if (seating && active && !reduced.matches && now - seating.start < 320) {
+    const elapsed = Math.max(0, now - seating.start) / 1000;
+    const spring = Math.exp(-14 * elapsed) * Math.cos(31 * elapsed);
+    tip = {
+      x: cordTarget.x + seating.x * spring,
+      y: cordTarget.y + seating.y * spring,
+      angle: cordTarget.angle + seating.angle * spring,
+      scale: cordTarget.scale + .16 * spring,
+    };
+  } else if (!tip || ease === 1 || (distance < .35 && Math.abs(cordTarget.angle - tip.angle) < .35)) {
     tip = { ...cordTarget };
+    seating = null;
   } else {
     for (const key of ['x', 'y', 'angle', 'scale']) tip[key] += (cordTarget[key] - tip[key]) * ease;
     cordFrame = requestAnimationFrame(drawCord);
@@ -194,6 +205,14 @@ function moveCord() {
   if (target) {
     const jack = center(target.querySelector('.jack'), toLocal);
     cordTarget = { ...jack, angle: jack.x - origin.x < 80 ? -105 : -61, scale: .80 };
+    if (seating && seating.x === undefined) {
+      const dx = seating.from.x - jack.x;
+      const dy = seating.from.y - jack.y;
+      const gain = Math.min(1, 4.3 / (Math.hypot(dx, dy) || 1));
+      seating.x = dx * gain;
+      seating.y = dy * gain;
+      seating.angle = Math.max(-26, Math.min(26, seating.from.angle - cordTarget.angle));
+    }
   } else if (drag) {
     const cursor = toLocal(drag.x, drag.y);
     cordTarget = {
@@ -217,6 +236,25 @@ function changeState(state) {
   bench.dataset.state = state;
   document.body.dataset.state = state;
   panel.refresh();
+}
+
+function scatterSparks(socket) {
+  const jack = socket.querySelector('.jack');
+  const sparks = document.createElement('span');
+  sparks.className = 'sparks';
+  sparks.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 9; i++) {
+    const spark = document.createElement('i');
+    const angle = (i + Math.random() * .6) / 9 * Math.PI * 2;
+    const distance = 17 + Math.random() * 23;
+    spark.style.setProperty('--spark-x', `${Math.cos(angle) * distance}px`);
+    spark.style.setProperty('--spark-y', `${Math.sin(angle) * distance}px`);
+    spark.style.setProperty('--spark-angle', `${angle}rad`);
+    spark.style.animationDuration = `${200 + Math.random() * 125}ms`;
+    sparks.append(spark);
+  }
+  jack.append(sparks);
+  setTimeout(() => sparks.remove(), 330);
 }
 
 function connect(socket, auto = false, restore = false, showActions = false) {
@@ -243,6 +281,10 @@ function connect(socket, auto = false, restore = false, showActions = false) {
   loadPhoto(key).then((image) => { if (image) photos.set(key, image); });
   announce(`Line connected to ${key === 'secret' ? 'the unmarked jack' : routes[key].label}. Pull Print to receive the photograph.`);
   if (!restore) sound.mechanism('patch');
+  if (!restore && !reduced.matches) {
+    if (tip) seating = { start: performance.now(), from: tip };
+    scatterSparks(socket);
+  }
   if (automatic) receive(restore);
   else if (!reduced.matches) {
     socket.classList.add('is-striking');
@@ -397,6 +439,7 @@ function disconnect() {
   clearTimeout(cue);
   finishReception = null;
   active = null;
+  seating = null;
   try { if (history.state?.exposure) history.replaceState(null, ''); } catch {}
   for (const socket of sockets) {
     socket.setAttribute('aria-pressed', 'false');

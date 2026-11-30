@@ -281,20 +281,6 @@
 .room-page .engraving { width: 88%; min-height: 1.45rem; }
 .room-page .socket:hover .engraving, .room-page .socket:focus-visible .engraving { background: #f3dab4; }
 .room-page .socket:active .jack { transform: scale(.93); }
-.room-page .socket.is-striking::after {
-  content: '';
-  position: absolute;
-  z-index: 3;
-  pointer-events: none;
-  width: 2.7rem;
-  height: 2.7rem;
-  top: 60%;
-  left: calc(50% - 1.35rem);
-  background: #ffe6b5;
-  clip-path: polygon(46% 41%, 72% 0, 59% 45%, 100% 38%, 65% 55%, 89% 90%, 57% 66%, 43% 100%, 43% 62%, 0 70%, 36% 51%, 4% 22%);
-  animation: struck .19s both;
-}
-@keyframes struck { from { opacity: 1; transform: scale(.65); } to { opacity: 0; transform: scale(1.3); } }
 .archive-jacks {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

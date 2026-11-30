@@ -13,10 +13,15 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
   let shortcut;
   let patch = '';
   let selected = '';
-  let turns = 0;
+  let crankAngle = 0;
 
   const flag = (el, attr, value) => el.setAttribute(attr, String(value));
   const say = (message) => announce(message);
+  function spinCrank(distance, duration = 670) {
+    crankAngle += distance;
+    crank.style.setProperty('--spin-time', `${duration}ms`);
+    crank.style.setProperty('--turn', `${crankAngle}deg`);
+  }
   function stopShortcut() {
     if (!shortcut) return;
     shortcut.abort();
@@ -85,13 +90,12 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
     refresh();
   });
 
-  function ring() {
+  function ring(fromDrag = false) {
     stopShortcut();
     if (!powered) { sound.mechanism('denied'); say('Main power is off.'); return; }
     manual = true;
     if (ringing) return;
-    turns += 2;
-    crank.style.setProperty('--turn', `${turns * 360}deg`);
+    if (!fromDrag) spinCrank(720);
     sound.mechanism('ring');
     clearTimeout(pending);
     ringing = true;
@@ -106,7 +110,7 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
     if (reduced.matches) wake();
     else pending = setTimeout(wake, 670);
   }
-  crank.addEventListener('click', ring);
+  crank.addEventListener('click', () => ring());
 
   selector.addEventListener('change', () => {
     stopShortcut();
@@ -135,41 +139,86 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
   });
   knob.addEventListener('pointercancel', () => { turnStart = null; });
 
-  function pull() {
+  function pull(fromDrag = false) {
     if (lever.getAttribute('aria-disabled') === 'true') {
       if (!patch) { sound.mechanism('denied'); say('Seat the plug before pulling Print.'); }
       return;
     }
+    if (!fromDrag && !reduced.matches) lever.classList.add('is-fired');
     sound.mechanism('lever');
     onPrint();
   }
-  lever.addEventListener('click', pull);
-  // A short pull or turn triggers the same control as a click, tap or key.
+  lever.addEventListener('click', () => pull());
+  lever.addEventListener('animationend', () => lever.classList.remove('is-fired'));
+  lever.addEventListener('animationcancel', () => lever.classList.remove('is-fired'));
+  // Drag the mechanisms directly. Release and keyboard actions share the
+  // same ring/print logic and keep the controls in the native tab sequence.
   for (const [control, action] of [[crank, ring], [lever, pull]]) {
+    const isCrank = control === crank;
     let point;
     let consumed = false;
     control.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0) return;
-      point = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      if (event.button !== 0 || point) return;
+      const hub = control.querySelector('i').getBoundingClientRect();
+      point = {
+        id: event.pointerId, x: event.clientX, y: event.clientY,
+        hubX: hub.left + hub.width / 2, hubY: hub.top + hub.height / 2,
+        previousX: event.clientX, previousY: event.clientY, time: event.timeStamp, speed: 0, travel: 0,
+      };
       consumed = false;
       control.setPointerCapture(event.pointerId);
     });
-    control.addEventListener('pointerup', (event) => {
+    control.addEventListener('pointermove', (event) => {
+      if (point?.id !== event.pointerId) return;
+      const { clientX: x, clientY: y, timeStamp } = event;
+      const dx = x - point.previousX;
+      const dy = y - point.previousY;
+      point.travel += Math.hypot(dx, dy);
+      const previous = { x: point.previousX, y: point.previousY, time: point.time };
+      Object.assign(point, { previousX: x, previousY: y, time: timeStamp });
+      if (reduced.matches || control.getAttribute('aria-disabled') === 'true') return;
+      if (!isCrank) {
+        const angle = 70 * (1 - Math.exp(-Math.max(0, y - point.y) / 21));
+        lever.classList.add('is-pulling');
+        lever.style.setProperty('--pull-angle', `${angle}deg`);
+        return;
+      }
+      const beforeX = previous.x - point.hubX;
+      const beforeY = previous.y - point.hubY;
+      const afterX = x - point.hubX;
+      const afterY = y - point.hubY;
+      const delta = Math.hypot(beforeX, beforeY) > 8 && Math.hypot(afterX, afterY) > 8
+        ? Math.atan2(beforeX * afterY - beforeY * afterX, beforeX * afterX + beforeY * afterY) * 180 / Math.PI
+        : (Math.abs(dx) > Math.abs(dy) ? dx : dy) * 2;
+      point.speed = .35 * point.speed + .65 * delta / Math.max(8, timeStamp - previous.time);
+      crank.classList.add('is-turning');
+      spinCrank(delta);
+    });
+    function release(event) {
       if (point?.id !== event.pointerId) return;
       const dx = event.clientX - point.x;
       const dy = event.clientY - point.y;
-      if (control === crank ? Math.hypot(dx, dy) >= 22 : dy >= 22) {
-        consumed = true;
-        action();
-      }
+      const moved = isCrank ? Math.max(Math.hypot(dx, dy), point.travel) >= 22 : dy >= 22;
+      const coast = point.speed * Math.exp(-Math.max(0, event.timeStamp - point.time) / 90) * 200;
       point = null;
-    });
+      if (isCrank) {
+        crank.classList.remove('is-turning');
+        if (!reduced.matches) spinCrank(Math.max(-500, Math.min(500, coast)), 770);
+      } else {
+        lever.classList.remove('is-pulling');
+        lever.style.removeProperty('--pull-angle');
+      }
+      if (event.type === 'pointerup' && moved) {
+        consumed = true;
+        action(true);
+      }
+    }
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) control.addEventListener(type, release);
     control.addEventListener('click', (event) => {
       if (!consumed || event.detail === 0) return;
       consumed = false;
       event.stopImmediatePropagation();
     }, true);
-    control.addEventListener('pointercancel', () => { point = null; consumed = false; });
   }
 
   refresh();
@@ -194,8 +243,7 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
       setTimeout(() => {
         if (signal.aborted) return;
         ringing = true;
-        turns += 2;
-        crank.style.setProperty('--turn', `${turns * 360}deg`);
+        spinCrank(720);
         sound.mechanism('ring');
         say('Ringing the lost line…');
         refresh();
@@ -232,10 +280,7 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
         ringing = false;
         selected = key === 'secret' ? '' : key;
         selector.value = selected;
-        if (!turns) {
-          turns += 2;
-          crank.style.setProperty('--turn', `${turns * 360}deg`);
-        }
+        if (!crankAngle) spinCrank(720);
       }
       refresh();
       return force || !manual;
