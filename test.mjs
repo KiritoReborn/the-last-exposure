@@ -37,7 +37,7 @@ function check(path, method = 'GET') {
 
 try {
   const valid = ['/', '/prints/', '/logbook/', '/credits/', '/style.css', '/room.css', '/controls.css', '/destinations.css',
-    '/depth.css', '/instruments.css', '/pages.css', '/bg/bg.css', '/bg/bg.js', '/bg/assets/night-skyline.svg',
+    '/depth.css', '/instruments.css', '/pages.css', '/bg/bg.css', '/bg/bg.js', '/bg/assets/figure.svg', '/bg/assets/night-skyline.svg',
     '/exchange.js', '/controls.js', '/depth.js', '/instruments.js', '/rope.js', '/destination.js', '/destination-depth.js',
     '/routes.js', '/photograph.js', '/print-room.js', '/sound.js', '/favicon.svg',
     '/materials/walnut.svg', '/materials/paper.svg', '/materials/brass.svg', '/fonts/caveat-latin.woff2', '/sounds/plug.mp3'];

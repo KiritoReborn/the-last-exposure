@@ -10,7 +10,6 @@ function makeRoomMarkup() {
     <div class="exchange-bg__window" data-depth="0.2" role="group" aria-label="Rain window">
       <div class="exchange-bg__sky">
         <div class="exchange-bg__city"></div>
-        <div class="exchange-bg__figure"></div>
         <div class="exchange-bg__headlights"></div>
       </div>
       <div class="exchange-bg__mullions"></div>
@@ -44,6 +43,9 @@ function makeRoomMarkup() {
     <canvas class="exchange-bg__air" aria-hidden="true"></canvas>
     <div class="exchange-bg__lamp-glow" aria-hidden="true"></div>
     <div class="exchange-bg__lightning" aria-hidden="true"></div>
+    <div class="exchange-bg__flash-shadows" aria-hidden="true">
+      <img class="exchange-bg__figure" alt="" aria-hidden="true">
+    </div>
     <div class="exchange-bg__grain" aria-hidden="true"></div>
     <div class="exchange-bg__vignette" aria-hidden="true"></div>
   `;
@@ -72,6 +74,7 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
   const sign = host.querySelector('.exchange-bg__sign');
   const torchKey = host.querySelector('.exchange-bg__torch-key');
   const chalk = host.querySelector('#wall-chalk');
+  host.querySelector('.exchange-bg__figure').src = new URL('./assets/figure.svg', import.meta.url).href;
   const canvases = [
     { element: host.querySelector('.exchange-bg__rain'), kind: 'rain' },
     { element: host.querySelector('.exchange-bg__air'), kind: 'air' },
@@ -86,10 +89,13 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
   }));
   let frame = 0;
   let lastFrame = 0;
+  let lastRainFrame = 0;
+  let lastAirFrame = 0;
   let headlightTimer = 0;
   let headlightEnd = 0;
   let lightningTimer = 0;
   let lightningEnd = 0;
+  let lastLightning = -Infinity;
   let wipeTimer = 0;
   let torchTimer = 0;
   let connectTimer = 0;
@@ -107,7 +113,7 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
     height = Math.max(1, bounds.height);
     const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     for (const canvas of canvases) {
-      const resolution = canvas.kind === 'rain' ? dpr : Math.min(.62, dpr);
+      const resolution = Math.min(canvas.kind === 'rain' ? 1 : width > 650 ? .55 : .85, dpr);
       const rect = canvas.kind === 'rain' ? windowEl.getBoundingClientRect() : bounds;
       const canvasWidth = Math.max(1, rect.width);
       const canvasHeight = Math.max(1, rect.height);
@@ -120,7 +126,7 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
     }
 
     const rainBounds = windowEl.getBoundingClientRect();
-    const rainCount = Math.round(clamp((rainBounds.width * rainBounds.height) / 3700, 28, 120));
+    const rainCount = Math.round(clamp((rainBounds.width * rainBounds.height) / 4600, 24, 110));
     rainDrops = Array.from({ length: rainCount }, () => ({
       x: random(0, rainBounds.width),
       y: random(-rainBounds.height, rainBounds.height),
@@ -165,17 +171,14 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
         }
         if (drop.x < -5 || drop.x > rect.width + 5) drop.x = random(0, rect.width);
       }
-      const gradient = context.createLinearGradient(drop.x, drop.y - drop.length, drop.x, drop.y);
-      gradient.addColorStop(0, 'rgba(177, 201, 202, 0)');
-      gradient.addColorStop(1, `rgba(196, 218, 215, ${drop.alpha})`);
-      context.strokeStyle = gradient;
+      context.strokeStyle = `rgba(241, 230, 214, ${drop.alpha})`;
       context.lineWidth = drop.width;
       context.beginPath();
       context.moveTo(drop.x, drop.y - drop.length);
       context.lineTo(drop.x + drop.drift * 0.05, drop.y);
       context.stroke();
       if (drop.length > 30) {
-        context.fillStyle = `rgba(221, 231, 220, ${drop.alpha * 0.28})`;
+        context.fillStyle = `rgba(241, 230, 214, ${drop.alpha * 0.28})`;
         context.beginPath();
         context.ellipse(drop.x, drop.y + 2, drop.width * 1.4, drop.width * 2.7, 0, 0, Math.PI * 2);
         context.fill();
@@ -196,8 +199,8 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
       }
       const y = cloud.y + Math.sin(cloud.phase) * 13;
       const haze = context.createRadialGradient(cloud.x, y, 0, cloud.x, y, cloud.radius);
-      haze.addColorStop(0, index % 2 ? 'rgba(157, 168, 160, 0.065)' : 'rgba(190, 160, 121, 0.045)');
-      haze.addColorStop(1, 'rgba(150, 164, 159, 0)');
+      haze.addColorStop(0, index % 2 ? 'rgba(241, 230, 214, 0.05)' : 'rgba(255, 92, 97, 0.035)');
+      haze.addColorStop(1, 'rgba(18, 9, 12, 0)');
       context.fillStyle = haze;
       context.fillRect(cloud.x - cloud.radius, y - cloud.radius, cloud.radius * 2, cloud.radius * 2);
     });
@@ -213,7 +216,7 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
         }
       }
       const shimmer = 0.16 + (Math.sin(mote.phase + time * 0.0007) + 1) * 0.13;
-      context.fillStyle = `rgba(245, 204, 139, ${shimmer})`;
+      context.fillStyle = `rgba(217, 171, 104, ${shimmer})`;
       context.beginPath();
       context.arc(mote.x, mote.y, mote.radius, 0, Math.PI * 2);
       context.fill();
@@ -228,11 +231,16 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
   const animate = (time) => {
     if (destroyed || staticMode || document.hidden) return;
     frame = window.requestAnimationFrame(animate);
-    if (lastFrame && time - lastFrame < 32) return;
     const delta = Math.min(0.04, lastFrame ? (time - lastFrame) / 1000 : 0.016);
     lastFrame = time;
-    drawRain(time, delta);
-    drawAir(time, delta);
+    if (!lastRainFrame || time - lastRainFrame >= 32) {
+      drawRain(time, lastRainFrame ? Math.min(.06, (time - lastRainFrame) / 1000) : delta);
+      lastRainFrame = time;
+    }
+    if (!lastAirFrame || time - lastAirFrame >= (width > 650 ? 49 : 32)) {
+      drawAir(time, lastAirFrame ? Math.min(.06, (time - lastAirFrame) / 1000) : delta);
+      lastAirFrame = time;
+    }
     for (const spring of springs) {
       if (spring.idle) continue;
       const acceleration = (spring.target - spring.angle) * 34 - spring.velocity * 7.5;
@@ -257,6 +265,8 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
     if (frame) window.cancelAnimationFrame(frame);
     frame = 0;
     lastFrame = 0;
+    lastRainFrame = 0;
+    lastAirFrame = 0;
   };
 
   const sweepHeadlights = () => {
@@ -277,12 +287,15 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
 
   const triggerLightning = (secret = false) => {
     if (staticMode || destroyed || document.hidden) return;
+    const now = performance.now();
+    if (now - lastLightning < 1250) return;
+    lastLightning = now;
     clearTimeout(lightningEnd);
     host.classList.remove('is-lightning');
     host.classList.toggle('is-secret', secret);
     void host.offsetWidth;
     host.classList.add('is-lightning');
-    lightningEnd = window.setTimeout(() => host.classList.remove('is-lightning', 'is-secret'), 1050);
+    lightningEnd = window.setTimeout(() => host.classList.remove('is-lightning', 'is-secret'), 125);
     clearTimeout(lightningTimer);
     if (!document.hidden) {
       lightningTimer = window.setTimeout(triggerLightning, random(24000, 42000));

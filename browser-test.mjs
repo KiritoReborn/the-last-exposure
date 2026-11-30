@@ -399,6 +399,7 @@ try {
   for (const digit of ['4', '0', '4']) await press(cable, digit, 48 + Number(digit));
   await waitFor(() => state(cable), 'ready');
   await assertPlugSeated(cable, 'secret');
+  assert.ok(await cable.eval(() => !document.querySelector('.exchange-bg').classList.contains('is-lightning')));
   assert.match(await cable.eval(() => document.querySelector('#achievement-toast').textContent), /Dialled 404/);
   await click(cable, '#flip-print');
   assert.equal(await cable.eval(() => getComputedStyle(document.querySelector('.print-faces .exposure')).visibility), 'hidden');
@@ -504,6 +505,14 @@ try {
     await sleep(660);
     await screenshot(room, `print-back-${width}`, true);
     await click(room, '#flip-print');
+    if (width === 1440) {
+      assert.ok(await room.eval(() => {
+        for (const digit of ['4', '0', '4']) document.querySelector(`[data-digit="${digit}"]`).click();
+        const wall = document.querySelector('.exchange-bg');
+        const figure = wall.querySelector('.exchange-bg__figure');
+        return wall.classList.contains('is-lightning') && figure.complete && figure.naturalWidth > 0;
+      }));
+    }
     assert.deepEqual(monitor.errors, []);
     assert.deepEqual(monitor.failedAssets, []);
     await room.close();

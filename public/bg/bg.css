@@ -9,6 +9,11 @@
 }
 
 .exchange-bg {
+  --exchange-blackout: #12090c;
+  --exchange-walnut: #352720;
+  --exchange-bone: #f1e6d6;
+  --exchange-safelight: #ff5c61;
+  --exchange-brass: #d9ab68;
   --parallax-x: 0;
   --parallax-y: 0;
   --torch-x: 50%;
@@ -20,8 +25,8 @@
   z-index: 0;
   isolation: isolate;
   overflow: hidden;
-  color: #d7c2a0;
-  background: #100e0d;
+  color: var(--exchange-bone);
+  background: var(--exchange-blackout);
   pointer-events: none;
   contain: layout paint style;
 }
@@ -37,10 +42,10 @@
   inset: -2%;
   transform: translate3d(calc(var(--parallax-x) * -5px), calc(var(--parallax-y) * -4px), 0);
   background:
-    linear-gradient(90deg, transparent 0 34%, #160f0c66 36%, transparent 42% 100%),
+    linear-gradient(90deg, transparent 0 34%, #12090c66 36%, transparent 42% 100%),
     url("./assets/wallpaper-tile.svg") 45% 45% / 230px 270px repeat,
-    radial-gradient(ellipse at 68% 28%, #443327 0, #241b16 48%, #100e0d 92%);
-  filter: brightness(.63) saturate(.68);
+    radial-gradient(ellipse at 68% 28%, var(--exchange-walnut) 0, #241719 48%, var(--exchange-blackout) 92%);
+  filter: brightness(.72) saturate(.86);
   transition: transform 320ms ease-out;
 }
 
@@ -54,8 +59,9 @@
 .exchange-bg__wall::before {
   inset: 0;
   background:
-    linear-gradient(180deg, #0909088c, transparent 19% 73%, #080808b3),
-    radial-gradient(ellipse at 43% 46%, transparent 24%, #0909088c 100%);
+    linear-gradient(180deg, #12090c8c, transparent 19% 73%, #12090cb3),
+    radial-gradient(ellipse at 43% 46%, transparent 24%, #12090c8c 100%),
+    radial-gradient(ellipse at 78% 112%, #ff5c6129 0, #ff5c6112 24%, transparent 58%);
 }
 
 .exchange-bg__wall::after {
@@ -65,8 +71,8 @@
   left: 37%;
   opacity: .46;
   background:
-    linear-gradient(146deg, transparent 0 36%, #0b0908 37% 45%, transparent 46%),
-    linear-gradient(12deg, transparent 0 56%, #0c0a08 57% 64%, transparent 65%),
+    linear-gradient(146deg, transparent 0 36%, #12090c 37% 45%, transparent 46%),
+    linear-gradient(12deg, transparent 0 56%, #12090c 57% 64%, transparent 65%),
     radial-gradient(ellipse at 20% 5%, #76634b66, transparent 68%);
   clip-path: polygon(4% 5%, 77% 0, 100% 34%, 90% 100%, 0 86%);
   filter: blur(1px);
@@ -81,14 +87,14 @@
   min-height: 330px;
   overflow: hidden;
   z-index: 2;
-  border: 10px solid #342a22;
+  border: 10px solid var(--exchange-walnut);
   border-bottom-width: 13px;
   border-radius: 2px;
-  background: #19212a;
+  background: var(--exchange-blackout);
   box-shadow:
-    0 0 0 2px #090909,
-    inset 0 0 26px 8px #08090bd9,
-    10px 12px 30px #0303038c;
+    0 0 0 2px #12090c,
+    inset 0 0 26px 8px #12090cd9,
+    10px 12px 30px #12090c8c;
   pointer-events: auto;
   transform: translate3d(calc(var(--parallax-x) * 8px), calc(var(--parallax-y) * 6px), 0);
   transition: transform 360ms ease-out;
@@ -99,7 +105,7 @@
   inset: 0;
   overflow: hidden;
   background:
-    linear-gradient(180deg, #27343d 0%, #55534a 46%, #795b42 73%, #242321 100%);
+    linear-gradient(180deg, #291a20 0%, #50323a 46%, #795343 73%, #241317 100%);
 }
 
 .exchange-bg__sky::before {
@@ -108,8 +114,18 @@
   inset: 0;
   opacity: .56;
   background:
-    radial-gradient(ellipse at 25% 63%, #e0b27147 0 3%, transparent 36%),
-    linear-gradient(180deg, #1a283780 8%, transparent 59%, #0c0d0e9c);
+    radial-gradient(ellipse at 25% 63%, #d9ab6847 0 3%, transparent 36%),
+    linear-gradient(180deg, #12090c80 8%, transparent 59%, #12090c9c);
+}
+
+.exchange-bg__sky::after {
+  position: absolute;
+  z-index: 8;
+  content: "";
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: #f5f7ff;
 }
 
 .exchange-bg__city {
@@ -121,18 +137,14 @@
 
 .exchange-bg__figure {
   position: absolute;
-  bottom: 13%;
-  left: 57%;
-  width: 29px;
-  height: 102px;
-  opacity: .13;
+  top: calc(74.16% - clamp(160px, 13.1vw, 188px));
+  left: calc(5.2% + clamp(139.65px, 17.1vw, 245.1px));
+  width: clamp(44px, 3.9vw, 56px);
+  height: clamp(160px, 13.1vw, 188px);
+  opacity: 1;
+  object-fit: contain;
   transform: translateX(-50%);
-  transition: opacity 90ms linear;
-  background:
-    radial-gradient(ellipse at 50% 9%, #0a0909 0 10px, transparent 10.5px),
-    linear-gradient(84deg, transparent 0 25%, #0a0909 26% 73%, transparent 74%),
-    linear-gradient(97deg, transparent 0 15%, #0a0909 16% 43%, transparent 44% 56%, #0a0909 57% 83%, transparent 84%);
-  filter: blur(1px);
+  filter: drop-shadow(0 0 4px #f1e6d68a);
 }
 
 .exchange-bg__headlights {
@@ -142,8 +154,8 @@
   opacity: 0;
   transform: translateX(-125%);
   background:
-    linear-gradient(10deg, transparent 38%, #efd8a71a 42%, #f6dea749 48%, transparent 63%),
-    linear-gradient(-8deg, transparent 56%, #ffdf9e16 59%, #f3d9a333 64%, transparent 78%);
+    linear-gradient(10deg, transparent 38%, #d9ab681a 42%, #d9ab6849 48%, transparent 63%),
+    linear-gradient(-8deg, transparent 56%, #ff5c6116 59%, #d9ab6833 64%, transparent 78%);
   filter: blur(7px);
   pointer-events: none;
 }
@@ -154,9 +166,9 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, transparent 48.8%, #130f0d 49.4% 50.8%, transparent 51.4%),
-    linear-gradient(0deg, transparent 47.8%, #130f0d 48.8% 50%, transparent 51%);
-  box-shadow: inset 0 0 0 4px #59483a9e, inset 7px 0 9px #0808088a;
+    linear-gradient(90deg, transparent 48.8%, #12090c 49.4% 50.8%, transparent 51.4%),
+    linear-gradient(0deg, transparent 47.8%, #12090c 48.8% 50%, transparent 51%);
+  box-shadow: inset 0 0 0 4px #80624b9e, inset 7px 0 9px #12090c8a;
 }
 
 .exchange-bg__rain {
@@ -176,9 +188,9 @@
   --wipe-opacity: 1;
   transition: --wipe-opacity 1.4s ease;
   background:
-    radial-gradient(ellipse at 32% 24%, #d2d7d52b 0 1px, transparent 5px),
-    radial-gradient(ellipse at 78% 39%, #d2d7d526 0 2px, transparent 7px),
-    linear-gradient(134deg, #d8dedb0e, transparent 37%, #d8dedb11 60%, transparent 85%);
+    radial-gradient(ellipse at 32% 24%, #f1e6d62b 0 1px, transparent 5px),
+    radial-gradient(ellipse at 78% 39%, #f1e6d626 0 2px, transparent 7px),
+    linear-gradient(134deg, #f1e6d60e, transparent 37%, #f1e6d611 60%, transparent 85%);
   -webkit-mask-image: radial-gradient(circle 104px at var(--wipe-x) var(--wipe-y), rgb(0 0 0 / .02) 0%, rgb(0 0 0 / var(--wipe-opacity, 1)) 100%);
   mask-image: radial-gradient(circle 104px at var(--wipe-x) var(--wipe-y), rgb(0 0 0 / .02) 0%, rgb(0 0 0 / var(--wipe-opacity, 1)) 100%);
 }
@@ -192,12 +204,12 @@
   border: 1px solid #d5a66652;
   border-radius: 2px;
   padding: 5px 13px 6px;
-  color: #ffba68;
-  background: #291a17a8;
-  box-shadow: 0 0 14px #f4a84950, inset 0 0 8px #ee9f443d;
-  font: 600 clamp(12px, 1.2vw, 16px)/1.1 Georgia, serif;
+  color: var(--exchange-brass);
+  background: #352720b3;
+  box-shadow: 0 0 14px #ff5c6133, inset 0 0 8px #d9ab6833;
+  font: 600 clamp(12px, 1.2vw, 16px)/1.1 var(--display);
   letter-spacing: .18em;
-  text-shadow: 0 0 7px #ffae57, 0 0 18px #f08e4499;
+  text-shadow: 0 0 7px #d9ab68, 0 0 18px #ff5c615c;
   cursor: pointer;
   pointer-events: auto;
 }
@@ -208,8 +220,8 @@
   bottom: 0;
   width: 100%;
   height: 13px;
-  background: linear-gradient(180deg, #61503c, #231b16 58%, #0b0b0a);
-  box-shadow: 0 -3px 8px #09090985;
+  background: linear-gradient(180deg, #725542, #352720 58%, #12090c);
+  box-shadow: 0 -3px 8px #12090c85;
 }
 
 .exchange-bg__pipes {
@@ -226,8 +238,8 @@
 .exchange-bg__pipes b {
   position: absolute;
   display: block;
-  background: linear-gradient(90deg, #161411, #776148 15%, #493d30 35%, #171613 74%, #090909);
-  box-shadow: 2px 2px 6px #030303b3, inset 0 1px #b3956b4d;
+  background: linear-gradient(90deg, #12090c, #80624b 15%, #493329 35%, #201416 74%, #12090c);
+  box-shadow: 2px 2px 6px #12090cb3, inset 0 1px #d9ab684d;
 }
 
 .exchange-bg__pipes i {
@@ -314,63 +326,6 @@
 .exchange-bg__board--two { margin-top: 18%; height: 61%; opacity: .76; }
 .exchange-bg__board--three { margin-top: 6%; height: 73%; opacity: .48; }
 
-.exchange-bg__clock {
-  position: absolute;
-  z-index: 5;
-  top: 11%;
-  right: 27%;
-  width: 74px;
-  aspect-ratio: 1;
-  border: 5px solid #30251d;
-  border-radius: 50%;
-  background: radial-gradient(circle, #c2a77e 0 45%, #776148 47% 51%, #1b1713 54%);
-  box-shadow: 0 3px 10px #050505aa, inset 0 0 0 2px #d4b98970;
-  opacity: .72;
-}
-
-.exchange-bg__clock::before,
-.exchange-bg__clock::after {
-  position: absolute;
-  content: "";
-  left: 50%;
-  top: 20%;
-  width: 2px;
-  height: 30%;
-  background: #30251c;
-  transform: rotate(38deg);
-  transform-origin: 50% 100%;
-}
-
-.exchange-bg__clock::after {
-  height: 38%;
-  transform: rotate(133deg);
-}
-
-.exchange-bg__clock i {
-  position: absolute;
-  top: 48%;
-  left: 48%;
-  width: 4px;
-  height: 4px;
-  z-index: 2;
-  border-radius: 50%;
-  background: #36261c;
-}
-
-.exchange-bg__clock b,
-.exchange-bg__clock span {
-  position: absolute;
-  z-index: 3;
-  top: 17%;
-  left: 50%;
-  width: 2px;
-  height: 5px;
-  background: #2f241b;
-  transform-origin: 50% 25px;
-}
-
-.exchange-bg__clock span { transform: rotate(90deg); }
-
 .exchange-bg__chalk {
   position: absolute;
   z-index: 5;
@@ -382,23 +337,24 @@
   mask-image: radial-gradient(circle 168px at var(--torch-x) var(--torch-y), #000 0%, transparent 100%);
 }
 
-.exchange-bg.has-torch .exchange-bg__chalk { opacity: .92; }
+.exchange-bg__chalk { visibility: hidden; }
+.exchange-bg.has-torch .exchange-bg__chalk { opacity: .92; visibility: visible; }
 
 .exchange-bg__chalk-line,
 .exchange-bg__tallies {
   position: absolute;
   margin: 0;
-  color: #dbd0b4;
-  font: italic 600 clamp(13px, 1.55vw, 21px)/1.15 "Segoe Print", "Bradley Hand", cursive;
+  color: var(--exchange-bone);
+  font: italic 600 clamp(13px, 1.55vw, 21px)/1.15 var(--hand);
   letter-spacing: .035em;
-  text-shadow: 0 1px 5px #f2e6c46b;
+  text-shadow: 0 1px 5px #f1e6d66b;
   transform: rotate(-4deg);
 }
 
 .exchange-bg__chalk-line--one { top: 35%; left: 43%; }
 .exchange-bg__chalk-line--two { top: 38%; left: 70%; font-size: clamp(25px, 3vw, 42px); }
 .exchange-bg__chalk-line--three { top: 54%; left: 48%; transform: rotate(2deg); }
-.exchange-bg__tallies { top: 68%; left: 60%; opacity: .83; }
+.exchange-bg__tallies { top: 61%; left: 49%; opacity: .83; }
 
 .exchange-bg__papers {
   position: absolute;
@@ -417,9 +373,9 @@
   min-height: 93px;
   padding: 9px 10px 11px;
   border: 0;
-  color: #33291c;
+  color: #352720;
   background:
-    linear-gradient(156deg, #e1d1b3, #a99472),
+    linear-gradient(156deg, #f1e6d6, #a99472),
     url("./assets/wallpaper-tile.svg");
   box-shadow: 2px 7px 11px #0505058f, inset 0 0 0 1px #68573f75;
   transform: rotate(var(--swing));
@@ -437,7 +393,7 @@
   width: 7px;
   height: 13px;
   border-radius: 50%;
-  background: #a45b40;
+  background: #ff5c61;
   box-shadow: 0 1px 1px #090807;
   transform: translateX(-50%);
 }
@@ -453,12 +409,12 @@
   width: 114px;
   min-height: 132px;
   padding: 8px;
-  background: #bdaa89;
+  background: #e4d7c6;
 }
 
 .exchange-bg__paper span:first-child {
   display: block;
-  font: 600 10px/1.1 Georgia, serif;
+  font: 600 10px/1.1 var(--display);
   letter-spacing: .09em;
   border-bottom: 1px solid #473b2c73;
   padding-bottom: 4px;
@@ -467,16 +423,16 @@
 .exchange-bg__paper i {
   display: block;
   padding-top: 6px;
-  font: italic 12px/1.25 Georgia, serif;
+  font: italic 12px/1.25 var(--display);
 }
 
 .exchange-bg__paper--photo span:first-child {
   height: 86px;
   border: 0;
   background:
-    radial-gradient(ellipse at 49% 29%, #c9bc9e 0 8px, transparent 9px),
-    linear-gradient(76deg, transparent 0 28%, #26241f 29% 42%, transparent 43% 58%, #27241f 59% 75%, transparent 76%),
-    linear-gradient(180deg, #5c6866 0 54%, #242722 55%);
+    radial-gradient(ellipse at 49% 29%, #d9ab68 0 8px, transparent 9px),
+    linear-gradient(76deg, transparent 0 28%, #352720 29% 42%, transparent 43% 58%, #352720 59% 75%, transparent 76%),
+    linear-gradient(180deg, #5d4240 0 54%, #241317 55%);
   filter: sepia(.35) contrast(.9);
 }
 
@@ -496,22 +452,21 @@
 .exchange-bg__sweep {
   position: absolute;
   z-index: 10;
-  top: 0;
-  left: -30%;
-  width: 160%;
-  height: 100%;
+  top: 8%;
+  left: -26%;
+  width: 26%;
+  height: 74%;
   opacity: 0;
   pointer-events: none;
   background:
-    linear-gradient(106deg, transparent 34%, #f0d39a0b 40%, #f6d79d24 48%, #efc7792b 51%, #f7e6be0b 57%, transparent 64%),
-    linear-gradient(106deg, transparent 45%, #05050410 48%, #08070612 51%, transparent 55%);
+    linear-gradient(105deg, transparent 8%, #efd39a0b 26%, #f6d79d22 48%, #efc7792a 64%, #f7e6be0b 88%, transparent);
 }
 
 .exchange-bg__sweep::after {
   position: absolute;
   content: "";
   inset: 0;
-  background: linear-gradient(106deg, transparent 45%, #05050408 48%, #0807060b 50%, transparent 53%);
+  background: linear-gradient(105deg, transparent 36%, #12090c16 54%, transparent 68%);
 }
 
 .exchange-bg__lamp-glow {
@@ -520,8 +475,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 79% 96%, #eab87724 0, #c3945b0d 18%, transparent 42%),
-    radial-gradient(ellipse at 17% 83%, #c1a06b12 0, transparent 37%);
+    radial-gradient(ellipse at 79% 96%, #d9ab6824 0, #d9ab680d 18%, transparent 42%),
+    radial-gradient(ellipse at 17% 83%, #ff5c6114 0, transparent 37%);
   mix-blend-mode: screen;
 }
 
@@ -531,9 +486,19 @@
   inset: 0;
   opacity: 0;
   pointer-events: none;
+  background: #f5f7ff;
+}
+
+.exchange-bg__flash-shadows {
+  position: absolute;
+  z-index: 13;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
   background:
-    linear-gradient(180deg, #d2dbe033, #b9c9cc12 54%, transparent 82%),
-    radial-gradient(ellipse at 17% 28%, #dce5e45e, transparent 48%);
+    linear-gradient(112deg, transparent 0 38%, #12090cdb 40% 42%, transparent 44%),
+    linear-gradient(112deg, transparent 0 57%, #12090cd1 59% 61%, transparent 63%),
+    linear-gradient(15deg, transparent 0 54%, #12090cbf 56% 59%, transparent 61%);
 }
 
 .exchange-bg__grain {
@@ -551,7 +516,7 @@
   z-index: 15;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 51% 47%, transparent 38%, #07070635 72%, #040404d9 115%);
+  background: radial-gradient(ellipse at 51% 47%, transparent 38%, #12090c35 72%, #12090cdb 115%);
 }
 
 .exchange-bg.is-headlights .exchange-bg__headlights {
@@ -564,19 +529,26 @@
 }
 
 .exchange-bg.is-lightning .exchange-bg__lightning {
-  animation: exchange-lightning 1.05s steps(1, end) both;
+  animation: exchange-lightning 120ms linear both;
 }
 
 .exchange-bg.is-lightning .exchange-bg__figure {
-  opacity: .86;
-  transition-duration: 55ms;
+  opacity: 1;
+}
+
+.exchange-bg.is-lightning .exchange-bg__sky::after {
+  animation: exchange-window-flash 120ms linear both;
+}
+
+.exchange-bg.is-lightning .exchange-bg__flash-shadows {
+  animation: exchange-lightning-shadows 120ms linear both;
 }
 
 .exchange-bg.is-connected .exchange-bg__figure {
   opacity: 0;
   transition-duration: 240ms;
 }
-.exchange-bg.is-secret.is-lightning .exchange-bg__figure { opacity: .89; }
+.exchange-bg.is-secret.is-lightning .exchange-bg__figure { opacity: 1; }
 
 .exchange-bg.is-surge .exchange-bg__wall {
   filter: brightness(1.03) saturate(.8);
@@ -627,9 +599,81 @@
 }
 
 @keyframes exchange-lightning {
-  0%, 100% { opacity: 0; }
-  18% { opacity: .51; }
-  38% { opacity: .12; }
+  0%, 26% { opacity: .62; }
+  30%, 55% { opacity: 0; }
+  58%, 82% { opacity: .46; }
+  86%, 100% { opacity: 0; }
+}
+
+@keyframes exchange-window-flash {
+  0%, 26% { opacity: .98; }
+  30%, 55% { opacity: 0; }
+  58%, 82% { opacity: .78; }
+  86%, 100% { opacity: 0; }
+}
+
+@keyframes exchange-lightning-shadows {
+  0%, 26% { opacity: .78; }
+  30%, 55% { opacity: 0; }
+  58%, 82% { opacity: .62; }
+  86%, 100% { opacity: 0; }
+}
+
+@keyframes exchange-room-sweep {
+  0% { opacity: 0; transform: translateX(0); }
+  20%, 72% { opacity: .8; }
+  100% { opacity: 0; transform: translateX(550%); }
+}
+
+@keyframes exchange-buzz {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .26; }
+}
+
+@keyframes exchange-neon-fail {
+  0%, 42% { filter: brightness(.55); }
+  48%, 54% { filter: brightness(1.8); }
+  60% { filter: brightness(.3); }
+  70%, 100% { filter: brightness(1); }
+}
+
+@media (max-width: 650px) {
+  .exchange-bg__wall {
+    background-size: 190px 230px, 190px 230px, auto;
+  }
+
+  .exchange-bg__window {
+    top: 8%;
+    left: 4%;
+    width: 44%;
+    height: 61%;
+    min-height: 270px;
+    border-width: 7px;
+    border-bottom-width: 10px;
+  }
+
+  .exchange-bg__city { inset: 32% -12% 0; }
+  .exchange-bg__sign { padding: 4px 8px; letter-spacing: .11em; }
+  .exchange-bg__spare-boards { top: 25%; right: 2%; width: 44%; height: 55%; gap: 5px; }
+  .exchange-bg__board { min-width: 25px; border-width: 2px; }
+  .exchange-bg__chalk { -webkit-mask-image: radial-gradient(circle 130px at var(--torch-x) var(--torch-y), #000 0%, transparent 100%); mask-image: radial-gradient(circle 130px at var(--torch-x) var(--torch-y), #000 0%, transparent 100%); }
+  .exchange-bg__chalk-line--one { top: 23%; left: 12%; }
+  .exchange-bg__chalk-line--two { top: 42%; left: 69%; }
+  .exchange-bg__chalk-line--three { top: 62%; left: 18%; }
+  .exchange-bg__tallies { top: 68%; left: 24%; }
+  .exchange-bg__paper { top: 19%; left: 51%; width: 96px; min-height: 77px; padding: 7px; }
+  .exchange-bg__paper--photo { top: 43%; right: 3%; left: auto; width: 88px; min-height: 111px; }
+  .exchange-bg__paper--photo span:first-child { height: 68px; }
+  .exchange-bg__paper i { font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exchange-bg *,
+  .exchange-bg *::before,
+  .exchange-bg *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .exchange-bg__wipe {
@@ -659,6 +703,7 @@
 .exchange-bg__torch-key:not(:focus-visible) { clip-path: inset(50%); }
 .exchange-bg.has-fixed-torch .exchange-bg__chalk {
   opacity: .92;
+  visibility: visible;
   -webkit-mask-image: none;
   mask-image: none;
 }
@@ -666,19 +711,30 @@
 .room-page.has-background .mast { pointer-events: none; }
 .room-page.has-background .mast :is(.ticket-machine, .mast-controls, p) { pointer-events: auto; }
 .room-page .exchange-bg {
+  --window-top: 4.5rem;
+  --window-right: var(--gutter);
+  --window-width: min(34%, 29rem);
+  --window-height: clamp(8rem, 17vh, 10rem);
   inset: 0 0 auto;
   height: clamp(16rem, 42vh, 23rem);
   z-index: -1;
 }
 .room-page .exchange-bg__window {
-  top: 4.5rem;
-  right: var(--gutter);
+  top: var(--window-top);
+  right: var(--window-right);
   left: auto;
-  width: min(34%, 29rem);
-  height: clamp(8rem, 17vh, 10rem);
+  width: var(--window-width);
+  height: var(--window-height);
   min-height: 0;
   border-width: .38rem;
   border-bottom-width: .58rem;
+}
+.room-page .exchange-bg__figure {
+  top: calc(var(--window-top) + var(--window-height) * .12);
+  left: calc(100% - var(--window-right) - var(--window-width) * .36);
+  width: clamp(1rem, 3vw, 2.5rem);
+  height: calc(var(--window-height) * .76);
+  transform: translate3d(calc(-50% + var(--parallax-x) * 8px), calc(var(--parallax-y) * 6px), 0);
 }
 .room-page .exchange-bg__sign { top: 20%; }
 .room-page .exchange-bg__sill { height: .45rem; }
@@ -689,7 +745,7 @@
     linear-gradient(134deg, #b2a78b35, #d3d0b225 45%, #9bada737 60%, transparent 85%);
 }
 @supports (backdrop-filter: blur(4px)) {
-  .room-page .exchange-bg__sky::after {
+  .room-page .exchange-bg__city::after {
     position: absolute;
     inset: 0;
     content: '';
@@ -741,12 +797,14 @@
 }
 @media (max-width: 675px) {
   .room-page.has-background .mast { padding-top: 5.35rem; }
-  .room-page .exchange-bg { height: 15rem; }
+  .room-page .exchange-bg {
+    --window-top: 3.37rem;
+    --window-right: 3.95rem;
+    --window-width: 7.5rem;
+    --window-height: 2.72rem;
+    height: 15rem;
+  }
   .room-page .exchange-bg__window {
-    top: 3.37rem;
-    right: 3.95rem;
-    width: 7.5rem;
-    height: 2.72rem;
     border-width: .2rem;
     border-bottom-width: .3rem;
   }
@@ -761,70 +819,12 @@
 }
 @media (max-width: 382px) {
   .room-page.has-background .mast { padding-top: 4.18rem; }
-  .room-page .exchange-bg__window { top: 2.95rem; height: 1.95rem; }
+  .room-page .exchange-bg { --window-top: 2.95rem; --window-height: 1.95rem; }
   .room-page.has-background .wall-clock { top: 2.95rem; --clock-size: 1.85rem; }
 }
 @media (pointer: coarse) {
   .room-page .exchange-bg {
     --parallax-x: var(--room-x) !important;
     --parallax-y: var(--room-y) !important;
-  }
-}
-
-@keyframes exchange-room-sweep {
-  0% { opacity: 0; transform: translateX(-50%); }
-  18%, 72% { opacity: .8; }
-  100% { opacity: 0; transform: translateX(50%); }
-}
-
-@keyframes exchange-buzz {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .26; }
-}
-
-@keyframes exchange-neon-fail {
-  0%, 42% { filter: brightness(.55); }
-  48%, 54% { filter: brightness(1.8); }
-  60% { filter: brightness(.3); }
-  70%, 100% { filter: brightness(1); }
-}
-
-@media (max-width: 650px) {
-  .exchange-bg__wall {
-    background-size: 190px 230px, 190px 230px, auto;
-  }
-
-  .exchange-bg__window {
-    top: 8%;
-    left: 4%;
-    width: 44%;
-    height: 61%;
-    min-height: 270px;
-    border-width: 7px;
-    border-bottom-width: 10px;
-  }
-
-  .exchange-bg__city { inset: 32% -12% 0; }
-  .exchange-bg__sign { padding: 4px 8px; letter-spacing: .11em; }
-  .exchange-bg__spare-boards { top: 25%; right: 2%; width: 44%; height: 55%; gap: 5px; }
-  .exchange-bg__board { min-width: 25px; border-width: 2px; }
-  .exchange-bg__clock { top: 8%; right: 11%; width: 48px; border-width: 4px; }
-  .exchange-bg__chalk { -webkit-mask-image: radial-gradient(circle 130px at var(--torch-x) var(--torch-y), #000 0%, transparent 100%); mask-image: radial-gradient(circle 130px at var(--torch-x) var(--torch-y), #000 0%, transparent 100%); }
-  .exchange-bg__chalk-line--one { top: 23%; left: 12%; }
-  .exchange-bg__chalk-line--two { top: 42%; left: 69%; }
-  .exchange-bg__chalk-line--three { top: 62%; left: 18%; }
-  .exchange-bg__tallies { top: 72%; left: 57%; }
-  .exchange-bg__paper { top: 19%; left: 51%; width: 96px; min-height: 77px; padding: 7px; }
-  .exchange-bg__paper--photo { top: 43%; right: 3%; left: auto; width: 88px; min-height: 111px; }
-  .exchange-bg__paper--photo span:first-child { height: 68px; }
-  .exchange-bg__paper i { font-size: 10px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .exchange-bg *,
-  .exchange-bg *::before,
-  .exchange-bg *::after {
-    animation: none !important;
-    transition: none !important;
   }
 }

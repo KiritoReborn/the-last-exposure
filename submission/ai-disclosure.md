@@ -30,7 +30,7 @@ The [asset register](../ASSETS.md#sound-effects) lists the CC0 recordings used b
 | `icons/volume-2.svg`, `icons/volume-x.svg`, `icons/lucide-LICENSE.txt` | Lucide contributors, ISC. The supplied notice also covers MIT-licensed Feather icons. | [Volume 2](https://lucide.dev/icons/volume-2) · [Volume X](https://lucide.dev/icons/volume-x) · [Licence](https://github.com/lucide-icons/lucide/blob/main/LICENSE) |
 | `materials/dark-wood.webp` | Dario Barresi, Dimitrios Savva and Rico Cilliers, CC0 1.0 | [Dark Wood](https://polyhaven.com/a/dark_wood) |
 | `materials/wood-table-worn.webp` | Dimitrios Savva and Rico Cilliers, CC0 1.0 | [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) |
-| `bg/assets/night-skyline.svg`, `bg/assets/wallpaper-tile.svg` | Original illustrations created with GitHub Copilot | Bundled room background |
+| `bg/assets/night-skyline.svg`, `bg/assets/wallpaper-tile.svg`, `bg/assets/figure.svg` | Original illustrations created with GitHub Copilot | Bundled room background |
 | `sounds/whirr.mp3` | DisasterServices, CC0 1.0 | [whirr.WAV](https://freesound.org/people/DisasterServices/sounds/252791/) · [MP3 preview source](https://cdn.freesound.org/previews/252/252791_3873802-hq.mp3) |
 | `sounds/click.mp3` | Lashim, CC0 1.0 | [Click.wav](https://freesound.org/people/Lashim/sounds/584294/) · [MP3 preview source](https://cdn.freesound.org/previews/584/584294_13113118-hq.mp3) |
 | `sounds/paper-tear.mp3` | RealSquink, CC0 1.0 | [Paper Tear](https://freesound.org/people/RealSquink/sounds/787409/) · [MP3 preview source](https://cdn.freesound.org/previews/787/787409_12262933-hq.mp3) |
