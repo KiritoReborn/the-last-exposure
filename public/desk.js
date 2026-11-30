@@ -117,6 +117,50 @@ export function addDeskObjects(sound, reduced, achievements) {
     paint();
   });
 
+  // Lights out: a pull chain darkens the room except what would glow, with a torch at the cursor.
+  const chain = document.querySelector('#lamp-chain');
+  const dark = document.querySelector('.lights-out');
+  const glowing = '.line-lamp, .meter, .exchange-bg__window, .home-link, #sound-toggle, #quick-connect, #lamp-chain';
+  let torch = null;
+  let holes = 0;
+  function punch() {
+    holes = 0;
+    if (document.documentElement.dataset.lights !== 'out') return;
+    const layers = [...document.querySelectorAll(glowing)].flatMap((node) => {
+      const r = node.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > innerHeight) return [];
+      return [`radial-gradient(${Math.round(r.width * .75 + 6)}px ${Math.round(r.height * .75 + 6)}px at ${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px, #0000 70%, #000 100%)`];
+    });
+    if (torch) layers.push(`radial-gradient(circle 90px at ${torch.x}px ${torch.y}px, #0000 35%, #000 100%)`);
+    dark.style.maskImage = dark.style.webkitMaskImage = layers.join(', ') || 'none';
+  }
+  const queue = () => { if (!holes) holes = requestAnimationFrame(punch); };
+  function setLamp(on) {
+    chain.setAttribute('aria-pressed', String(on));
+    sound.mechanism('detent');
+    if (!on) sound.mechanism('powerOff');
+    if (!reduced.matches) {
+      chain.animate([{ rotate: '0deg', translate: '0 0' }, { rotate: '0deg', translate: '0 9px' }, { rotate: '7deg' }, { rotate: '-4deg' }, { rotate: '2deg' }, { rotate: '0deg' }],
+        { duration: 720, easing: 'ease-out' });
+    }
+    if (on) {
+      delete document.documentElement.dataset.lights;
+      if (!reduced.matches) dark.animate([{ opacity: 1 }, { opacity: .35 }, { opacity: .9 }, { opacity: .2 }, { opacity: .6 }, { opacity: 0 }], { duration: 520 });
+    } else {
+      document.documentElement.dataset.lights = 'out';
+      achievements.award('lights');
+    }
+    punch();
+  }
+  chain.addEventListener('click', () => setLamp(chain.getAttribute('aria-pressed') !== 'true'));
+  addEventListener('pointermove', (event) => {
+    torch = event.pointerType === 'touch' ? null : { x: Math.round(event.clientX), y: Math.round(event.clientY) };
+    queue();
+  }, { passive: true });
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  chain.hidden = false;
+
   props.hidden = false;
   return { stow };
 }

@@ -1,11 +1,11 @@
 import { renderMissingPath } from './routes.js';
 
 const cachePrefix = 'forgotten-exchange-';
-const cacheName = cachePrefix + 'v4';
+const cacheName = cachePrefix + 'v5';
 const pages = new Set(['/', '/prints/', '/logbook/', '/credits/']);
 const shell = [
   ...pages, '/404.html', '/favicon.svg',
-  '/style.css', '/room.css', '/controls.css', '/depth.css', '/instruments.css', '/desk.css',
+  '/style.css', '/room.css', '/controls.css', '/depth.css', '/instruments.css', '/desk.css', '/lights.css',
   '/bg/bg.css', '/pages.css', '/exchange.js', '/routes.js', '/photograph.js', '/sound.js', '/rope.js',
   '/controls.js', '/depth.js', '/instruments.js', '/desk.js', '/locale.js', '/bg/bg.js', '/destination.js',
   '/destination-depth.js', '/guestbook.js', '/note-presets.js', '/sw-register.js',

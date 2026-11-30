@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/instruments.css">
   <link rel="stylesheet" href="/bg/bg.css">
   <link rel="stylesheet" href="/desk.css">
+  <link rel="stylesheet" href="/lights.css">
   <script>document.documentElement.classList.add('exchange-js');</script>
   <script src="/exchange.js" type="module"></script>
   <script src="/sw-register.js" defer></script>
@@ -207,7 +208,7 @@
         <progress id="developed-progress" value="0" max="5"></progress>
       </div>
       <details class="discovery-tray">
-        <summary>Discoveries <span id="discovery-count">0/8</span></summary>
+        <summary>Discoveries <span id="discovery-count">0/9</span></summary>
         <ol id="discovery-list"></ol>
       </details>
     </section>
@@ -284,6 +285,9 @@
       </details>
     </nav>
     <div id="achievement-toast" class="achievement-toast" lang="en" role="status"></div>
+    <button class="pull-chain" id="lamp-chain" type="button" aria-pressed="true" aria-label="Lamp" data-copy-aria-label title="Pull the lamp chain" data-copy-title hidden><span class="pull-chain__links" aria-hidden="true"></span><span class="pull-chain__bob" aria-hidden="true"></span></button>
+    <div class="lights-out" aria-hidden="true"></div>
+    <p class="glow-paint" data-copy>THE LINE IS STILL OPEN</p>
   </main>
 </body>
 </html>

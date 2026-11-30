@@ -169,6 +169,7 @@ export function makeAchievements(toast, records) {
     loupe: 'Read the rack mark through the loupe',
     flip: 'Read the back of a print',
     chalk: 'Found every chalk mark',
+    lights: 'Lights out',
   };
   const keys = Object.keys(messages);
   const earned = new Set(keys.filter((key) => recalled(`exchange.achievement.${key}`) === 'yes'));

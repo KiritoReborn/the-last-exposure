@@ -455,12 +455,23 @@ try {
       assert.equal(await room.eval(() => document.querySelector('#desk-envelopes').open), true);
       await click(room, '#desk-envelopes summary');
       await click(room, '#desk-bell');
+      await click(room, '#lamp-chain');
+      assert.equal(await room.eval(() => document.querySelector('#lamp-chain').getAttribute('aria-pressed')), 'false');
+      assert.equal(await room.eval(() => document.documentElement.dataset.lights), 'out');
+      assert.ok(await room.eval(() => {
+        const home = document.querySelector('.home-link');
+        const { width, height } = home.getBoundingClientRect();
+        return width > 0 && height > 0 && getComputedStyle(home).visibility === 'visible';
+      }), 'Home stays visible with the lamp off');
+      await click(room, '#lamp-chain');
+      assert.equal(await room.eval(() => document.querySelector('#lamp-chain').getAttribute('aria-pressed')), 'true');
+      assert.equal(await room.eval(() => document.documentElement.dataset.lights), undefined);
       await click(room, '#equip-loupe');
       await click(room, '#loupe');
       assert.match(await room.eval(() => document.querySelector('#loupe-caption').textContent), /III/);
       await click(room, '#equip-loupe');
       await room.eval(() => window.scrollTo(0, 0));
-      assert.match(await room.eval(() => document.querySelector('#discovery-count').textContent), /^[3-8]\/8$/);
+      assert.match(await room.eval(() => document.querySelector('#discovery-count').textContent), /^[3-9]\/9$/);
       assert.equal(await room.eval(() => localStorage.getItem('exchange.achievement.loupe')), 'yes');
       await click(room, '#line-notes summary');
       await waitFor(() => room.eval(() => !document.querySelector('.note-composer').hidden), true);
@@ -546,7 +557,7 @@ try {
     await screenshot(room, `print-back-${width}`, true);
     await click(room, '#flip-print');
     await click(room, '.discovery-tray summary');
-    assert.equal(await room.eval(() => document.querySelectorAll('#discovery-list li').length), 8);
+    assert.equal(await room.eval(() => document.querySelectorAll('#discovery-list li').length), 9);
     await screenshot(room, `discoveries-${width}`, true);
     await click(room, '.discovery-tray summary');
     if (width === 1440) {

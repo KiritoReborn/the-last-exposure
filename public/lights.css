@@ -1,0 +1,82 @@
+/* Lights out: the pull chain, the dark, and the luminous paint. */
+.pull-chain {
+  position: absolute;
+  z-index: 60;
+  top: 0;
+  right: clamp(.6rem, 34vw, 30rem);
+  display: grid;
+  justify-items: center;
+  width: 2.75rem;
+  height: 4.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  transform-origin: 50% 0;
+}
+.pull-chain__links {
+  width: .28rem;
+  height: 3rem;
+  background: repeating-linear-gradient(#e9c47e 0 .22rem, #6e4a22 .22rem .32rem);
+  border-radius: .14rem;
+  box-shadow: 0 0 2px #000a;
+}
+.pull-chain__bob {
+  width: .9rem;
+  height: 1.15rem;
+  border-radius: 45% 45% 50% 50%;
+  background: radial-gradient(circle at 35% 30%, #fff0c4, #c99a4f 40%, #5d3d1c);
+  box-shadow: 0 2px 3px #000b;
+}
+.pull-chain:focus-visible { outline: 2px solid #f3d39b; outline-offset: 2px; border-radius: .3rem; }
+.pull-chain:active { cursor: grabbing; }
+
+.lights-out {
+  position: fixed;
+  z-index: 55;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 30% 26% at 17% 86%, #ff3b3f2e, transparent 70%),
+    #030202f0;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .4s ease, visibility 0s .4s;
+}
+:root[data-lights="out"] .lights-out { opacity: 1; visibility: visible; transition: opacity .4s ease; }
+/* Each lightning flash lights the whole room for a moment. */
+:root[data-lights="out"] .shell:has(.exchange-bg.is-lightning) .lights-out { opacity: .25; transition: none; }
+:root[data-lights="out"] .line-lamp { filter: sepia(1) hue-rotate(50deg) saturate(3) brightness(1.3); }
+:root[data-lights="out"] .meter { filter: sepia(.5) hue-rotate(25deg) saturate(1.15) brightness(.85); }
+:root[data-lights="out"] .exchange-bg__figure { scale: 1.18; translate: 0 6%; }
+:root[data-lights="out"] .exchange-bg__lamp-glow { opacity: 0; }
+
+.glow-paint {
+  position: fixed;
+  z-index: 58;
+  top: 28vh;
+  left: 50%;
+  width: min(92vw, 48rem);
+  margin: 0;
+  translate: -50% 0;
+  rotate: -3deg;
+  color: #b9f6c9;
+  font: 400 clamp(1.6rem, 5vw, 3rem)/1.1 var(--display, serif);
+  letter-spacing: .12em;
+  text-align: center;
+  text-shadow: 0 0 6px #7fe39a, 0 0 18px #3fb36a99;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+:root[data-lights="out"] .glow-paint { opacity: .85; visibility: visible; transition: opacity 1.6s .5s; }
+
+@media (max-width: 500px) {
+  .pull-chain { top: 2.1rem; right: auto; left: .55rem; height: 3.3rem; }
+  .pull-chain__links { height: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lights-out, :root[data-lights="out"] .lights-out, :root[data-lights="out"] .glow-paint { transition: none; }
+}
