@@ -132,9 +132,7 @@
   text-align: center;
 }
 .print-back p + p { font-size: .72em; }
-@media (prefers-reduced-motion: reduce) {
-  .print-back[aria-hidden="true"], .print-faces[data-flipped] .exposure { visibility: hidden; }
-}
+.print-faces > [aria-hidden="true"] { visibility: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   .room-page {
@@ -233,6 +231,7 @@
     transition: transform .62s var(--spring-ease);
   }
   .print-faces > * { backface-visibility: hidden; }
+  .print-faces > [aria-hidden="true"] { transition: visibility 0s .33s; }
   .print-back { transform: rotateY(180deg); }
   .print-faces[data-flipped] { transform: translateZ(11px) rotateY(180deg); }
   @media (hover: hover) {

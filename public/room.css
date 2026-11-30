@@ -74,6 +74,7 @@
 }
 .room-page .mast h1 { animation: none; }
 .typed-ticket { display: none; position: absolute; inset: .9rem 1.1rem auto; }
+.typed-ticket::before { content: 'No page at '; color: transparent; white-space: pre; }
 .room-page .mast p { margin: .7rem 0 0 1rem; color: #f1dbc3; }
 .room-page .mast-controls {
   position: fixed;
@@ -163,21 +164,19 @@
 .room-page[data-opening] .opening-shade {
   animation: lamp-on 1.05s both;
 }
-.room-page[data-opening] .ticket { animation: ticket-feed .7s .27s cubic-bezier(.16,.67,.24,1) both; }
-.ticket[data-typing] h1 { animation: reveal-ticket-heading .86s step-end both; }
-.ticket[data-typing] .typed-ticket { display: block; animation: finish-ticket-copy .86s step-end both; }
+.room-page[data-opening] .ticket { animation: ticket-feed .46s .11s cubic-bezier(.16,.67,.24,1) both; }
+.ticket[data-typing] #missing-path { color: transparent; }
+.ticket[data-typing] .typed-ticket { display: block; }
 .room-page[data-opening] .is-suggested .line-lamp { animation: call-waiting .75s .8s 2; }
 .room-page.leaving-room .opening-shade { visibility: visible; opacity: 1; transition: opacity .37s; }
 .room-page.leaving-room .receiver .print { transform: translateY(-100%) rotate(-2deg); transition: transform .42s cubic-bezier(.22,.62,.3,1); }
 @keyframes lamp-on {
-  0%, 25% { visibility: visible; opacity: .98; }
-  40%, 60% { opacity: .49; }
-  50% { opacity: .77; }
+  0%, 25% { visibility: visible; opacity: .59; }
+  40%, 60% { opacity: .3; }
+  50% { opacity: .45; }
   100% { visibility: hidden; opacity: 0; }
 }
-@keyframes ticket-feed { from { transform: translateY(-105%); } }
-@keyframes reveal-ticket-heading { from { opacity: 0; } to { opacity: 1; } }
-@keyframes finish-ticket-copy { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ticket-feed { from { transform: translateY(-.65rem); } }
 @keyframes call-waiting { 40%, 60% { opacity: .25; } }
 
 .room-page .workbench {

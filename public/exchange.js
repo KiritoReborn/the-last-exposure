@@ -55,7 +55,7 @@ const typed = ticket.querySelector('.typed-ticket');
 const opening = new AbortController();
 let typeFrame = 0;
 const startedTyping = performance.now();
-const ticketText = Array.from(`No page at ${displayPath}`);
+const ticketText = Array.from(displayPath);
 function skipOpening() {
   opening.abort();
   cancelAnimationFrame(typeFrame);
@@ -65,7 +65,7 @@ function skipOpening() {
 }
 function typeTicket(now) {
   const elapsed = now - startedTyping;
-  const characters = Math.floor(Math.max(0, elapsed - 360) / 8);
+  const characters = Math.floor(Math.max(0, elapsed - 210) / 9);
   if (characters < ticketText.length) typed.textContent = ticketText.slice(0, characters).join('');
   else delete ticket.dataset.typing;
   if (elapsed < 2450) typeFrame = requestAnimationFrame(typeTicket);
