@@ -1194,3 +1194,11 @@ h1, h2, h3 { font-weight: 400; }
     animation: none !important;
   }
 }
+
+/* Haunted darkness: the corners of every room close in. Edges only, so
+   text in the middle keeps its contrast; clicks pass straight through. */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  background: radial-gradient(ellipse 85% 80% at 50% 42%, transparent 52%, rgb(4 1 2 / .55) 100%);
+}
+@media print { body::after { display: none; } }
