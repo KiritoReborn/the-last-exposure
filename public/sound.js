@@ -28,7 +28,9 @@ export function createSound(toggle, { recordings: useRecordings = false, transla
   try { preferred = localStorage.getItem(preferenceKey) === 'on'; } catch {}
 
   function label() {
-    text.textContent = translate(toggle.disabled ? 'Sound unavailable' : playing ? 'Sound on' : preferred ? 'Resume sound' : 'Sound off');
+    const message = translate(toggle.disabled ? 'Sound unavailable' : playing ? 'Sound on' : preferred ? 'Resume sound' : 'Sound off');
+    text.textContent = message;
+    toggle.setAttribute('aria-label', message);
     toggle.setAttribute('aria-pressed', String(playing));
   }
 
@@ -108,7 +110,7 @@ export function createSound(toggle, { recordings: useRecordings = false, transla
         const Audio = window.AudioContext ?? window.webkitAudioContext;
         if (!Audio) {
           toggle.disabled = true;
-          text.textContent = translate('Sound unavailable');
+          label();
           return false;
         }
         context = new Audio();

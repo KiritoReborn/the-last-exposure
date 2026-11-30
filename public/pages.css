@@ -709,7 +709,7 @@ h1, h2, h3 { font-weight: 400; }
   font: 700 .78rem/1.3 var(--instrument);
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: #3a2818;
+  color: #291b12;
 }
 .plaque p, .plaque li {
   font: 500 clamp(1rem, 2vw, 1.12rem)/1.45 var(--display);

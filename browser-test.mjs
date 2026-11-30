@@ -569,7 +569,7 @@ try {
   await waitFor(() => language.eval(() => document.documentElement.lang), 'te');
   await go(language, '/logbok');
   assert.match(await language.eval(() => document.querySelector('h1').textContent), /చిరునామాలో/);
-  assert.equal(await language.eval(() => document.querySelector('#sound-toggle').getAttribute('aria-label')), 'శబ్దం');
+  assert.equal(await language.eval(() => document.querySelector('#sound-toggle').getAttribute('aria-label')), 'శబ్దం ఆఫ్');
   await click(language, '#quick-connect');
   await waitFor(() => state(language), 'ready');
   assert.match(await language.eval(() => document.querySelector('#line-status').textContent), /ఫోటో అందింది/);
