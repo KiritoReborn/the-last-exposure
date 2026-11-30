@@ -753,11 +753,92 @@
   }
 }
 .room-page .exchange-bg__spare-boards {
-  top: 13%;
-  right: auto;
-  left: 0;
-  width: 42%;
-  opacity: .55;
+  display: block;
+  inset: 2rem auto auto clamp(.6rem, 34vw, 34rem);
+  width: clamp(8rem, 16vw, 14.5rem);
+  height: 69%;
+  opacity: 1;
+  border: .42rem solid #3a2921;
+  border-left-color: #554033;
+  box-shadow: 0 0 0 1px #100a08, 9px 5px 14px #100a08bd;
+  background: #150e0d;
+  overflow: hidden;
+}
+.exchange-bg__corridor {
+  position: absolute;
+  inset: 0;
+  perspective: 125px;
+  perspective-origin: 70% 38%;
+  background: conic-gradient(from 45deg at 75% 44%, #241c1a 0 25%, #2f231d 25% 50%, #1e1715 50% 75%, #110c0b 75%);
+}
+.room-page .exchange-bg__corridor .exchange-bg__board {
+  position: absolute;
+  inset: 25% auto auto 54%;
+  width: 28%;
+  height: 67%;
+  min-width: 0;
+  margin: 0;
+  transform: translate3d(var(--bay-x), 0, var(--bay-z)) rotateY(32deg);
+  filter: brightness(var(--bay-light));
+}
+.room-page .exchange-bg__board--one { --bay-x: -73px; --bay-z: 10px; --bay-light: .7; }
+.room-page .exchange-bg__board--two { --bay-x: -34px; --bay-z: -44px; --bay-light: .55; }
+.room-page .exchange-bg__board--three { --bay-x: 4px; --bay-z: -95px; --bay-light: .44; }
+.exchange-bg__cables, .exchange-bg__fan { position: absolute; pointer-events: none; }
+.exchange-bg__cables { z-index: 5; inset: -5.1rem 13% auto 6%; height: 6.9rem; }
+.exchange-bg__cables i {
+  position: absolute;
+  inset: var(--drop, 0px) 0 0;
+  border-bottom: 2px solid #110c0b;
+  border-radius: 0 0 48% 50%;
+  box-shadow: 0 1px #6b4c382a;
+  transform-origin: 50% 0;
+}
+.exchange-bg__cables i:nth-child(2) { --drop: -9px; right: 29%; }
+.exchange-bg__cables i:nth-child(3) { --drop: -14px; left: 27%; right: -9%; }
+.exchange-bg__fan {
+  z-index: 6;
+  top: -.85rem;
+  left: 73%;
+  width: 8rem;
+  height: 5.5rem;
+  transform: perspective(320px) rotateX(62deg);
+}
+.exchange-bg__fan i, .exchange-bg__fan i::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.exchange-bg__fan i {
+  background: conic-gradient(from 45deg, #160c09 0 7%, transparent 7% 25%, #160c09 25% 32%, transparent 32% 50%, #160c09 50% 57%, transparent 57% 75%, #160c09 75% 82%, transparent 82%);
+}
+.exchange-bg__fan i::after { content: ''; inset: 36%; background: radial-gradient(ellipse, #674e40, #180d0b 70%); }
+.room-page .room-beam::after {
+  position: absolute;
+  content: '';
+  inset: 12% 22% auto 48%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(from 32deg, #190c0990 0 4%, transparent 4% 25%, #190c0990 25% 29%, transparent 29% 50%, #190c0990 50% 54%, transparent 54% 75%, #190c0990 75% 79%, transparent 79%);
+  opacity: .26;
+  mask-image: radial-gradient(ellipse, #000, #0000 68%);
+  transform: scaleY(.38);
+}
+.exchange-bg__sign span { margin-inline-start: .3em; color: #e9906a; font-size: .76em; }
+@media (prefers-reduced-motion: no-preference) {
+  .exchange-bg:not(.is-paused) .exchange-bg__cables i { animation: exchange-cable-sway 9s ease-in-out infinite alternate; }
+  .exchange-bg:not(.is-paused) .exchange-bg__cables i:nth-child(2) { animation-delay: -3s; }
+  .exchange-bg:not(.is-paused) .exchange-bg__fan i { animation: exchange-fan-turn 5s linear infinite; }
+  .room-page .room-beam::after { animation: exchange-fan-shadow 5s linear infinite; }
+  .exchange-bg:not(.is-paused, .is-buzzing) .exchange-bg__sign span { animation: exchange-neon-cycle 11s 2s infinite; }
+}
+@keyframes exchange-cable-sway { to { transform: skewX(2deg) scaleY(.94); } }
+@keyframes exchange-fan-turn { to { rotate: 1turn; } }
+@keyframes exchange-fan-shadow { to { transform: scaleY(.38) rotate(1turn); } }
+@keyframes exchange-neon-cycle {
+  0%, 24%, 28%, 59%, 63%, 100% { opacity: 1; }
+  25%, 61% { opacity: .26; }
+  27%, 62% { opacity: .62; }
 }
 .room-page .exchange-bg__chalk-line--one { top: 21%; left: 53%; }
 .room-page .exchange-bg__chalk-line--two { top: 38%; left: 60%; }
@@ -812,6 +893,8 @@
     border-bottom-width: .3rem;
   }
   .room-page .exchange-bg__sign { display: none; }
+  .room-page .exchange-bg__spare-boards { inset: 2.6rem auto auto 21%; width: 29%; height: 35%; }
+  .exchange-bg__fan { left: 33%; width: 4.6rem; height: 2.9rem; }
   .room-page .exchange-bg__mullions { box-shadow: none; }
   .room-page.has-background .wall-clock {
     --clock-size: 2.25rem;

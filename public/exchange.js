@@ -316,6 +316,7 @@ function moveCord() {
 function changeState(state) {
   bench.dataset.state = state;
   document.body.dataset.state = state;
+  if (state === 'ready' || state === 'interrupted') wall.onEvent(state === 'ready' ? 'delivered' : 'disconnected');
   panel.refresh();
 }
 

@@ -436,6 +436,7 @@ try {
     await sleep(350);
     assert.ok(await room.eval(() => document.documentElement.scrollWidth === innerWidth));
     assert.ok(await room.eval(() => document.querySelector('.exchange-bg__wipe').getClientRects().length === 1));
+    assert.equal(await room.eval(() => document.querySelectorAll('.exchange-bg__corridor .exchange-bg__board').length), 3);
     await screenshot(room, `room-${width}`, width === 390);
     if (width === 390) await screenshot(room, 'fold-390');
 
@@ -511,6 +512,7 @@ try {
       await click(room, '[data-route=prints]');
     }
     await waitFor(() => state(room), 'ready');
+    assert.ok(await room.eval(() => document.querySelector('.exchange-bg').classList.contains('has-delivery')));
     await assertPlugSeated(room, 'prints');
     if (width === 1440) {
       await room.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 220, y: 460 });

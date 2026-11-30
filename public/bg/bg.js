@@ -7,6 +7,8 @@ function makeRoomMarkup() {
     <div class="exchange-bg__pipes" data-depth="0.25" aria-hidden="true">
       <i></i><i></i><i></i><b></b><b></b>
     </div>
+    <div class="exchange-bg__cables" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="exchange-bg__fan" aria-hidden="true"><i></i></div>
     <div class="exchange-bg__window" data-depth="0.2" role="group" aria-label="Rain window">
       <div class="exchange-bg__sky">
         <div class="exchange-bg__city"></div>
@@ -16,13 +18,15 @@ function makeRoomMarkup() {
       <canvas class="exchange-bg__rain" aria-hidden="true"></canvas>
       <div class="exchange-bg__condensation"></div>
       <button class="exchange-bg__wipe" type="button" aria-label="Wipe condensation from the window" title="Wipe the glass"></button>
-      <button class="exchange-bg__sign" type="button" aria-label="Tap the exchange sign" title="Tap the glass sign">EXCHANGE</button>
+      <button class="exchange-bg__sign" type="button" aria-label="Tap the exchange sign" title="Tap the glass sign">EXCHANGE <span aria-hidden="true">404</span></button>
       <div class="exchange-bg__sill"></div>
     </div>
     <div class="exchange-bg__spare-boards" data-depth="0.3" aria-hidden="true">
-      <div class="exchange-bg__board exchange-bg__board--one"></div>
-      <div class="exchange-bg__board exchange-bg__board--two"></div>
-      <div class="exchange-bg__board exchange-bg__board--three"></div>
+      <div class="exchange-bg__corridor">
+        <div class="exchange-bg__board exchange-bg__board--one"></div>
+        <div class="exchange-bg__board exchange-bg__board--two"></div>
+        <div class="exchange-bg__board exchange-bg__board--three"></div>
+      </div>
     </div>
     <button class="exchange-bg__torch-key" type="button" aria-pressed="false" aria-controls="wall-chalk">Torch the wall</button>
     <div class="exchange-bg__chalk" id="wall-chalk" aria-hidden="true">
@@ -104,19 +108,24 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
   let rainDrops = [];
   let dust = [];
   let fog = [];
+  let fogPointer = null;
   let width = 0;
   let height = 0;
+  let rainWidth = 0;
+  let rainHeight = 0;
+  let delivered = false;
 
   const resize = () => {
     const bounds = host.getBoundingClientRect();
     width = Math.max(1, bounds.width);
     height = Math.max(1, bounds.height);
+    rainWidth = Math.max(1, windowEl.offsetWidth);
+    rainHeight = Math.max(1, windowEl.offsetHeight);
     const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     for (const canvas of canvases) {
       const resolution = Math.min(canvas.kind === 'rain' ? 1 : width > 650 ? .55 : .85, dpr);
-      const rect = canvas.kind === 'rain' ? windowEl.getBoundingClientRect() : bounds;
-      const canvasWidth = Math.max(1, rect.width);
-      const canvasHeight = Math.max(1, rect.height);
+      const canvasWidth = canvas.kind === 'rain' ? rainWidth : width;
+      const canvasHeight = canvas.kind === 'rain' ? rainHeight : height;
       canvas.element.width = Math.round(canvasWidth * resolution);
       canvas.element.height = Math.round(canvasHeight * resolution);
       canvas.element.style.width = `${canvasWidth}px`;
@@ -125,11 +134,10 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
       context?.setTransform(resolution, 0, 0, resolution, 0, 0);
     }
 
-    const rainBounds = windowEl.getBoundingClientRect();
-    const rainCount = Math.round(clamp((rainBounds.width * rainBounds.height) / 4600, 24, 110));
+    const rainCount = Math.round(clamp((rainWidth * rainHeight) / 2700, 24, 96));
     rainDrops = Array.from({ length: rainCount }, () => ({
-      x: random(0, rainBounds.width),
-      y: random(-rainBounds.height, rainBounds.height),
+      x: random(0, rainWidth),
+      y: random(-rainHeight, rainHeight),
       length: random(12, 42),
       speed: random(90, 260),
       drift: random(-10, 7),
@@ -158,18 +166,19 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
     const canvas = canvases[0].element;
     const context = canvas.getContext('2d');
     if (!context) return;
-    const rect = windowEl.getBoundingClientRect();
     const paused = time < rainPausedUntil;
-    context.clearRect(0, 0, rect.width, rect.height);
+    context.clearRect(0, 0, rainWidth, rainHeight);
+    const pace = delivered ? .38 : 1;
+    context.globalAlpha = delivered ? .58 : 1;
     for (const drop of rainDrops) {
       if (!paused && !staticMode) {
-        drop.y += drop.speed * delta;
+        drop.y += drop.speed * delta * pace;
         drop.x += drop.drift * delta;
-        if (drop.y - drop.length > rect.height) {
-          drop.y = random(-rect.height * 0.25, -10);
-          drop.x = random(0, rect.width);
+        if (drop.y - drop.length > rainHeight) {
+          drop.y = random(-rainHeight * 0.25, -10);
+          drop.x = random(0, rainWidth);
         }
-        if (drop.x < -5 || drop.x > rect.width + 5) drop.x = random(0, rect.width);
+        if (drop.x < -5 || drop.x > rainWidth + 5) drop.x = random(0, rainWidth);
       }
       context.strokeStyle = `rgba(241, 230, 214, ${drop.alpha})`;
       context.lineWidth = drop.width;
@@ -184,6 +193,7 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
         context.fill();
       }
     }
+    context.globalAlpha = 1;
   };
 
   const drawAir = (time, delta) => {
@@ -204,6 +214,17 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
       context.fillStyle = haze;
       context.fillRect(cloud.x - cloud.radius, y - cloud.radius, cloud.radius * 2, cloud.radius * 2);
     });
+    if (fogPointer && !staticMode) {
+      const { x, y } = fogPointer;
+      const radius = Math.min(width * .16, 150);
+      const clearing = context.createRadialGradient(x, y, 0, x, y, radius);
+      clearing.addColorStop(0, '#000');
+      clearing.addColorStop(1, '#0000');
+      context.globalCompositeOperation = 'destination-out';
+      context.fillStyle = clearing;
+      context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+      context.globalCompositeOperation = 'source-over';
+    }
 
     for (const mote of dust) {
       if (!staticMode) {
@@ -320,6 +341,7 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
     const y = clamp((event.clientY - bounds.top) / bounds.height, 0, 1);
     if (event.pointerType !== 'touch') {
       updateParallax((x - 0.5) * 2, (y - 0.5) * 2);
+      fogPointer = { x: x * width, y: y * height };
     }
     host.style.setProperty('--torch-x', `${x * 100}%`);
     host.style.setProperty('--torch-y', `${y * 100}%`);
@@ -340,6 +362,7 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
   };
 
   const handlePointerLeave = (event) => {
+    fogPointer = null;
     if (!staticMode) updateParallax(0, 0);
     host.classList.remove('is-wiping');
     clearTimeout(torchTimer);
@@ -450,6 +473,12 @@ export function initBackground(rootEl, { reducedMotion = false } = {}) {
   }
 
   const onEvent = (name) => {
+    if (name === 'delivered' || name === 'disconnected') {
+      delivered = name === 'delivered';
+      host.classList.toggle('has-delivery', delivered);
+      if (staticMode) drawStaticFrame();
+      return;
+    }
     if (destroyed || staticMode || document.hidden) return;
     if (name === 'ring') {
       sweepHeadlights();
