@@ -1,4 +1,4 @@
-export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerOff }) {
+export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerOff, onRing }) {
   const guard = bench.querySelector('#power-guard');
   const power = bench.querySelector('#main-power');
   const crank = bench.querySelector('#ring-crank');
@@ -107,6 +107,7 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
     sound.mechanism('ring');
     clearTimeout(pending);
     ringing = true;
+    onRing();
     say('Ringing the lost line…');
     refresh();
     const wake = () => {

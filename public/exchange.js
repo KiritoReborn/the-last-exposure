@@ -4,7 +4,7 @@ import { createSound } from './sound.js';
 import { makeRope } from './rope.js';
 import { makeConsole } from './controls.js';
 import { addRoomDepth } from './depth.js';
-import { startRotary, startScope } from './instruments.js';
+import { makeAchievements, startRotary, startScope } from './instruments.js';
 
 const rawPath = window.location.pathname;
 const address = document.querySelector('#missing-path');
@@ -36,12 +36,14 @@ const cradle = document.querySelector('.cradle');
 const board = document.querySelector('.board');
 const sockets = [...document.querySelectorAll('.socket')];
 const cord = document.querySelector('#cord');
+const cordGrab = cord.querySelector('#cord-grab');
 const paths = [...cord.querySelectorAll('path')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const compact = matchMedia('(max-width: 675px)');
 const cordSpace = addRoomDepth(document.body, bench, reduced, moveCord);
 const toggle = document.querySelector('#sound-toggle');
 const sound = createSound(toggle, { recordings: true });
+const achievements = makeAchievements(document.querySelector('#achievement-toast'));
 const beam = document.querySelector('.room-beam');
 toggle.hidden = false;
 const ticket = document.querySelector('[data-ticket]');
@@ -164,11 +166,22 @@ function fadeExposure(paint) {
   paint();
   before.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320 }).finished.then(() => before.remove(), () => before.remove());
 }
-const panel = makeConsole({ bench, reduced, sound, announce, onPrint: () => receive(), onPowerOff: () => disconnect() });
+const panel = makeConsole({
+  bench, reduced, sound, announce,
+  onPrint: () => receive(),
+  onPowerOff: () => disconnect(),
+  onRing: achievements.ring,
+});
 const selector = bench.querySelector('#line-selector');
 const dialRoutes = ['home', 'prints', 'logbook', 'credits'];
 startScope(bench, reduced);
-startRotary(bench, reduced, (digit) => {
+startRotary(bench, reduced, (digit, echo) => {
+  if (echo) {
+    achievements.award('echo');
+    bench.dataset.echo = '';
+    connect(sockets.find((socket) => socket.dataset.route === 'secret'), true, false, true);
+    return;
+  }
   const key = dialRoutes[Number(digit) - 1];
   if (!key || selector.disabled) {
     sound.mechanism('detent');
@@ -331,6 +344,7 @@ function connect(socket, auto = false, restore = false, showActions = false) {
   const key = socket.dataset.route;
   panel.stopShortcut();
   if (!panel.canPatch(key, auto)) { moveCord(); return; }
+  if (key !== 'secret') delete bench.dataset.echo;
   skipOpening();
   clearTimeout(timer);
   clearTimeout(cue);
@@ -351,6 +365,7 @@ function connect(socket, auto = false, restore = false, showActions = false) {
   loadPhoto(key).then((image) => { if (image) photos.set(key, image); });
   announce(`Line connected to ${key === 'secret' ? 'the unmarked jack' : routes[key].label}. Pull Print to receive the photograph.`);
   if (!restore) sound.mechanism('patch');
+  if (!restore && key === 'secret') achievements.award('secret');
   if (!restore && !reduced.matches) {
     if (tip) seating = { start: performance.now(), from: tip };
     scatterSparks(socket);
@@ -459,7 +474,7 @@ function markDropTarget(socket) {
   hover?.classList.add('is-drop-target');
 }
 
-plug.addEventListener('pointerdown', (event) => {
+function grabCord(event) {
   if (drag || event.button !== 0) return;
   event.preventDefault();
   plug.setPointerCapture(event.pointerId);
@@ -470,7 +485,9 @@ plug.addEventListener('pointerdown', (event) => {
   sound.rustle();
   markDropTarget(stay ? null : socketAt(event));
   moveCord();
-});
+}
+plug.addEventListener('pointerdown', grabCord);
+cordGrab.addEventListener('pointerdown', grabCord);
 
 plug.addEventListener('pointermove', (event) => {
   if (drag?.id !== event.pointerId) return;
@@ -514,6 +531,7 @@ function disconnect() {
   finishReception = null;
   active = null;
   seating = null;
+  delete bench.dataset.echo;
   try { if (history.state?.exposure) history.replaceState(null, ''); } catch {}
   for (const socket of sockets) {
     socket.setAttribute('aria-pressed', 'false');
@@ -561,6 +579,7 @@ reduced.addEventListener('change', () => {
   if (reduced.matches) {
     skipOpening();
     for (const effect of clunk) effect.cancel();
+    print.parentElement.querySelector('.prior-exposure')?.remove();
     finishReception?.();
   }
   moveCord();
@@ -568,3 +587,9 @@ reduced.addEventListener('change', () => {
 moveCord();
 const recovered = sockets.find((socket) => socket.dataset.route === history.state?.exposure);
 if (recovered) connect(recovered, true, true);
+
+bench.addEventListener('pointerover', (event) => {
+  if (reduced.matches || event.pointerType === 'touch' || event.buttons) return;
+  const part = event.target.closest('[title]');
+  if (part && part !== event.relatedTarget?.closest?.('[title]')) sound.mechanism('hover');
+});

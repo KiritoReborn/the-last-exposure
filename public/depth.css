@@ -147,7 +147,6 @@
     z-index: 0;
     background: none;
     border-color: transparent;
-    transform-style: preserve-3d;
     transform: perspective(1250px) scale(var(--dolly, 1)) rotateX(calc(-2deg + var(--room-y) * var(--max-pitch)))
       rotateY(calc(var(--room-x) * -1 * var(--max-yaw)));
     transition: transform .28s ease-out;
@@ -165,7 +164,7 @@
       radial-gradient(ellipse at 33% 34%, #ac4f3972, #21120df0 82%),
       #87553a url('/materials/wood-table-worn.webp') calc(50% - var(--room-x) * 11px) center / 70rem auto;
     background-blend-mode: normal, multiply;
-    transform: translateZ(-44px);
+    translate: calc(var(--room-x) * -11px) calc(var(--room-y) * -5px);
   }
   [data-state="ready"] .desk-surface {
     background-image: radial-gradient(ellipse at 29% 27%, #db994d65, #29150eec 83%), url('/materials/wood-table-worn.webp');
@@ -179,7 +178,6 @@
     transition: translate .28s ease-out;
   }
   .room-page .board {
-    transform-style: flat;
     translate: calc(var(--room-x) * 5px) calc(var(--room-y) * 3px);
     transition: translate .28s ease-out;
   }

@@ -21,7 +21,7 @@
   <main class="shell">
     <div class="pendant" aria-hidden="true"><i></i><b></b></div>
     <div class="room-beam" aria-hidden="true"></div>
-    <div class="wall-clock" role="img" aria-label="Wall clock stopped at 12:19 a.m.">
+    <div class="wall-clock" role="img" aria-label="Wall clock stopped at 12:19 a.m." title="Stopped on the last call at 12:19 a.m.">
       <span aria-hidden="true">12</span><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
     </div>
     <div class="opening-shade" aria-hidden="true"></div>
@@ -33,16 +33,16 @@
         </div>
       </div>
       <div class="mast-controls">
-        <a class="home-link" href="/">Home <span aria-hidden="true">↗</span></a>
-        <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" hidden><span>Sound off</span></button>
-        <button id="tilt-toggle" class="sound-toggle" type="button" aria-label="Room tilt" aria-pressed="false" hidden>Tilt</button>
-        <button id="quick-connect" class="quick-connect" type="button" aria-describedby="quick-route" hidden>Connect me</button>
+        <a class="home-link" href="/" title="Return to the front desk">Home <span aria-hidden="true">↗</span></a>
+        <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" title="Toggle room audio" hidden><span>Sound off</span></button>
+        <button id="tilt-toggle" class="sound-toggle" type="button" aria-label="Room tilt" aria-pressed="false" title="Enable device tilt" hidden>Tilt</button>
+        <button id="quick-connect" class="quick-connect" type="button" aria-describedby="quick-route" title="Run the controls and receive the suggested print" hidden>Connect me</button>
         <span id="quick-route" class="sr-only"></span>
       </div>
       <p>The line went dead before the photograph came through.</p>
     </header>
 
-    <div class="workbench" id="workbench" data-enhanced hidden>
+    <div class="workbench" id="workbench" data-enhanced data-ui hidden>
       <div class="desk-surface" aria-hidden="true"></div>
       <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <section class="receiver" aria-labelledby="receiver-title">
@@ -99,13 +99,13 @@
         </div>
         <div class="power-bay">
           <div class="power-control">
-            <button id="power-guard" type="button" aria-label="Main power guard" aria-controls="main-power" aria-pressed="false"><i aria-hidden="true"></i><span>Guard</span></button>
-            <button id="main-power" type="button" aria-pressed="false" aria-disabled="true"><i aria-hidden="true"></i><span>Main power</span></button>
+            <button id="power-guard" type="button" aria-label="Main power guard" aria-controls="main-power" title="Lift the safety cover" aria-pressed="false"><i aria-hidden="true"></i><span>Guard</span></button>
+            <button id="main-power" type="button" aria-pressed="false" aria-disabled="true" title="Switch power to the board"><i aria-hidden="true"></i><span>Main power</span></button>
           </div>
-          <button id="ring-crank" type="button" aria-label="Ring crank" aria-pressed="false" aria-disabled="true"><i aria-hidden="true"></i><span>Ring</span></button>
+          <button id="ring-crank" type="button" aria-label="Ring crank" aria-pressed="false" aria-disabled="true" title="Turn the crank to wake the line"><i aria-hidden="true"></i><span>Ring</span></button>
           <label class="selector">
             <i aria-hidden="true"></i><span>Line selector</span>
-            <select id="line-selector" aria-disabled="true">
+            <select id="line-selector" aria-disabled="true" title="Choose a line after ringing">
               <option value="">Choose</option>
               <option value="home">Front desk</option>
               <option value="prints">Prints</option>
@@ -115,59 +115,59 @@
           </label>
         </div>
         <div class="sockets">
-          <button class="socket" type="button" data-route="home" aria-pressed="false">
+          <button class="socket" type="button" data-route="home" aria-pressed="false" title="Patch the front desk">
             <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Front desk</span>
           </button>
-          <button class="socket" type="button" data-route="prints" aria-pressed="false">
+          <button class="socket" type="button" data-route="prints" aria-pressed="false" title="Patch the prints line">
             <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Prints</span>
           </button>
-          <button class="socket" type="button" data-route="logbook" aria-pressed="false">
+          <button class="socket" type="button" data-route="logbook" aria-pressed="false" title="Patch the logbook line">
             <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Logbook</span>
           </button>
-          <button class="socket" type="button" data-route="credits" aria-pressed="false">
+          <button class="socket" type="button" data-route="credits" aria-pressed="false" title="Patch the credits line">
             <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Credits</span>
           </button>
         </div>
         <div class="patch-extras">
-        <div class="archive-jacks" role="group" aria-label="Retired lines">
-          <div class="retired"><span class="engraving">Quay</span><i class="jack"></i></div>
-          <div class="retired"><span class="engraving">Wren St</span><i class="jack"></i></div>
-          <div class="retired"><span class="engraving">Ferry</span><i class="jack"></i></div>
-          <div class="retired"><span class="engraving">Pier</span><i class="jack"></i></div>
-          <div class="retired"><span class="engraving">Glass</span><i class="jack"></i></div>
-          <div class="retired"><span class="engraving">Broad Ln</span><i class="jack"></i></div>
-          <div class="retired"><span class="engraving">Harbour</span><i class="jack"></i></div>
-          <button class="socket secret" type="button" data-route="secret" aria-label="Unmarked socket" aria-pressed="false">
-            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span>
-          </button>
-        </div>
-        <div class="rotary" role="group" aria-label="Rotary line dial">
-          <span class="dial-readout" aria-hidden="true">Dial</span>
-          <div class="finger-wheel">
-            <button type="button" style="--angle: -110deg" data-digit="1" aria-label="Dial 1, Front desk">1</button>
-            <button type="button" style="--angle: -77deg" data-digit="2" aria-label="Dial 2, Prints" tabindex="-1">2</button>
-            <button type="button" style="--angle: -44deg" data-digit="3" aria-label="Dial 3, Logbook" tabindex="-1">3</button>
-            <button type="button" style="--angle: -11deg" data-digit="4" aria-label="Dial 4, Credits" tabindex="-1">4</button>
-            <button type="button" style="--angle: 22deg" data-digit="5" aria-label="Dial 5" tabindex="-1">5</button>
-            <button type="button" style="--angle: 55deg" data-digit="6" aria-label="Dial 6" tabindex="-1">6</button>
-            <button type="button" style="--angle: 88deg" data-digit="7" aria-label="Dial 7" tabindex="-1">7</button>
-            <button type="button" style="--angle: 121deg" data-digit="8" aria-label="Dial 8" tabindex="-1">8</button>
-            <button type="button" style="--angle: 154deg" data-digit="9" aria-label="Dial 9" tabindex="-1">9</button>
-            <button type="button" style="--angle: 187deg" data-digit="0" aria-label="Dial 0" tabindex="-1">0</button>
+          <div class="archive-jacks" role="group" aria-label="Retired lines">
+            <div class="retired"><span class="engraving">Quay</span><i class="jack"></i></div>
+            <div class="retired"><span class="engraving">Wren St</span><i class="jack"></i></div>
+            <div class="retired"><span class="engraving">Ferry</span><i class="jack"></i></div>
+            <div class="retired"><span class="engraving">Pier</span><i class="jack"></i></div>
+            <div class="retired"><span class="engraving">Glass</span><i class="jack"></i></div>
+            <div class="retired"><span class="engraving">Broad Ln</span><i class="jack"></i></div>
+            <div class="retired"><span class="engraving">Harbour</span><i class="jack"></i></div>
+            <button class="socket secret" type="button" data-route="secret" aria-label="Unmarked socket" aria-pressed="false" title="Unmarked socket">
+              <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span>
+            </button>
           </div>
-        </div>
+          <div class="rotary" role="group" aria-label="Rotary line dial" title="Turn a numbered hole to dial that number">
+            <span class="dial-readout" aria-hidden="true">Dial</span>
+            <div class="finger-wheel">
+              <button type="button" style="--angle: -110deg" data-digit="1" aria-label="Dial 1, Front desk">1</button>
+              <button type="button" style="--angle: -77deg" data-digit="2" aria-label="Dial 2, Prints" tabindex="-1">2</button>
+              <button type="button" style="--angle: -44deg" data-digit="3" aria-label="Dial 3, Logbook" tabindex="-1">3</button>
+              <button type="button" style="--angle: -11deg" data-digit="4" aria-label="Dial 4, Credits" tabindex="-1">4</button>
+              <button type="button" style="--angle: 22deg" data-digit="5" aria-label="Dial 5" tabindex="-1">5</button>
+              <button type="button" style="--angle: 55deg" data-digit="6" aria-label="Dial 6" tabindex="-1">6</button>
+              <button type="button" style="--angle: 88deg" data-digit="7" aria-label="Dial 7" tabindex="-1">7</button>
+              <button type="button" style="--angle: 121deg" data-digit="8" aria-label="Dial 8" tabindex="-1">8</button>
+              <button type="button" style="--angle: 154deg" data-digit="9" aria-label="Dial 9" tabindex="-1">9</button>
+              <button type="button" style="--angle: 187deg" data-digit="0" aria-label="Dial 0" tabindex="-1">0</button>
+            </div>
+          </div>
         </div>
         <div class="board-foot">
           <span class="grommet" aria-hidden="true"></span>
           <span class="cradle" aria-hidden="true"></span>
-          <button id="print-lever" class="key-test" type="button" aria-label="Print lever" aria-disabled="true"><i aria-hidden="true"></i> Print</button>
+          <button id="print-lever" class="key-test" type="button" aria-label="Print lever" aria-disabled="true" title="Pull down to feed the photograph"><i aria-hidden="true"></i> Print</button>
         </div>
       </section>
 
       <div class="receiver-actions">
         <a id="destination" hidden></a>
-        <button id="reset-line" type="button" hidden>Plug another line</button>
-        <button id="flip-print" type="button" aria-pressed="false" aria-controls="print-back" hidden>Flip print</button>
+        <button id="reset-line" type="button" title="Unplug and choose a different socket" hidden>Plug another line</button>
+        <button id="flip-print" type="button" aria-pressed="false" aria-controls="print-back" title="Read the back of the photograph" hidden>Flip print</button>
       </div>
 
       <span id="cord-origin" aria-hidden="true"></span>
@@ -177,6 +177,7 @@
         <path id="cord-weave" class="cord-weave"></path>
         <path class="cord-halo" pathLength="1"></path>
         <path id="cord-signal" class="cord-signal" pathLength="1"></path>
+        <path id="cord-grab" class="cord-grab"></path>
       </svg>
       <div id="plug" class="plug" aria-hidden="true"><span class="plug-hardware"></span><span class="plug-tip"></span></div>
       <p id="line-status" class="sr-only" role="status" aria-live="polite"></p>
@@ -199,6 +200,7 @@
         </ul>
       </details>
     </nav>
+    <div id="achievement-toast" class="achievement-toast" role="status"></div>
   </main>
 </body>
 </html>

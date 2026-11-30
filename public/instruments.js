@@ -144,9 +144,62 @@ export function startRotary(bench, reduced, onDigit) {
     }
   }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) wheel.addEventListener(type, release);
+  reduced.addEventListener('change', () => {
+    if (!reduced.matches) return;
+    turnAnimation?.cancel();
+    wheel.classList.remove('is-turning');
+    wheel.style.removeProperty('--dial-turn');
+  });
   wheel.addEventListener('click', (event) => {
     const button = event.target.closest('[data-digit]');
     if (button && (!acceptedPointer || event.detail === 0)) dialDigit(button);
     acceptedPointer = false;
   });
+}
+
+export function makeAchievements(toast) {
+  const messages = {
+    secret: 'Found the unmarked jack',
+    rings: 'Rang 5 times',
+    echo: 'Dialled 404',
+  };
+  const earned = new Set();
+  const pending = [];
+  let ringing = 0;
+  let active = false;
+  try {
+    for (const key of Object.keys(messages)) {
+      if (sessionStorage.getItem(`exchange.achievement.${key}`) === 'yes') earned.add(key);
+    }
+    ringing = Math.max(0, Math.min(5, Number(sessionStorage.getItem('exchange.rings')) || 0));
+  } catch {}
+
+  function showNext() {
+    const message = pending.shift();
+    active = Boolean(message);
+    if (!message) return;
+    toast.textContent = message;
+    toast.dataset.visible = '';
+    setTimeout(() => {
+      delete toast.dataset.visible;
+      toast.textContent = '';
+      setTimeout(showNext, 220);
+    }, 2650);
+  }
+  function award(key) {
+    if (earned.has(key)) return;
+    earned.add(key);
+    try { sessionStorage.setItem(`exchange.achievement.${key}`, 'yes'); } catch {}
+    pending.push(messages[key]);
+    if (!active) showNext();
+  }
+  return {
+    award,
+    ring() {
+      if (ringing >= 5) return;
+      ringing++;
+      try { sessionStorage.setItem('exchange.rings', String(ringing)); } catch {}
+      if (ringing === 5) award('rings');
+    },
+  };
 }
