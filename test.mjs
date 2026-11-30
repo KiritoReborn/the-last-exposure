@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import { request } from 'node:http';
 import { addressSize, matchRoute, sanitizePath } from './public/routes.js';
 import { makeServer } from './server.mjs';
+import { onRequest as notes } from './functions/api/notes.js';
 
 assert.equal(matchRoute('/logbok'), 'logbook');
 assert.equal(matchRoute('/old/gallry/2019'), 'prints');
@@ -17,6 +18,40 @@ assert.equal(sanitizePath('/%F0%9F%8C%AB'), '/🌫');
 assert.equal(sanitizePath('/' + 'a'.repeat(90)), '/' + 'a'.repeat(46) + '…');
 assert.equal(Array.from(sanitizePath('/' + '霧'.repeat(80))).length, 48);
 assert.equal(addressSize(sanitizePath('/' + 'a'.repeat(180))), 'dense-address');
+
+const entries = new Map();
+const notesEnv = {
+  NOTES_IP_SALT: 'unit-test-only-key',
+  NOTES: {
+    get: async (key) => entries.get(key)?.value ?? null,
+    put: async (key, value, { metadata, expirationTtl }) => { entries.set(key, { value, metadata, expirationTtl }); },
+    list: async ({ prefix, limit }) => ({
+      keys: [...entries.keys()].filter((key) => key.startsWith(prefix)).sort().slice(0, limit)
+        .map((key) => ({ name: key, metadata: entries.get(key).metadata })),
+    }),
+  },
+};
+const notesUrl = 'https://exchange.example/api/notes';
+const postNote = (value, ip = '192.0.2.1') => notes({
+  env: notesEnv, request: new Request(notesUrl, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip },
+    body: JSON.stringify(value),
+  }),
+});
+assert.deepEqual(await (await notes({ env: {}, request: new Request(notesUrl) })).json(), { shared: false, notes: [] });
+assert.equal((await postNote({ template: 'ringing', detail: '<b>Anything</b>', sign: '' })).status, 400);
+assert.equal((await postNote('x'.repeat(700))).status, 400);
+const preset = { template: 'ringing', detail: 'line7', sign: 'night-shift' };
+const repeated = await Promise.all([postNote(preset), postNote(preset)]);
+assert.deepEqual(repeated.map((response) => response.status).sort(), [201, 429]);
+const rateEntry = [...entries.keys()].find((key) => key.startsWith('rate:'));
+assert.equal(entries.get(rateEntry).expirationTtl, 60);
+assert.ok(!JSON.stringify([...entries]).includes('192.0.2.1'));
+for (let index = 2; index < 24; index++) {
+  assert.equal((await postNote(preset, `192.0.2.${index}`)).status, 201);
+}
+const messageStream = await (await notes({ env: notesEnv, request: new Request(notesUrl) })).json();
+assert.deepEqual(messageStream, { shared: true, notes: Array(20).fill(preset) });
 
 const server = await makeServer();
 server.listen(0, '127.0.0.1');
@@ -66,4 +101,4 @@ try {
   await new Promise((resolve) => server.close(resolve));
 }
 
-console.log('All route matching, path sanitizing, and HTTP checks passed.');
+console.log('All route matching, path sanitizing, guestbook validation and rate-limit, and HTTP checks passed.');

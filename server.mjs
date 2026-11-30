@@ -54,6 +54,9 @@ export async function makeServer() {
 
     // Read the raw request target. URL normalization would discard traversal segments.
     const [pathname, query] = (req.url ?? '/').split('?', 2);
+    if (pathname === '/api/notes') {
+      return end(200, 'application/json; charset=utf-8', JSON.stringify({ shared: false, notes: [] }), { 'cache-control': 'no-store' });
+    }
     const photo = new URLSearchParams(query).get('photo');
     if (pathname === '/prints/' && photoIds.has(photo)) {
       const available = await publicFile(`/prints/photos/${photo}.jpg`).then(() => true, () => false);

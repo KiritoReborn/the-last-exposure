@@ -259,6 +259,19 @@
       </details>
     </section>
 
+    <details class="line-notes" id="line-notes" lang="en" hidden>
+      <summary>Messages left on the line</summary>
+      <div class="note-spool">
+        <ol class="note-list" aria-label="Messages from lost callers"></ol>
+        <form class="note-composer" hidden>
+          <label>Message <select name="template"></select></label>
+          <label>Fill the blank <select name="detail"></select></label>
+          <label>Signature <select name="sign"></select></label>
+          <button type="submit">Leave a message</button>
+        </form>
+        <p class="note-feedback" role="status"></p>
+      </div>
+    </details>
     <nav class="directory" aria-labelledby="directory-title">
       <details open>
         <summary id="directory-title" data-copy>Pages you can reach</summary>

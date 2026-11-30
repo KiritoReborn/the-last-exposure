@@ -260,6 +260,20 @@ bench.hidden = false;
 const pivot = { x: plugTip.offsetLeft + plugTip.offsetWidth / 2, y: plugTip.offsetTop + plugTip.offsetHeight / 2 };
 plug.style.transformOrigin = `${pivot.x}px ${pivot.y}px`;
 document.querySelector('.directory details').open = false;
+const spool = document.querySelector('#line-notes');
+spool.hidden = false;
+async function openSpool() {
+  if (!spool.open) return;
+  spool.removeEventListener('toggle', openSpool);
+  try {
+    const { mountGuestbook } = await import('./guestbook.js');
+    mountGuestbook(spool);
+  } catch {
+    spool.querySelector('.note-feedback').textContent = 'The message spool couldn’t be opened.';
+    spool.addEventListener('toggle', openSpool);
+  }
+}
+spool.addEventListener('toggle', openSpool);
 document.documentElement.classList.remove('exchange-js');
 drawExposure(print, initial);
 

@@ -458,6 +458,13 @@ try {
       await room.eval(() => window.scrollTo(0, 0));
       assert.match(await room.eval(() => document.querySelector('#discovery-count').textContent), /^[3-8]\/8$/);
       assert.equal(await room.eval(() => localStorage.getItem('exchange.achievement.loupe')), 'yes');
+      await click(room, '#line-notes summary');
+      await waitFor(() => room.eval(() => !document.querySelector('.note-composer').hidden), true);
+      await click(room, '.note-composer button');
+      await waitFor(() => room.eval(() => document.querySelector('.note-feedback').textContent), 'Saved on this device.');
+      assert.equal(await room.eval(() => document.querySelector('.note-list li').textContent), 'Line 7 was still ringing.');
+      await screenshot(room, 'message-spool-390', true);
+      await click(room, '#line-notes summary');
     }
 
     if (width === 1440) {

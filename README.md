@@ -33,6 +33,14 @@ npx wrangler@4 pages deploy public --project-name the-last-exposure --branch mai
 
 See [Cloudflare Pages serving behavior](https://developers.cloudflare.com/pages/configuration/serving-pages/) and [Pages middleware](https://developers.cloudflare.com/pages/functions/middleware/).
 
+### Shared messages
+
+The 404's message spool stores one local slip until the shared backend is enabled. To share slips across visitors, create a Workers KV namespace for the exchange, then add it in the Pages project's **Settings → Bindings** as a KV binding named `NOTES`. Add an encrypted `NOTES_IP_SALT` secret with a randomly generated value of at least 32 bytes. Configure both for each target environment where shared messages should appear.
+
+`GET /api/notes` returns the latest 20 preset slips. The function accepts only whitelisted phrase pieces and applies a 60-second HMAC-keyed write limit. Rate markers expire after a minute, and slips expire after 30 days. No raw IP is written. KV replication is eventually consistent across locations, so closely concurrent posts routed to separate regions can occasionally exceed the limit. [Pages bindings](https://developers.cloudflare.com/pages/functions/bindings/) · [KV consistency](https://developers.cloudflare.com/kv/api/write-key-value-pairs/)
+
+After the first connected visit warms the service worker cache, the four destinations and the interactive 404 shell work offline. Unseen missing addresses still return 404, and Home is available from the cached directory. The message API always uses a live connection.
+
 ## Verifying the 404
 
 Run `curl -sI https://the-last-exposure.pages.dev<path>`. These are the observed production status lines.
