@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addressSize, photoIds, sanitizePath } from './public/routes.js';
+import { photoIds, renderMissingPath } from './public/routes.js';
 
 const mime = {
   '.html': 'text/html; charset=utf-8',
@@ -16,7 +16,6 @@ const mime = {
   '.ttf': 'font/ttf',
   '.woff2': 'font/woff2',
 };
-const escaped = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 export async function makeServer() {
   const root = await realpath(fileURLToPath(new URL('./public/', import.meta.url)));
@@ -70,12 +69,7 @@ export async function makeServer() {
       const body = await readFile(file);
       end(200, mime[extname(file).toLowerCase()] ?? 'application/octet-stream', body);
     } catch {
-      const label = sanitizePath(pathname);
-      const value = label.replace(/[&<>"']/g, (character) => escaped[character]);
-      const size = addressSize(label);
-      let body = fallback.replace('id="missing-path">this address', () => `id="missing-path">${value}`);
-      if (size) body = body.replace('id="error-title"', `id="error-title" class="${size}"`);
-      end(404, mime['.html'], body, { 'cache-control': 'no-store' });
+      end(404, mime['.html'], renderMissingPath(fallback, pathname), { 'cache-control': 'no-store' });
     }
   });
 }

@@ -326,8 +326,13 @@ export function loadPhoto(route) {
   if (!photos.has(route)) {
     photos.set(route, (async () => {
       // The probe avoids a 404 for an optional asset while keeping file URLs static.
-      const response = await fetch(`/prints/?photo=${route}`);
-      if (await response.text() !== 'available') return null;
+      const offline = document.querySelector('#offline-note')?.hidden === false;
+      if (offline) {
+        if (route !== 'home') return null;
+      } else {
+        const response = await fetch(`/prints/?photo=${route}`);
+        if (await response.text() !== 'available') return null;
+      }
       const image = new Image();
       image.src = `/prints/photos/${route}.jpg`;
       await image.decode();

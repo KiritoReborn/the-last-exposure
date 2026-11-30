@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { makeServer } from './server.mjs';
 
 const base = process.env.EXCHANGE_URL ?? 'http://localhost:4040';
 const scripts = process.env.TASTE_SKILL_DIR
@@ -578,7 +579,30 @@ try {
       await destination.close();
     }
   }
-  console.log(`Chromium passed keyboard, manual procedure, shortcut, cord and crank drag, rotary, lever, plug seating, tilt, print feed and flip, achievements, wall effects, mobile layout, audio opt-in, no-script, Back, destinations, and same-origin requests. Initial CLS ${cls.toFixed(4)}.`);
+  const offline = await openPage({ width: 390, height: 844, mobile: true, reducedMotion: true });
+  const offlineServer = await makeServer();
+  await new Promise((resolve) => offlineServer.listen(0, '127.0.0.1', resolve));
+  const offlineOrigin = `http://127.0.0.1:${offlineServer.address().port}`;
+  try {
+    await offline.send('Network.enable');
+    await offline.goto(offlineOrigin + '/');
+    await waitFor(() => offline.eval(() => Boolean(navigator.serviceWorker.controller)), true, 15000);
+  } finally {
+    // CDP's tab-level offline flag alone does not disconnect a service worker's fetches.
+    offlineServer.closeAllConnections();
+    await new Promise((resolve) => offlineServer.close(resolve));
+  }
+  await offline.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  await offline.goto(offlineOrigin + '/offline/new/interrupted-line');
+  assert.equal(await offline.eval(() => performance.getEntriesByType('navigation')[0].responseStatus), 404);
+  assert.equal(await offline.eval(() => document.querySelector('#missing-path').textContent), '/offline/new/interrupted-line');
+  assert.ok(await offline.eval(() => !document.querySelector('#offline-note').hidden && !document.querySelector('#workbench').hidden));
+  await screenshot(offline, 'offline-390');
+  await offline.goto(offlineOrigin + '/');
+  assert.match(await offline.eval(() => document.querySelector('h1').textContent), /The Forgotten\s+Exchange/);
+  await offline.close();
+
+  console.log(`Chromium passed keyboard, print delivery, plug seating, destinations, offline 404 and navigation, accessibility, and same-origin requests. Initial CLS ${cls.toFixed(4)}.`);
 } finally {
   await browser.close();
 }

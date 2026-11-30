@@ -28,6 +28,15 @@ export function addressSize(label) {
   return '';
 }
 
+export function renderMissingPath(shell, pathname) {
+  const label = sanitizePath(pathname);
+  const escaped = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const safe = label.replace(/[&<>"']/g, (character) => escaped[character]);
+  const size = addressSize(label);
+  const body = shell.replace('id="missing-path">this address', () => `id="missing-path">${safe}`);
+  return size ? body.replace('id="error-title"', `id="error-title" class="${size}"`) : body;
+}
+
 function distance(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, index) => index);
   for (const [i, letter] of Array.from(a).entries()) {
