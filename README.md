@@ -17,6 +17,8 @@ Open [the front desk](http://localhost:4040/) or [an interrupted line](http://lo
 
 The operator’s lamp strikes and the call ticket types out the address on arrival. Click, tap, scroll or press a key to skip the opening. Lift the main power guard, switch it on, ring, select a line, seat the plug and pull Print. Connect me runs the same sequence for the closest match. A socket also works directly before you start the manual sequence. Once the print develops, use the brass destination key or plug another line. Reduced motion skips the opening, cord motion and development sequence. A third visit to an interrupted line changes the image if local storage is available.
 
+The rotary dial selects lines 1–4 after ringing. Focus any hole to enter a digit or move between holes with the arrow keys. You can grab the cord along its length, flip a delivered print, and wipe the rain window. Keyboard users can focus the wall torch to reveal the chalk marks.
+
 The optional `node browser-test.mjs` suite exercises the interaction in Chromium while the server is running. It uses the design-taste-frontend skill’s Chromium driver. Set `TASTE_SKILL_DIR` to the skill directory if it lives outside the Orca workspace, and `EXCHANGE_URL` to check a different local origin.
 
 The exchange opens silently. Use the Sound button to start its synthesized drone and mechanical effects, which include CC0 recordings. A saved opt-in labels the button Resume sound on your next visit. The print and status text carry the information from the sound cues.
@@ -67,10 +69,11 @@ See [ASSETS.md](ASSETS.md) for the original shortlist and [the UI source review]
 ## Credits and AI disclosure
 
 - **Claude (Opus 5.5)** handled planning, orchestration and review.
-- **Codex (GPT-6.2 Sol)** handled implementation, asset research, testing and deployment.
-- **Antigravity (Gemini 4 Hydrogen)** reviewed the visuals and UX.
+- **Codex (GPT-6.2 Sol)** handled implementation, testing and deployment.
+- **Antigravity (Gemini 4 Hydrogen)** handled visual review and the live bug hunt.
+- **Cursor (Composer)** prototyped the destination rooms and researched Iron Nest interactions.
+- **GitHub Copilot** sourced assets and developed the destination-page depth effects and interactive room background.
 - **ChatGPT** helped brainstorm the concept.
-- **Cursor (Composer)** prototyped the front desk, drying line, ledger and credits plaque used in v2.
 
 ### Bundled assets
 
@@ -89,6 +92,7 @@ The site serves these files from `public/`. The MIT source copies live in the se
 | `icons/volume-2.svg`, `icons/volume-x.svg`, `icons/lucide-LICENSE.txt` | Lucide contributors, ISC. The supplied notice also covers MIT-licensed Feather icons. | [Volume 2](https://lucide.dev/icons/volume-2) · [Volume X](https://lucide.dev/icons/volume-x) · [Licence](https://github.com/lucide-icons/lucide/blob/main/LICENSE) |
 | `materials/dark-wood.webp` | Dario Barresi, Dimitrios Savva and Rico Cilliers, CC0 1.0 | [Dark Wood](https://polyhaven.com/a/dark_wood) |
 | `materials/wood-table-worn.webp` | Dimitrios Savva and Rico Cilliers, CC0 1.0 | [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) |
+| `bg/assets/night-skyline.svg`, `bg/assets/wallpaper-tile.svg` | Original illustrations created with GitHub Copilot | Bundled room background |
 | `sounds/whirr.mp3` | DisasterServices, CC0 1.0 | [whirr.WAV](https://freesound.org/people/DisasterServices/sounds/252791/) · [MP3 preview source](https://cdn.freesound.org/previews/252/252791_3873802-hq.mp3) |
 | `sounds/click.mp3` | Lashim, CC0 1.0 | [Click.wav](https://freesound.org/people/Lashim/sounds/584294/) · [MP3 preview source](https://cdn.freesound.org/previews/584/584294_13113118-hq.mp3) |
 | `sounds/paper-tear.mp3` | RealSquink, CC0 1.0 | [Paper Tear](https://freesound.org/people/RealSquink/sounds/787409/) · [MP3 preview source](https://cdn.freesound.org/previews/787/787409_12262933-hq.mp3) |

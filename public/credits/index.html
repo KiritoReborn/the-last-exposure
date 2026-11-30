@@ -5,30 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#12090c">
   <title>Credits · The Forgotten Exchange</title>
-  <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/destinations.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/pages.css">
   <script src="/destination.js" type="module"></script>
+  <script src="/destination-depth.js" type="module"></script>
 </head>
-<body class="destination-page">
+<body class="proto-page v3-page">
+  <div class="v3-scene" aria-hidden="true">
+    <div class="v3-scene__back" data-depth="0.18"></div>
+    <div class="v3-scene__desk" data-depth="0.48"></div>
+  </div>
   <a class="skip" href="#main">Skip to content</a>
-  <main id="main" class="destination-shell">
-    <nav class="destination-nav" aria-label="Exchange directory">
+  <main id="main" class="proto-shell">
+    <nav class="proto-nav" aria-label="Exchange directory" data-depth="0.18">
       <a class="back-desk" href="/">Home</a>
       <a href="/prints/">Prints</a>
       <a href="/logbook/">Logbook</a>
       <a href="/credits/" aria-current="page">Credits</a>
       <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" hidden><span>Sound off</span></button>
+      <button class="tilt-toggle" type="button" data-tilt-toggle aria-pressed="false" hidden>Enable tilt</button>
+      <span class="tilt-status" role="status" aria-live="polite"></span>
     </nav>
 
-    <header class="credits-mast">
+    <header class="credits-mast" data-depth="0.3">
       <h1>Credits</h1>
       <p>The photographs, materials and people behind the exchange.</p>
     </header>
 
-    <article class="plaque" aria-labelledby="plaque-title">
+    <article class="plaque" aria-labelledby="plaque-title" data-depth="0.54">
       <span class="rivet-bl" aria-hidden="true"></span>
       <span class="rivet-br" aria-hidden="true"></span>
+      <span class="plaque-glint" aria-hidden="true"></span>
       <header class="plaque-title">
         <h2 id="plaque-title">The Last Exposure</h2>
       </header>
@@ -42,10 +49,11 @@
         <h3>AI disclosure</h3>
         <ul>
           <li>Claude (Opus 5.5) handled planning, orchestration and review.</li>
-          <li>Codex (GPT-6.2 Sol) handled implementation, asset research, testing and deployment.</li>
-          <li>Antigravity (Gemini 4 Hydrogen) reviewed the visuals and UX.</li>
+          <li>Codex (GPT-6.2 Sol) handled implementation, testing and deployment.</li>
+          <li>Antigravity (Gemini 4 Hydrogen) handled visual review and the live bug hunt.</li>
+          <li>Cursor (Composer) prototyped the destination rooms and researched Iron Nest interactions.</li>
+          <li>GitHub Copilot sourced assets and developed the destination-page depth effects and interactive room background.</li>
           <li>ChatGPT helped brainstorm the concept.</li>
-          <li>Cursor Composer prototyped the four destination rooms.</li>
         </ul>
       </section>
 
@@ -74,7 +82,18 @@
         <ul>
           <li>Dark Wood, Dario Barresi, Dimitrios Savva and Rico Cilliers, CC0 1.0 (Poly Haven)</li>
           <li>Wood Table Worn, Dimitrios Savva and Rico Cilliers, CC0 1.0 (Poly Haven)</li>
+          <li>Night skyline and wallpaper, original illustrations created with GitHub Copilot</li>
           <li>Volume icons, Lucide contributors, ISC</li>
+        </ul>
+      </section>
+
+      <section>
+        <h3>Materials sourced for depth studies</h3>
+        <p>These material and environment sources are CC0 1.0.</p>
+        <ul>
+          <li>European Walnut Veneer 05, Jenelle van Heerden. <a href="https://polyhaven.com/a/european_walnut_veneer_05">Poly Haven</a></li>
+          <li>Metal 015, Leather 038, Ivory 001 B and Paper 001, Lennart Demes / ambientCG. <a href="https://ambientcg.com/view?id=Metal015-">Metal</a> · <a href="https://ambientcg.com/view?id=Leather038">Leather</a> · <a href="https://ambientcg.com/view?id=Ivory001B">Ivory</a> · <a href="https://ambientcg.com/view?id=Paper001">Paper</a></li>
+          <li>Dresden Station Night, Greg Zaal. <a href="https://polyhaven.com/a/dresden_station_night">Poly Haven</a></li>
         </ul>
       </section>
 
@@ -100,7 +119,7 @@
       </section>
     </article>
 
-    <footer class="destination-footer">
+    <footer class="proto-footer" data-depth="0.18">
       <p><a href="/ghost/deep">Return to the interrupted line</a></p>
     </footer>
   </main>

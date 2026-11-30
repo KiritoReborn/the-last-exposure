@@ -5,14 +5,17 @@
 | Tool | Role |
 | --- | --- |
 | **Claude (Opus 5.5)** | Planning, orchestration, and review |
-| **Codex (GPT-6.2 Sol)** | Implementation, asset research, testing, and deployment |
-| **Antigravity (Gemini 4 Hydrogen)** | Visual and UX review, research, and page prototypes |
-| **Cursor** | Submission writing |
+| **Codex (GPT-6.2 Sol)** | Implementation, testing and deployment |
+| **Antigravity (Gemini 4 Hydrogen)** | Visual review and live bug hunt |
+| **Cursor (Composer)** | Destination-room prototypes and Iron Nest interaction research |
+| **GitHub Copilot** | Asset sourcing, destination-page depth effects and interactive room background |
 | **ChatGPT** | Concept brainstorming |
 
 ## Bundled assets
 
 The site serves these files from `public/`. The MIT source copies live in the separate project `references/` directory.
+
+The [asset register](../ASSETS.md#sound-effects) lists the CC0 recordings used by the board. The [v3 asset register](../assets-v3/CREDITS.md) documents the materials and environment assets sourced during the project.
 
 | Files | Creator and licence | Source |
 | --- | --- | --- |
@@ -27,6 +30,7 @@ The site serves these files from `public/`. The MIT source copies live in the se
 | `icons/volume-2.svg`, `icons/volume-x.svg`, `icons/lucide-LICENSE.txt` | Lucide contributors, ISC. The supplied notice also covers MIT-licensed Feather icons. | [Volume 2](https://lucide.dev/icons/volume-2) · [Volume X](https://lucide.dev/icons/volume-x) · [Licence](https://github.com/lucide-icons/lucide/blob/main/LICENSE) |
 | `materials/dark-wood.webp` | Dario Barresi, Dimitrios Savva and Rico Cilliers, CC0 1.0 | [Dark Wood](https://polyhaven.com/a/dark_wood) |
 | `materials/wood-table-worn.webp` | Dimitrios Savva and Rico Cilliers, CC0 1.0 | [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) |
+| `bg/assets/night-skyline.svg`, `bg/assets/wallpaper-tile.svg` | Original illustrations created with GitHub Copilot | Bundled room background |
 | `sounds/whirr.mp3` | DisasterServices, CC0 1.0 | [whirr.WAV](https://freesound.org/people/DisasterServices/sounds/252791/) · [MP3 preview source](https://cdn.freesound.org/previews/252/252791_3873802-hq.mp3) |
 | `sounds/click.mp3` | Lashim, CC0 1.0 | [Click.wav](https://freesound.org/people/Lashim/sounds/584294/) · [MP3 preview source](https://cdn.freesound.org/previews/584/584294_13113118-hq.mp3) |
 | `sounds/paper-tear.mp3` | RealSquink, CC0 1.0 | [Paper Tear](https://freesound.org/people/RealSquink/sounds/787409/) · [MP3 preview source](https://cdn.freesound.org/previews/787/787409_12262933-hq.mp3) |
