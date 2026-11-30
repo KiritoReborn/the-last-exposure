@@ -18,6 +18,12 @@ const offlineShot = (page, name) => page.screenshot({ path: join(offlineShots, n
 const browser = await Browser.launch({ extraArgs: ['--disable-back-forward-cache', '--disable-gpu'] });
 async function openPage(config) {
   const page = await browser.newPage(config);
+  // The ghost intro runs once per session; the regular flows start after it.
+  if (!config.intro) {
+    await page.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: "try { sessionStorage.setItem('forgotten-exchange.intro-seen', 'true'); } catch {}",
+    });
+  }
   page.eval = async (query, arg) => {
     const expression = `(${query})(${arg === undefined ? '' : JSON.stringify(arg)})`;
     const result = await page.send('Runtime.evaluate', { expression, returnByValue: true }, 8000).catch((error) => {
@@ -238,10 +244,14 @@ try {
   await page.eval(() => document.querySelector('#print-lever').focus());
   await press(page, 'Enter', 13);
   await waitFor(() => state(page), 'receiving');
-  await sleep(380);
-  assert.ok(await page.eval(() => {
+  // Poll for the feed bar mid-run rather than sampling one fixed instant.
+  await waitFor(() => page.eval(() => {
     const progress = document.querySelector('#feed-progress');
     return !progress.hidden && progress.value > 0 && progress.value < progress.max;
+  }), true, 3000);
+  assert.ok(await page.eval(() => {
+    const progress = document.querySelector('#feed-progress');
+    return !progress.hidden && progress.value > 0;
   }));
   await screenshot(page, 'desktop-feeding');
   await waitFor(() => state(page), 'ready');
@@ -643,6 +653,7 @@ try {
     assert.equal(await help.eval(() => document.activeElement.id), 'help-search');
     await help.eval(() => { const box = document.querySelector('#help-search'); box.value = ''; box.dispatchEvent(new Event('input')); });
     assert.equal(await help.eval(() => document.querySelectorAll('#help-pages li:not([hidden])').length), 4);
+    await help.eval(() => document.querySelector('#help-copy').scrollIntoView({ block: 'center' }));
     const copyAt = await center(help, '#help-copy');
     await mouse(help, 'mousePressed', copyAt);
     await mouse(help, 'mouseReleased', copyAt);
@@ -706,6 +717,18 @@ try {
   assert.match(await offline.eval(() => document.querySelector('h1').textContent), /The Forgotten\s+Exchange/);
   await offline.close();
 
+  {
+    const ghost = await openPage({ width: 1440, height: 900, intro: true });
+    await go(ghost, '/ghost');
+    await waitFor(() => ghost.eval(() => document.documentElement.dataset.intro === 'active'), true, 3000);
+    assert.ok(await ghost.eval(() => !!document.querySelector('.intro-enter-silent')));
+    assert.equal(await ghost.eval(() => document.querySelector('.home-link').getAttribute('href')), '/');
+    await ghost.eval(() => document.querySelector('.intro-enter-silent').click());
+    await press(ghost, 'Escape', 27);
+    await waitFor(() => ghost.eval(() => !document.documentElement.dataset.intro), true, 12000);
+    await ghost.close();
+    console.log('Ghost intro: gate, silent entry, skip and Home passed.');
+  }
   console.log(`Chromium passed keyboard, print delivery, plug seating, destinations, offline 404 and navigation, accessibility, and same-origin requests. Initial CLS ${cls.toFixed(4)}.`);
 } finally {
   await browser.close();

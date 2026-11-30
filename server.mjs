@@ -14,6 +14,7 @@ const mime = {
   '.webp': 'image/webp',
   '.mp3': 'audio/mpeg',
   '.txt': 'text/plain; charset=utf-8',
+  '.ico': 'image/x-icon',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.ttf': 'font/ttf',
   '.woff2': 'font/woff2',

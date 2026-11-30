@@ -83,7 +83,7 @@ function typeTicket(now) {
   if (elapsed < 3000) typeFrame = requestAnimationFrame(typeTicket);
   else skipOpening();
 }
-if (!reduced.matches) {
+if (!reduced.matches && !document.documentElement.dataset.intro) {
   document.body.dataset.opening = '';
   ticket.dataset.typing = '';
   skip.hidden = false;
