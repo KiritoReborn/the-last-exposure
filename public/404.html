@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/room.css">
   <link rel="stylesheet" href="/controls.css">
   <link rel="stylesheet" href="/depth.css">
+  <link rel="stylesheet" href="/instruments.css">
   <script>document.documentElement.classList.add('exchange-js');</script>
   <script src="/exchange.js" type="module"></script>
 </head>
@@ -20,6 +21,9 @@
   <main class="shell">
     <div class="pendant" aria-hidden="true"><i></i><b></b></div>
     <div class="room-beam" aria-hidden="true"></div>
+    <div class="wall-clock" role="img" aria-label="Wall clock stopped at 12:19 a.m.">
+      <span aria-hidden="true">12</span><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+    </div>
     <div class="opening-shade" aria-hidden="true"></div>
     <header class="mast">
       <div class="ticket-machine">
@@ -52,6 +56,7 @@
             <div class="print-faces">
               <div class="exposure">
                 <canvas id="photograph" width="840" height="540" role="img" aria-label="A partially received photograph of the exchange."></canvas>
+                <progress id="feed-progress" aria-label="Print feed progress" max="100" value="0" hidden></progress>
                 <span class="delivered-stamp" aria-hidden="true">Delivered</span>
               </div>
               <div class="print-back" id="print-back" aria-hidden="true">
@@ -80,6 +85,17 @@
             <div class="meter"><i aria-hidden="true"></i><span>Signal</span><span class="sr-only meter-value">0 percent</span></div>
           </div>
           <p class="teletype"><strong id="objective">Power the board</strong><span id="dispatch-text">Waiting for main power.</span></p>
+        </div>
+        <div class="line-monitors" aria-hidden="true">
+          <div class="monitor-vu"><span>VU</span><div class="vu-bars">
+            <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i>
+            <i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i>
+          </div></div>
+          <div class="monitor-scope"><span>Line</span><canvas id="line-scope" width="192" height="36"></canvas></div>
+          <div class="call-lights"><span>Call</span>
+            <i data-slot="home" style="--i:0">1</i><i data-slot="prints" style="--i:1">2</i>
+            <i data-slot="logbook" style="--i:2">3</i><i data-slot="credits" style="--i:3">4</i>
+          </div>
         </div>
         <div class="power-bay">
           <div class="power-control">
@@ -112,6 +128,7 @@
             <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Credits</span>
           </button>
         </div>
+        <div class="patch-extras">
         <div class="archive-jacks" role="group" aria-label="Retired lines">
           <div class="retired"><span class="engraving">Quay</span><i class="jack"></i></div>
           <div class="retired"><span class="engraving">Wren St</span><i class="jack"></i></div>
@@ -123,6 +140,22 @@
           <button class="socket secret" type="button" data-route="secret" aria-label="Unmarked socket" aria-pressed="false">
             <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span>
           </button>
+        </div>
+        <div class="rotary" role="group" aria-label="Rotary line dial">
+          <span class="dial-readout" aria-hidden="true">Dial</span>
+          <div class="finger-wheel">
+            <button type="button" style="--angle: -110deg" data-digit="1" aria-label="Dial 1, Front desk">1</button>
+            <button type="button" style="--angle: -77deg" data-digit="2" aria-label="Dial 2, Prints" tabindex="-1">2</button>
+            <button type="button" style="--angle: -44deg" data-digit="3" aria-label="Dial 3, Logbook" tabindex="-1">3</button>
+            <button type="button" style="--angle: -11deg" data-digit="4" aria-label="Dial 4, Credits" tabindex="-1">4</button>
+            <button type="button" style="--angle: 22deg" data-digit="5" aria-label="Dial 5" tabindex="-1">5</button>
+            <button type="button" style="--angle: 55deg" data-digit="6" aria-label="Dial 6" tabindex="-1">6</button>
+            <button type="button" style="--angle: 88deg" data-digit="7" aria-label="Dial 7" tabindex="-1">7</button>
+            <button type="button" style="--angle: 121deg" data-digit="8" aria-label="Dial 8" tabindex="-1">8</button>
+            <button type="button" style="--angle: 154deg" data-digit="9" aria-label="Dial 9" tabindex="-1">9</button>
+            <button type="button" style="--angle: 187deg" data-digit="0" aria-label="Dial 0" tabindex="-1">0</button>
+          </div>
+        </div>
         </div>
         <div class="board-foot">
           <span class="grommet" aria-hidden="true"></span>

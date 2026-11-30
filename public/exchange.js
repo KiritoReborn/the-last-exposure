@@ -4,6 +4,7 @@ import { createSound } from './sound.js';
 import { makeRope } from './rope.js';
 import { makeConsole } from './controls.js';
 import { addRoomDepth } from './depth.js';
+import { startRotary, startScope } from './instruments.js';
 
 const rawPath = window.location.pathname;
 const address = document.querySelector('#missing-path');
@@ -24,6 +25,7 @@ const reset = document.querySelector('#reset-line');
 const flip = document.querySelector('#flip-print');
 const printBack = document.querySelector('#print-back');
 const printFaces = printBack.parentElement;
+const feedProgress = document.querySelector('#feed-progress');
 const status = document.querySelector('#line-status');
 const dispatch = document.querySelector('#dispatch-text');
 const shortcut = document.querySelector('#quick-connect');
@@ -99,6 +101,7 @@ let hover = null;
 let cue;
 let timer;
 let finishReception;
+let feedFrame = 0;
 let revision = 0;
 let revealControls = false;
 let cordFrame = 0;
@@ -122,7 +125,23 @@ function clearDestination() {
   destination.removeAttribute('href');
   destination.textContent = '';
   flip.hidden = true;
+  stopFeed();
   showPrintBack(false);
+}
+function stopFeed() {
+  cancelAnimationFrame(feedFrame);
+  feedFrame = 0;
+  feedProgress.hidden = true;
+}
+function startFeed() {
+  const started = performance.now();
+  feedProgress.value = 0;
+  feedProgress.hidden = false;
+  const step = (now) => {
+    feedProgress.value = Math.max(0, Math.min(100, (now - started) / 15.9));
+    if (feedProgress.value < 100) feedFrame = requestAnimationFrame(step);
+  };
+  feedFrame = requestAnimationFrame(step);
 }
 function showPrintBack(flipped) {
   flip.setAttribute('aria-pressed', String(flipped));
@@ -146,6 +165,19 @@ function fadeExposure(paint) {
   before.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320 }).finished.then(() => before.remove(), () => before.remove());
 }
 const panel = makeConsole({ bench, reduced, sound, announce, onPrint: () => receive(), onPowerOff: () => disconnect() });
+const selector = bench.querySelector('#line-selector');
+const dialRoutes = ['home', 'prints', 'logbook', 'credits'];
+startScope(bench, reduced);
+startRotary(bench, reduced, (digit) => {
+  const key = dialRoutes[Number(digit) - 1];
+  if (!key || selector.disabled) {
+    sound.mechanism('detent');
+    announce(key ? 'Ring the line to use the rotary selector.' : `Dial pulse ${digit} received.`);
+    return;
+  }
+  selector.value = key;
+  selector.dispatchEvent(new Event('change'));
+});
 announce(`${quickRoute.textContent}. Waiting for main power.`, `${quickRoute.textContent}. Power off.`);
 bench.hidden = false;
 const pivot = { x: plugTip.offsetLeft + plugTip.offsetWidth / 2, y: plugTip.offsetTop + plugTip.offsetHeight / 2 };
@@ -352,6 +384,7 @@ function receive(restore = false) {
   const complete = () => {
     clearTimeout(cue);
     clearTimeout(timer);
+    stopFeed();
     if (phase !== 'feed' || renderedImage !== photos.get(key)) paint();
     phase = 'complete';
     finishReception = null;
@@ -393,6 +426,7 @@ function receive(restore = false) {
       phase = 'feed';
       note.textContent = 'Receiving photograph…';
       bench.dataset.phase = 'feed';
+      startFeed();
     }, 120);
     timer = setTimeout(complete, 1710);
   }

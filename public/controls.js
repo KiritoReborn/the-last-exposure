@@ -48,6 +48,9 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
     flag(lever, 'aria-disabled', !patch || busy);
     selector.disabled = !carrier;
     bench.dataset.warm = String(powered);
+    bench.dataset.ringing = String(ringing);
+    bench.dataset.carrier = String(carrier);
+    bench.dataset.line = selected;
     bench.dataset.next = !powered ? 'power' : !carrier ? 'ring' : !selected ? 'select' : !patch ? 'patch' : busy ? '' : 'print';
     const instruction = !powered ? 'Power the board' : !carrier ? 'Ring the line'
       : !patch ? 'Patch a jack' : !busy ? 'Pull Print' : '';
