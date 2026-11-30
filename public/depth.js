@@ -1,8 +1,23 @@
-export function addRoomDepth(room, bench, reduced) {
+export function addRoomDepth(room, bench, reduced, onShift) {
   const clamp = (value) => Math.max(-1, Math.min(1, value));
+  let roomX = 0;
+  let roomY = 0;
+  let frame = 0;
+  let shiftedAt = 0;
+  const trackShift = (now) => {
+    onShift();
+    frame = now - shiftedAt < 300 && !reduced.matches ? requestAnimationFrame(trackShift) : 0;
+  };
   const tilt = (x, y) => {
-    room.style.setProperty('--room-x', clamp(x));
-    room.style.setProperty('--room-y', clamp(y));
+    x = clamp(x);
+    y = clamp(y);
+    if (x === roomX && y === roomY) return;
+    roomX = x;
+    roomY = y;
+    room.style.setProperty('--room-x', x);
+    room.style.setProperty('--room-y', y);
+    shiftedAt = performance.now();
+    if (!frame && !reduced.matches) frame = requestAnimationFrame(trackShift);
   };
   addEventListener('pointermove', (event) => {
     if (reduced.matches || event.pointerType === 'touch' || event.buttons) return;
@@ -11,9 +26,11 @@ export function addRoomDepth(room, bench, reduced) {
   document.documentElement.addEventListener('pointerleave', () => tilt(0, 0));
   reduced.addEventListener('change', () => tilt(0, 0));
 
+  let restingPitch;
   function orientation(event) {
     if (reduced.matches || event.gamma == null || event.beta == null) return;
-    tilt(event.gamma / 24, (event.beta - 40) / 32);
+    restingPitch ??= event.beta;
+    tilt(event.gamma / 24, (event.beta - restingPitch) / 28);
   }
   if (matchMedia('(pointer: coarse)').matches && window.DeviceOrientationEvent) {
     if (typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -34,6 +51,7 @@ export function addRoomDepth(room, bench, reduced) {
           if (enabled) addEventListener('deviceorientation', orientation, { passive: true });
           else {
             removeEventListener('deviceorientation', orientation);
+            restingPitch = undefined;
             tilt(0, 0);
           }
         } catch {

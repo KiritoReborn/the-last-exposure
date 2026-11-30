@@ -34,9 +34,10 @@ const cord = document.querySelector('#cord');
 const paths = [...cord.querySelectorAll('path')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const compact = matchMedia('(max-width: 675px)');
-const cordSpace = addRoomDepth(document.body, bench, reduced);
+const cordSpace = addRoomDepth(document.body, bench, reduced, moveCord);
 const toggle = document.querySelector('#sound-toggle');
-const sound = createSound(toggle);
+const sound = createSound(toggle, { recordings: true });
+const beam = document.querySelector('.room-beam');
 toggle.hidden = false;
 const ticket = document.querySelector('[data-ticket]');
 const typed = ticket.querySelector('.typed-ticket');
@@ -104,6 +105,7 @@ let origin;
 let bounds;
 let settleUntil = 0;
 let seating = null;
+let clunk = [];
 const rope = makeRope();
 const photos = new Map();
 const seed = hash(rawPath);
@@ -257,6 +259,25 @@ function scatterSparks(socket) {
   setTimeout(() => sparks.remove(), 330);
 }
 
+function plugClunk() {
+  for (const effect of clunk) effect.cancel();
+  clunk = [
+    bench.animate([
+      { translate: '0 0' },
+      { translate: '2px 1px', offset: .2 },
+      { translate: '-1.5px 0', offset: .43 },
+      { translate: '.5px -.5px', offset: .72 },
+      { translate: '0 0' },
+    ], { duration: 155 }),
+    beam.animate([
+      { opacity: .29 },
+      { opacity: .67, offset: .19 },
+      { opacity: .29 },
+    ], { duration: 310, easing: 'ease-out' }),
+  ];
+  if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(15);
+}
+
 function connect(socket, auto = false, restore = false, showActions = false) {
   const key = socket.dataset.route;
   panel.stopShortcut();
@@ -284,6 +305,7 @@ function connect(socket, auto = false, restore = false, showActions = false) {
   if (!restore && !reduced.matches) {
     if (tip) seating = { start: performance.now(), from: tip };
     scatterSparks(socket);
+    plugClunk();
   }
   if (automatic) receive(restore);
   else if (!reduced.matches) {
@@ -486,6 +508,7 @@ document.addEventListener('visibilitychange', moveCord);
 reduced.addEventListener('change', () => {
   if (reduced.matches) {
     skipOpening();
+    for (const effect of clunk) effect.cancel();
     finishReception?.();
   }
   moveCord();

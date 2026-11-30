@@ -28,9 +28,22 @@ This is the source shortlist reviewed before the approved download. Sizes below 
 | Dark Wood, 1K diffuse | Dario Barresi, Dimitrios Savva, Rico Cilliers | CC0 1.0 | [Poly Haven](https://polyhaven.com/a/dark_wood) | [JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_diff_1k.jpg), 737 KB | Cabinet veneer |
 | Wood Table Worn, 1K diffuse | Dimitrios Savva, Rico Cilliers | CC0 1.0 | [Poly Haven](https://polyhaven.com/a/wood_table_worn) | [JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_worn/wood_table_worn_diff_1k.jpg), 744 KB | Scratched bench surface |
 
-## Sound references
+## Sound effects
 
-The direct original WAV links use Freesound’s sign-in flow. The current sound design uses generated audio.
+The board mixes local CC0 MP3 previews with synthesized Web Audio. The direct original WAV links below use Freesound’s sign-in flow.
+
+| File in `public/sounds/` | Cue | Creator | Licence | Source |
+| --- | --- | --- | --- | --- |
+| `toggle.mp3` | Main power switch | leonelmail | CC0 1.0 | [LIGHT SWITCH 018](https://freesound.org/people/leonelmail/sounds/508071/) |
+| `cover.mp3` | Safety guard | Rudmer_Rotteveel | CC0 1.0 | [Metal_Hatch_Small_Open_01](https://freesound.org/people/Rudmer_Rotteveel/sounds/718443/) |
+| `crank.mp3` | Ring crank | Rudmer_Rotteveel | CC0 1.0 | [Ratchet Wrench Slow Multiple](https://freesound.org/people/Rudmer_Rotteveel/sounds/591528/) |
+| `phone.mp3` | Ringing line | blukotek | CC0 1.0 | [old phone’s bell.wav](https://freesound.org/people/blukotek/sounds/424946/) |
+| `plug.mp3` | Plug connection and release | BinaryMonkFlint | CC0 1.0 | [Insert into socket](https://freesound.org/people/BinaryMonkFlint/sounds/333296/) |
+| `relay.mp3` | Selector detent and Print lever | Lashim | CC0 1.0 | [Click.wav](https://freesound.org/people/Lashim/sounds/584294/) |
+| `paper_feed.mp3` | Paper feed | DisasterServices | CC0 1.0 | [whirr.WAV](https://freesound.org/people/DisasterServices/sounds/252791/) |
+| `spark.mp3` | Jack contact | BMacZero | CC0 1.0 | [Spark.wav](https://freesound.org/people/BMacZero/sounds/94132/) |
+| `lamp_hum.mp3` | Lamp warm-up | TRP | CC0 1.0 | [130312 florescent light buzz room tone](https://freesound.org/people/TRP/sounds/715632/) |
+| `paper-tear.mp3` | Finished print | RealSquink | CC0 1.0 | [Paper Tear](https://freesound.org/people/RealSquink/sounds/787409/) |
 
 | Title | Creator | Licence | Source page | Direct file and size | Proposed use |
 | --- | --- | --- | --- | --- | --- |

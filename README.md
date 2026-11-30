@@ -19,7 +19,7 @@ The operator’s lamp strikes and the call ticket types out the address on arriv
 
 The optional `node browser-test.mjs` suite exercises the interaction in Chromium while the server is running. It uses the design-taste-frontend skill’s Chromium driver. Set `TASTE_SKILL_DIR` to the skill directory if it lives outside the Orca workspace, and `EXCHANGE_URL` to check a different local origin.
 
-The exchange opens silently. Use the Sound button to start its synthesized drone and mechanical effects. A saved opt-in labels the button Resume sound on your next visit. The print and status text carry the information from the sound cues.
+The exchange opens silently. Use the Sound button to start its synthesized drone and mechanical effects, which include CC0 recordings. A saved opt-in labels the button Resume sound on your next visit. The print and status text carry the information from the sound cues.
 
 ## Cloudflare Pages
 
@@ -60,7 +60,7 @@ Headless Chromium verified the document status and dragged the plug onto the Pri
 
 The receiver checks for `home.jpg`, `prints.jpg`, `logbook.jpg`, `credits.jpg` and `secret.jpg` in `public/prints/photos/` via a same-origin availability request. It crops and develops the installed photo in the browser and draws an exposure if the JPEG is unavailable. The Latin fonts load from `public/fonts/` with system fallbacks.
 
-The cabinet uses Poly Haven timber, the Sound control uses Lucide icons, and the receiver's effects are synthesized with Web Audio. The recorded sound samples are available for future sound design.
+The cabinet uses Poly Haven timber, the Sound control uses Lucide icons, and the receiver mixes synthesized sound with CC0 samples through Web Audio. The [asset register](ASSETS.md#sound-effects) lists the recorded cues.
 
 See [ASSETS.md](ASSETS.md) for the original shortlist and [the UI source review](.review/ui-sources.md) for the physical-control studies.
 

@@ -90,7 +90,31 @@
   font: .8125rem/1.2 var(--instrument);
   overflow-wrap: anywhere;
 }
-.teletype > span:first-child { color: #6a321e; }
+.teletype strong:not([hidden]) {
+  display: block;
+  color: #642c18;
+  text-transform: uppercase;
+}
+.delivered-stamp {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  right: 4%;
+  bottom: 9%;
+  padding: .15em .48em;
+  border: .16em double currentColor;
+  background: #f1d9ad;
+  color: #752b20;
+  font: 700 clamp(.78rem, 1.45vw, 1.18rem)/1.05 var(--instrument);
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+[data-state="ready"] .delivered-stamp { display: block; animation: stamp-print .21s ease-out both; }
+@keyframes stamp-print {
+  from { opacity: 0; scale: 1.28; }
+  65% { opacity: 1; scale: .96; }
+}
 .power-bay {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, .68fr) minmax(0, 1fr);

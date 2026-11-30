@@ -31,7 +31,7 @@
       <div class="mast-controls">
         <a class="home-link" href="/">Home <span aria-hidden="true">↗</span></a>
         <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" hidden><span>Sound off</span></button>
-        <button id="tilt-toggle" class="sound-toggle" type="button" aria-pressed="false" hidden>Room tilt</button>
+        <button id="tilt-toggle" class="sound-toggle" type="button" aria-label="Room tilt" aria-pressed="false" hidden>Tilt</button>
         <button id="quick-connect" class="quick-connect" type="button" aria-describedby="quick-route" hidden>Connect me</button>
         <span id="quick-route" class="sr-only"></span>
       </div>
@@ -50,6 +50,7 @@
           <figure class="print">
             <div class="exposure">
               <canvas id="photograph" width="840" height="540" role="img" aria-label="A partially received photograph of the exchange."></canvas>
+              <span class="delivered-stamp" aria-hidden="true">Delivered</span>
             </div>
             <figcaption>
               <span id="print-note">Transmission interrupted.</span>
@@ -70,7 +71,7 @@
             <div class="meter"><i aria-hidden="true"></i><span>Line</span><span class="sr-only meter-value">0 percent</span></div>
             <div class="meter"><i aria-hidden="true"></i><span>Signal</span><span class="sr-only meter-value">0 percent</span></div>
           </div>
-          <p class="teletype"><span aria-hidden="true">EXCH&gt; </span><span id="dispatch-text">Waiting for main power.</span></p>
+          <p class="teletype"><strong id="objective">Power the board</strong><span id="dispatch-text">Waiting for main power.</span></p>
         </div>
         <div class="power-bay">
           <div class="power-control">

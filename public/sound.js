@@ -1,6 +1,19 @@
 const preferenceKey = 'forgotten-exchange.sound';
+const recordings = {
+  guard: [['cover', .55]],
+  power: [['toggle', .7], ['lamp_hum', .42, .05]],
+  powerOff: [['toggle', .7]],
+  ring: [['crank', .62], ['phone', .59, .09]],
+  detent: [['relay', .48]],
+  patch: [['plug', .84], ['spark', .56, .027]],
+  lever: [['relay', .69]],
+  release: [['plug', .38]],
+  denied: [['relay', .25]],
+  feed: [['paper_feed', .73]],
+  finish: [['paper-tear', .7]],
+};
 
-export function createSound(toggle) {
+export function createSound(toggle, { recordings: useRecordings = false } = {}) {
   let preferred = false;
   let playing = false;
   let context;
@@ -9,6 +22,8 @@ export function createSound(toggle) {
   let motor;
   let activation = 0;
   let lastRustle = -1;
+  const samples = new Map();
+  const sources = new Set();
   const text = toggle.querySelector('span') ?? toggle;
   try { preferred = localStorage.getItem(preferenceKey) === 'on'; } catch {}
 
@@ -57,6 +72,35 @@ export function createSound(toggle) {
     };
   }
 
+  function loadRecording(name) {
+    if (!samples.has(name)) {
+      samples.set(name, fetch(`/sounds/${name}.mp3`)
+        .then((response) => response.ok ? response.arrayBuffer() : null)
+        .then((data) => data ? context.decodeAudioData(data) : null)
+        .catch(() => null));
+    }
+    return samples.get(name);
+  }
+
+  function playRecording(kind) {
+    if (!useRecordings || !playing) return;
+    const id = activation;
+    const started = context.currentTime;
+    for (const [name, volume, delay = 0] of recordings[kind] ?? []) {
+      loadRecording(name).then((buffer) => {
+        if (!buffer || !playing || activation !== id || context.currentTime - started > .3) return;
+        const source = context.createBufferSource();
+        const gain = context.createGain();
+        source.buffer = buffer;
+        gain.gain.value = volume;
+        source.connect(gain).connect(master);
+        sources.add(source);
+        source.onended = () => sources.delete(source);
+        source.start(Math.max(context.currentTime, started + delay));
+      });
+    }
+  }
+
   async function start() {
     const id = ++activation;
     try {
@@ -82,6 +126,11 @@ export function createSound(toggle) {
       if (id !== activation || context.state !== 'running') return false;
       master.gain.setTargetAtTime(.52, context.currentTime, .08);
       playing = true;
+      if (useRecordings) {
+        for (const cues of Object.values(recordings)) {
+          for (const [name] of cues) loadRecording(name);
+        }
+      }
       texture({ frequency: 740, gain: .058, duration: .29 });
       tone('triangle', 118, master, .035, .25, 102);
       label();
@@ -102,6 +151,8 @@ export function createSound(toggle) {
       master?.gain.setTargetAtTime(0, context.currentTime, .02);
       motor?.();
       motor = null;
+      for (const source of sources) source.stop();
+      sources.clear();
       playing = false;
       save(false);
       label();
@@ -118,6 +169,7 @@ export function createSound(toggle) {
       const cues = {
         guard: [540, .07, .08, 330],
         power: [178, .13, .16, 80],
+        powerOff: [135, .1, .13, 62],
         ring: [320, .065, .21, 230],
         detent: [680, .07, .07, 380],
         patch: [216, .085, .15, 57],
@@ -127,6 +179,7 @@ export function createSound(toggle) {
       };
       const [frequency, gain, duration, slide] = cues[kind];
       tone('triangle', frequency, master, gain, duration, slide);
+      playRecording(kind);
       if (kind === 'ring') {
         for (let i = 0; i < 4; i++) texture({ frequency: 920, gain: .045, duration: .067, delay: i * .13 });
       }
@@ -143,6 +196,7 @@ export function createSound(toggle) {
       tone('sine', 210, master, .19, .15, 55);
       texture({ frequency: 1600, gain: .12, duration: .075 });
       texture({ frequency: 2100, gain: .075, duration: .06, delay: .13 });
+      playRecording('feed');
       if (!reduced) motor = texture({ frequency: 440, gain: .12, duration: 1.57, sustain: true, delay: .12 });
     },
     complete() {
@@ -151,6 +205,7 @@ export function createSound(toggle) {
       motor = null;
       tone('triangle', 920, master, .06, .045, 460);
       texture({ frequency: 2300, gain: .13, duration: .27 });
+      playRecording('finish');
     },
   };
 }

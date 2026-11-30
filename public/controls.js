@@ -4,6 +4,7 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
   const crank = bench.querySelector('#ring-crank');
   const selector = bench.querySelector('#line-selector');
   const lever = bench.querySelector('#print-lever');
+  const objective = bench.querySelector('#objective');
   const meters = [...bench.querySelectorAll('.meter')];
   let manual = false;
   let powered = false;
@@ -48,6 +49,10 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
     selector.disabled = !carrier;
     bench.dataset.warm = String(powered);
     bench.dataset.next = !powered ? 'power' : !carrier ? 'ring' : !selected ? 'select' : !patch ? 'patch' : busy ? '' : 'print';
+    const instruction = !powered ? 'Power the board' : !carrier ? 'Ring the line'
+      : !patch ? 'Patch a jack' : !busy ? 'Pull Print' : '';
+    if (objective.textContent !== instruction) objective.textContent = instruction;
+    objective.hidden = !instruction;
     bench.querySelector('.selector').style.setProperty('--detent', `${-65 + selector.selectedIndex * 32}deg`);
     for (const socket of bench.querySelectorAll('.socket')) {
       socket.classList.toggle('is-selected', selected === socket.dataset.route);
@@ -77,7 +82,7 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
     }
     manual = true;
     powered = !powered;
-    sound.mechanism('power');
+    sound.mechanism(powered ? 'power' : 'powerOff');
     if (!powered) {
       clearTimeout(pending);
       carrier = false;

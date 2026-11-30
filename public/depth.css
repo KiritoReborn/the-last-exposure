@@ -7,6 +7,8 @@
 }
 
 #cord-origin { position: absolute; inset: 0 auto auto 0; pointer-events: none; }
+#tilt-toggle { min-width: 2.75rem; }
+#tilt-toggle::before { display: none; }
 
 .room-page .workbench {
   background-position: calc(50% - var(--room-x) * 11px) calc(50% - var(--room-y) * 7px);
@@ -17,7 +19,6 @@
     inset 0 2px #e0a77450, inset 2px 0 #b17b4e50, inset 0 -3px #210e0b80,
     3px 2px #52321f, 6px 5px #3c2418, 9px 8px var(--case-edge), 10px 12px 12px #1008059c;
 }
-.room-page .board { background-position: calc(50% + var(--room-x) * 8px) center; }
 .room-page .jack {
   background-image: radial-gradient(ellipse at var(--light-x) var(--light-y), #513521, #130a07 63%);
   box-shadow: inset 0 2px 2px #070302, inset 0 -1px #be8750, 0 2px #190b06, 0 -1px #ffc78783;
@@ -48,15 +49,19 @@
     background-position: calc(50% - var(--room-x) * 5px) calc(var(--room-y) * -3px);
   }
   .room-page .workbench {
-    transform: perspective(1500px) rotateX(calc(var(--room-y) * -2deg)) rotateY(calc(var(--room-x) * 2.5deg));
+    transform: perspective(1500px) rotateX(calc(var(--room-y) * 2deg)) rotateY(calc(var(--room-x) * -2.5deg));
     transition: transform .28s ease-out;
   }
   .room-page :is(.pendant, .room-beam) {
     translate: calc(var(--room-x) * 12px) calc(var(--room-y) * 7px);
     transition: translate .28s ease-out;
   }
+  .room-page .board {
+    translate: calc(var(--room-x) * 5px) calc(var(--room-y) * 3px);
+    transition: translate .28s ease-out;
+  }
   .room-page .receiver-slot {
-    translate: calc(var(--room-x) * 4px) calc(var(--room-y) * 3px);
+    translate: calc(var(--room-x) * 8px) calc(var(--room-y) * 5px);
     transition: translate .28s ease-out;
   }
 }
