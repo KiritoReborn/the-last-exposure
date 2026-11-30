@@ -53,29 +53,41 @@ toggle.hidden = false;
 const ticket = document.querySelector('[data-ticket]');
 const typed = ticket.querySelector('.typed-ticket');
 const opening = new AbortController();
+const skip = document.querySelector('#skip-opening');
 let typeFrame = 0;
+let openingFlash;
 const startedTyping = performance.now();
 const ticketText = Array.from(displayPath);
 function skipOpening() {
   opening.abort();
+  clearTimeout(openingFlash);
   cancelAnimationFrame(typeFrame);
+  skip.hidden = true;
   delete document.body.dataset.opening;
   delete ticket.dataset.typing;
   typed.textContent = '';
 }
 function typeTicket(now) {
   const elapsed = now - startedTyping;
-  const characters = Math.floor(Math.max(0, elapsed - 210) / 9);
+  const characters = Math.floor(Math.max(0, elapsed - 1450) / Math.min(42, 1400 / ticketText.length));
   if (characters < ticketText.length) typed.textContent = ticketText.slice(0, characters).join('');
   else delete ticket.dataset.typing;
-  if (elapsed < 2450) typeFrame = requestAnimationFrame(typeTicket);
+  if (elapsed < 3000) typeFrame = requestAnimationFrame(typeTicket);
   else skipOpening();
 }
 if (!reduced.matches) {
   document.body.dataset.opening = '';
   ticket.dataset.typing = '';
+  skip.hidden = false;
+  skip.addEventListener('click', skipOpening, { signal: opening.signal });
   const options = { capture: true, passive: true, signal: opening.signal };
-  for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(type, skipOpening, options);
+  for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
+    addEventListener(type, (event) => {
+      if (event.target !== skip) skipOpening();
+    }, options);
+  }
+  reduced.addEventListener('change', skipOpening, { signal: opening.signal });
+  openingFlash = setTimeout(() => wall.triggerLightning(), 530);
   typeFrame = requestAnimationFrame(typeTicket);
 }
 

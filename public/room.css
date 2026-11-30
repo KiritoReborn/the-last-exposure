@@ -161,20 +161,44 @@
   opacity: 0;
   pointer-events: none !important;
 }
-.room-page[data-opening] .opening-shade {
-  animation: lamp-on 1.05s both;
+#skip-opening {
+  position: fixed;
+  z-index: 20;
+  right: max(1rem, var(--gutter));
+  bottom: 1rem;
+  min-height: 44px;
+  padding: .3rem .75rem;
+  border: 1px solid #a77851;
+  background: #1d1310;
+  color: #f7d8a8;
+  cursor: pointer;
 }
-.room-page[data-opening] .ticket { animation: ticket-feed .46s .11s cubic-bezier(.16,.67,.24,1) both; }
 .ticket[data-typing] #missing-path { color: transparent; }
 .ticket[data-typing] .typed-ticket { display: block; }
-.room-page[data-opening] .is-suggested .line-lamp { animation: call-waiting .75s .8s 2; }
 .room-page.leaving-room .opening-shade { visibility: visible; opacity: 1; transition: opacity .37s; }
 .room-page.leaving-room .receiver .print { transform: translateY(-100%) rotate(-2deg); transition: transform .42s cubic-bezier(.22,.62,.3,1); }
-@keyframes lamp-on {
-  0%, 25% { visibility: visible; opacity: .59; }
-  40%, 60% { opacity: .3; }
-  50% { opacity: .45; }
-  100% { visibility: hidden; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .room-page[data-opening] .exchange-bg__window {
+    transform-origin: right top;
+    animation: window-dolly 1.75s cubic-bezier(.58,.02,.35,1) both;
+  }
+  .room-page[data-opening] :is(.workbench, .room-beam, .pendant, .ticket-machine, .mast > p) {
+    animation: desk-lamp-strike 1.8s both;
+  }
+  .room-page[data-opening] .ticket { animation: ticket-feed .46s 1.28s cubic-bezier(.16,.67,.24,1) both; }
+  .room-page[data-opening] .is-suggested .line-lamp { animation: call-waiting .75s 1.5s 2; }
+}
+@keyframes window-dolly {
+  0%, 29% { transform: perspective(1200px) translate3d(-7vw,-4vh,220px) scale(2.2) rotateX(8deg); }
+  100% { transform: perspective(1200px) translate3d(0,0,0) rotateX(0); }
+}
+@keyframes desk-lamp-strike {
+  0%, 51% { opacity: 0; }
+  61% { opacity: .53; }
+  66% { opacity: .18; }
+  73% { opacity: .78; }
+  78% { opacity: .53; }
+  100% { opacity: 1; }
 }
 @keyframes ticket-feed { from { transform: translateY(-.65rem); } }
 @keyframes call-waiting { 40%, 60% { opacity: .25; } }

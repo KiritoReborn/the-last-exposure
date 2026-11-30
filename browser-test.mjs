@@ -8,7 +8,8 @@ const scripts = process.env.TASTE_SKILL_DIR
   ? pathToFileURL(join(resolve(process.env.TASTE_SKILL_DIR), 'scripts/lib/cdp.mjs'))
   : new URL('../.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs', import.meta.url);
 const { Browser, sleep } = await import(scripts);
-const shots = fileURLToPath(new URL('./.taste-skill/final/', import.meta.url));
+const shots = process.env.EXCHANGE_SHOTS ? resolve(process.env.EXCHANGE_SHOTS) :
+  fileURLToPath(new URL('./.taste-skill/final/', import.meta.url));
 await mkdir(shots, { recursive: true });
 const browser = await Browser.launch({ extraArgs: ['--disable-back-forward-cache', '--disable-gpu'] });
 async function openPage(config) {
@@ -128,6 +129,10 @@ try {
   ` });
   await go(page, '/logbok');
   assert.ok(await page.eval(() => document.body.hasAttribute('data-opening')));
+  assert.ok(await page.eval(() => {
+    const button = document.querySelector('#skip-opening');
+    return button && !button.hidden && button.getBoundingClientRect().width > 0;
+  }), 'An explicit skip control is visible during the opening');
   assert.equal(await page.eval(() => document.querySelector('h1').textContent), 'No page at /logbok');
   assert.equal(await page.eval(() => document.querySelector('.is-suggested').dataset.route), 'logbook');
   await press(page, 'Tab', 9);
