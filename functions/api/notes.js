@@ -24,11 +24,11 @@ async function readPreset(request) {
   }
 }
 
-async function rateKey(ip, salt) {
+export async function rateKey(ip, salt, prefix = 'rate:') {
   const encode = new TextEncoder();
   const key = await crypto.subtle.importKey('raw', encode.encode(salt), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const signature = await crypto.subtle.sign('HMAC', key, encode.encode(ip));
-  return 'rate:' + Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return prefix + Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 export async function onRequest({ request, env }) {

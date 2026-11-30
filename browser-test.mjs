@@ -12,6 +12,9 @@ const { Browser, sleep } = await import(scripts);
 const shots = process.env.EXCHANGE_SHOTS ? resolve(process.env.EXCHANGE_SHOTS) :
   fileURLToPath(new URL('./.taste-skill/final/', import.meta.url));
 await mkdir(shots, { recursive: true });
+const offlineShots = fileURLToPath(new URL('./.taste-skill/offline/', import.meta.url));
+await mkdir(offlineShots, { recursive: true });
+const offlineShot = (page, name) => page.screenshot({ path: join(offlineShots, name + '.jpg'), fullPage: false });
 const browser = await Browser.launch({ extraArgs: ['--disable-back-forward-cache', '--disable-gpu'] });
 async function openPage(config) {
   const page = await browser.newPage(config);
@@ -622,6 +625,35 @@ try {
       await destination.close();
     }
   }
+  // Help desk: search with arrows, copy, report fallback, then online screenshots.
+  for (const width of [1440, 390]) {
+    const help = await openPage({ width, height: width === 390 ? 844 : 900, mobile: width === 390, reducedMotion: true });
+    await help.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+    await help.send('Browser.grantPermissions', { origin: new URL(base).origin, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] }).catch(() => {});
+    await go(help, '/logbok');
+    assert.match(await help.eval(() => document.querySelector('#help-what').textContent), /typo of The logbook/);
+    assert.equal(await help.eval(() => document.querySelector('#help-match a').getAttribute('href')), '/logbook/');
+    await click(help, '#help-desk summary');
+    await help.eval(() => document.querySelector('#help-search').focus());
+    await help.send('Input.insertText', { text: 'jour' });
+    assert.deepEqual(await help.eval(() => [...document.querySelectorAll('#help-pages li')].filter((li) => !li.hidden).map((li) => li.dataset.page)), ['logbook']);
+    await press(help, 'ArrowDown', 40);
+    assert.equal(await help.eval(() => document.activeElement.getAttribute('href')), '/logbook/');
+    await press(help, 'ArrowUp', 38);
+    assert.equal(await help.eval(() => document.activeElement.id), 'help-search');
+    await help.eval(() => { const box = document.querySelector('#help-search'); box.value = ''; box.dispatchEvent(new Event('input')); });
+    assert.equal(await help.eval(() => document.querySelectorAll('#help-pages li:not([hidden])').length), 4);
+    const copyAt = await center(help, '#help-copy');
+    await mouse(help, 'mousePressed', copyAt);
+    await mouse(help, 'mouseReleased', copyAt);
+    await waitFor(() => help.eval(() => document.querySelector('#help-status').textContent), 'Copied');
+    await click(help, '#help-report');
+    await waitFor(() => help.eval(() => /operator/.test(document.querySelector('#help-status').textContent)), true);
+    await help.eval(() => document.querySelector('#help-status').scrollIntoView({ block: 'center' }));
+    await offlineShot(help, `online-${width}`);
+    await help.close();
+  }
+
   const offline = await openPage({ width: 390, height: 844, mobile: true, reducedMotion: true });
   const offlineServer = await makeServer();
   await new Promise((resolve) => offlineServer.listen(0, '127.0.0.1', resolve));
@@ -641,6 +673,35 @@ try {
   assert.equal(await offline.eval(() => document.querySelector('#missing-path').textContent), '/offline/new/interrupted-line');
   assert.ok(await offline.eval(() => !document.querySelector('#offline-note').hidden && !document.querySelector('#workbench').hidden));
   await screenshot(offline, 'offline-390');
+  // Drop one page from the cache so one jack is honestly dead.
+  await offline.eval(() => caches.keys().then((keys) => Promise.all(keys.map(async (name) => (await caches.open(name)).delete('/logbook/')))));
+  await offline.goto(offlineOrigin + '/logbok');
+  assert.equal(await offline.eval(() => performance.getEntriesByType('navigation')[0].responseStatus), 404);
+  await waitFor(() => offline.eval(() => document.querySelector('#objective').textContent), 'NO DIAL TONE: you are offline.');
+  assert.match(await offline.eval(() => document.querySelector('#offline-note').textContent), /Pages saved on this device still open/);
+  assert.ok(await offline.eval(() => !document.querySelector('#offline-note').hidden));
+  assert.equal(await offline.eval(() => getComputedStyle(document.querySelector('.meter')).getPropertyValue('--bearing').trim()), '-66deg');
+  await click(offline, '[data-route=logbook]');
+  assert.equal(await offline.eval(() => document.querySelector('#dispatch-text').textContent), 'Not saved on this device. Reconnect to open The logbook.');
+  assert.equal(await offline.eval(() => document.querySelector('[data-route=logbook]').getAttribute('aria-pressed')), 'false');
+  assert.ok(!(await offline.eval(() => document.querySelector('#dispatch-text').textContent.includes('Line connected'))));
+  await click(offline, '#quick-connect');
+  await waitFor(() => state(offline), 'ready');
+  assert.equal(await offline.eval(() => document.querySelector('.socket[aria-pressed="true"]').dataset.route), 'home');
+  await click(offline, '#reset-line');
+  await click(offline, '[data-route=prints]');
+  assert.equal(await offline.eval(() => document.querySelector('[data-route=prints]').getAttribute('aria-pressed')), 'true');
+  assert.match(await offline.eval(() => document.querySelector('#status, #line-status').textContent), /Saved copy of Developed prints connected|Print received/);
+  await offline.eval(() => document.querySelector('[data-route=logbook]').scrollIntoView({ block: 'center' }));
+  await offlineShot(offline, 'offline-390');
+  await offline.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await sleep(400);
+  await offline.eval(() => scrollTo(0, 0));
+  await offlineShot(offline, 'offline-1440');
+  await offline.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await waitFor(() => offline.eval(() => document.querySelector('#dispatch-text').textContent), 'DIAL TONE RESTORED.');
+  assert.ok(await offline.eval(() => document.querySelector('#offline-note').hidden && !document.querySelector('.socket.is-dead')));
+  await offline.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   await offline.goto(offlineOrigin + '/');
   assert.match(await offline.eval(() => document.querySelector('h1').textContent), /The Forgotten\s+Exchange/);
   await offline.close();

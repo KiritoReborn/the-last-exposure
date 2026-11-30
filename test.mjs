@@ -4,6 +4,7 @@ import { request } from 'node:http';
 import { addressSize, matchRoute, sanitizePath } from './public/routes.js';
 import { makeServer } from './server.mjs';
 import { onRequest as notes } from './functions/api/notes.js';
+import { onRequest as report } from './functions/api/report.js';
 
 assert.equal(matchRoute('/logbok'), 'logbook');
 assert.equal(matchRoute('/old/gallry/2019'), 'prints');
@@ -53,6 +54,33 @@ for (let index = 2; index < 24; index++) {
 const messageStream = await (await notes({ env: notesEnv, request: new Request(notesUrl) })).json();
 assert.deepEqual(messageStream, { shared: true, notes: Array(20).fill(preset) });
 
+const reportUrl = 'https://exchange.example/api/report';
+const postReport = (value, { ip = '198.51.100.1', type = 'application/json', origin } = {}) => report({
+  env: notesEnv, request: new Request(reportUrl, {
+    method: 'POST', body: typeof value === 'string' ? value : JSON.stringify(value),
+    headers: { 'Content-Type': type, 'CF-Connecting-IP': ip, ...(origin ? { Origin: origin } : {}) },
+  }),
+});
+assert.equal((await report({ env: notesEnv, request: new Request(reportUrl) })).status, 405);
+assert.equal((await postReport({ path: '/logbok' }, { type: 'text/plain' })).status, 415);
+assert.equal((await postReport('{nope')).status, 400);
+assert.equal((await postReport({ path: 'logbok' })).status, 400);
+assert.equal((await postReport({ path: 42 })).status, 400);
+assert.equal((await postReport({ path: '//evil.example/x' })).status, 400);
+assert.equal((await postReport({ path: '/' + 'a'.repeat(1100) })).status, 400);
+assert.equal((await postReport({ path: '/x' }, { origin: 'https://evil.example' })).status, 403);
+assert.equal((await report({ env: {}, request: new Request(reportUrl, {
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"path":"/x"}',
+}) })).status, 503);
+assert.equal((await postReport({ path: '/logbok?token=secret', referrer: 'https://exchange.example/prints/?q=1' })).status, 201);
+assert.equal((await postReport({ path: '/logbok' })).status, 429);
+assert.equal((await postReport({ path: '/ghost', referrer: 'https://other.example/page' }, { ip: '198.51.100.2' })).status, 201);
+const stored = [...entries].filter(([key]) => key.startsWith('report:')).map(([, { metadata }]) => metadata);
+assert.equal(stored.length, 2);
+assert.ok(stored.some(({ path, referrer }) => path === '/logbok' && referrer === '/prints/'));
+assert.ok(stored.some(({ path, referrer }) => path === '/ghost' && referrer === 'external'));
+assert.ok(!JSON.stringify([...entries]).includes('198.51.100') && !JSON.stringify(stored).includes('secret'));
+
 const server = await makeServer();
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
@@ -74,7 +102,7 @@ try {
   const valid = ['/', '/prints/', '/logbook/', '/credits/', '/style.css', '/room.css', '/controls.css', '/destinations.css',
     '/depth.css', '/instruments.css', '/pages.css', '/bg/bg.css', '/bg/bg.js', '/bg/assets/figure.svg', '/bg/assets/night-skyline.svg',
     '/exchange.js', '/controls.js', '/depth.js', '/instruments.js', '/rope.js', '/destination.js', '/destination-depth.js',
-    '/routes.js', '/photograph.js', '/print-room.js', '/sound.js', '/favicon.svg',
+    '/routes.js', '/help.js', '/photograph.js', '/print-room.js', '/sound.js', '/favicon.svg',
     '/materials/walnut.svg', '/materials/paper.svg', '/materials/brass.svg', '/fonts/caveat-latin.woff2', '/sounds/plug.mp3'];
   const missing = ['/ghost', '/deep/lost/page', '/%2e%2e/PLAN.md', '/..%5cPLAN.md', '/prints/photos/missing.jpg', '/references/uiverse/LICENSE.txt'];
   await Promise.all(valid.map(async (path) => assert.equal((await check(path)).status, 200, path)));
@@ -107,4 +135,4 @@ try {
   await new Promise((resolve) => server.close(resolve));
 }
 
-console.log('All route matching, path sanitizing, guestbook validation and rate-limit, and HTTP checks passed.');
+console.log('All route matching, path sanitizing, guestbook validation and rate-limit, report validation, and HTTP checks passed.');

@@ -8,9 +8,11 @@ import { makeAchievements, startRotary, startScope } from './instruments.js';
 import { initBackground } from './bg/bg.js';
 import { addDeskObjects } from './desk.js';
 import { makeLocale } from './locale.js';
+import { mountHelp } from './help.js';
 
 const locale = makeLocale(document.querySelector('#exchange-language'));
 const { t } = locale;
+const renderHelp = mountHelp(t);
 const rawPath = window.location.pathname;
 const address = document.querySelector('#missing-path');
 const displayPath = sanitizePath(rawPath);
@@ -258,6 +260,8 @@ locale.onChange(() => {
   panel.refresh();
   renderAnnouncement();
   renderPrintCopy();
+  renderHelp();
+  renderLines();
   moveCord();
 });
 bench.hidden = false;
@@ -426,6 +430,12 @@ function plugClunk() {
 function connect(socket, auto = false, restore = false, showActions = false) {
   const key = socket.dataset.route;
   panel.stopShortcut();
+  if (offline && key !== 'secret' && !savedLines.has(key)) {
+    announce('Not saved on this device. Reconnect to open {page}.', undefined, { page: routes[key].label });
+    sound.mechanism('detent');
+    moveCord();
+    return;
+  }
   if (!panel.canPatch(key, auto)) { moveCord(); return; }
   if (key !== 'secret') delete bench.dataset.echo;
   skipOpening();
@@ -446,8 +456,9 @@ function connect(socket, auto = false, restore = false, showActions = false) {
   const automatic = panel.patched(key, auto);
   panel.refresh();
   loadPhoto(key).then((image) => { if (image) photos.set(key, image); });
-  announce('Line connected to {line}. Pull Print to receive the photograph.', undefined,
-    { line: key === 'secret' ? 'the unmarked jack' : routes[key].label });
+  announce(offline && key !== 'secret' ? 'Saved copy of {line} connected. Pull Print to receive the photograph.'
+    : 'Line connected to {line}. Pull Print to receive the photograph.', undefined,
+  { line: key === 'secret' ? 'the unmarked jack' : routes[key].label });
   if (!restore) sound.mechanism('patch');
   if (!restore) {
     wall.onEvent('connect');
@@ -611,9 +622,57 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) plug.ad
 for (const socket of sockets) socket.addEventListener('click', (event) => connect(socket, event.detail === 0 && panel.keyboardBypass(), false, event.detail > 0));
 shortcut.addEventListener('click', (event) => {
   skipOpening();
+  // Offline, take the suggested line if it is saved, else the first saved line.
+  const target = !offline || savedLines.has(suggested.dataset.route) ? suggested
+    : sockets.find((socket) => savedLines.has(socket.dataset.route));
+  if (!target) { announce('Nothing is saved on this device yet. Reconnect to open any page.'); return; }
   if (active) disconnect();
-  panel.runShortcut(suggested.dataset.route, () => connect(suggested, true, false, event.detail > 0));
+  panel.runShortcut(target.dataset.route, () => connect(target, true, false, event.detail > 0));
 });
+
+// Honest line state: navigator.onLine plus the service worker cache decide which jacks still work.
+const offlineNote = document.querySelector('#offline-note');
+const savedLines = new Set();
+let offline = false;
+let lineCheck = 0;
+async function checkLine(announceChange) {
+  const check = ++lineCheck;
+  const nowOffline = !navigator.onLine;
+  const saved = new Set();
+  if (nowOffline && 'caches' in window) {
+    await Promise.all(dialRoutes.map(async (key) => {
+      if (await caches.match(routes[key].href).catch(() => null)) saved.add(key);
+    }));
+  }
+  if (check !== lineCheck) return;
+  const changed = nowOffline !== offline;
+  offline = nowOffline;
+  savedLines.clear();
+  for (const key of saved) savedLines.add(key);
+  offlineNote.hidden = !offline;
+  document.body.toggleAttribute('data-offline', offline);
+  renderLines();
+  panel.setOffline(offline);
+  if (offline && active && active.dataset.route !== 'secret' && !savedLines.has(active.dataset.route)) disconnect();
+  if (changed || (offline && announceChange)) {
+    announce(offline ? 'NO DIAL TONE: you are offline.' : 'DIAL TONE RESTORED.');
+  }
+}
+function renderLines() {
+  for (const socket of sockets) {
+    const key = socket.dataset.route;
+    if (key === 'secret') continue;
+    const dead = offline && !savedLines.has(key);
+    socket.classList.toggle('is-dead', dead);
+    socket.classList.toggle('is-saved', offline && !dead);
+    if (offline) socket.dataset.mark = t(dead ? 'not saved' : 'saved');
+    else delete socket.dataset.mark;
+    socket.setAttribute('aria-description', offline ? (dead ? t('Not saved on this device.') : t('Saved on this device.')) : '');
+  }
+}
+addEventListener('online', () => checkLine());
+addEventListener('offline', () => checkLine());
+checkLine(true);
 function disconnect() {
   ++revision;
   clearTimeout(timer);

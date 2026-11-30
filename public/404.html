@@ -50,7 +50,34 @@
         <span id="quick-route" class="sr-only"></span>
       </div>
       <p data-copy>The line went dead before the photograph came through.</p>
-      <p data-copy id="offline-note" hidden>You’re offline. The exchange can still show you the way home.</p>
+      <p data-copy id="offline-note" hidden class="offline-banner" role="status">You’re offline. Pages saved on this device still open.</p>
+      <details class="help-desk" id="help-desk">
+        <summary data-copy>Help</summary>
+        <div class="help-body">
+          <p id="help-what" data-copy>This address does not exist on this site.</p>
+          <p id="help-match" hidden></p>
+          <div class="help-tools" hidden>
+            <button id="help-back" type="button" data-copy hidden>Go back</button>
+            <button id="help-copy" type="button" data-copy>Copy the broken address</button>
+            <button id="help-report" type="button" data-copy>Report this broken link</button>
+          </div>
+          <p id="help-status" class="help-status" role="status" aria-live="polite"></p>
+          <div class="help-search" hidden>
+            <label for="help-search" data-copy>Where were you trying to go?</label>
+            <input id="help-search" type="search" autocomplete="off" spellcheck="false" aria-controls="help-pages">
+          </div>
+          <nav aria-labelledby="help-pages-title">
+            <h2 id="help-pages-title" data-copy>All pages</h2>
+            <ul id="help-pages">
+              <li data-page="home"><a href="/" data-copy>Front desk</a></li>
+              <li data-page="prints"><a href="/prints/" data-copy>Developed prints</a></li>
+              <li data-page="logbook"><a href="/logbook/" data-copy>The logbook</a></li>
+              <li data-page="credits"><a href="/credits/" data-copy>Credits</a></li>
+            </ul>
+            <p id="help-empty" data-copy hidden>No page matches. Clear the box to see every page.</p>
+          </nav>
+        </div>
+      </details>
     </header>
 
     <div class="workbench" id="workbench" data-enhanced data-ui hidden>

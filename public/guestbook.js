@@ -52,12 +52,43 @@ export function mountGuestbook(spool) {
     if (Array.isArray(response?.notes)) remote = response.notes.filter(formatNote).slice(0, 20);
     render();
   });
+  const waiting = 'Notes will be sent when you’re back online.';
+  let pending = null;
+  if (!navigator.onLine) status.textContent = waiting;
+  addEventListener('offline', () => { status.textContent = waiting; });
+  addEventListener('online', async () => {
+    const response = await json();
+    shared = response?.shared === true;
+    if (!pending) { status.textContent = ''; return; }
+    const sent = shared && await json({
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pending),
+    });
+    if (sent?.shared && formatNote(sent.note)) {
+      remote = [sent.note, ...remote].slice(0, 20);
+      local = null;
+      try { localStorage.removeItem(key); } catch {}
+      status.textContent = 'Your note was sent.';
+    } else {
+      status.textContent = 'Saved on this device.';
+    }
+    pending = null;
+    render();
+  });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (button.disabled) return;
     const preset = Object.fromEntries(new FormData(form));
     if (!formatNote(preset)) return;
     button.disabled = true;
+    if (!navigator.onLine) {
+      local = preset;
+      pending = preset;
+      try { localStorage.setItem(key, JSON.stringify(preset)); } catch {}
+      status.textContent = waiting;
+      render();
+      button.disabled = false;
+      return;
+    }
     try {
       await openLine;
       const response = shared && await json({

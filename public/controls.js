@@ -15,6 +15,7 @@ export function makeConsole({ bench, reduced, sound, announce, translate, onPrin
   let patch = '';
   let selected = '';
   let crankAngle = 0;
+  let offline = false;
 
   const flag = (el, attr, value) => el.setAttribute(attr, String(value));
   const say = (message, fields) => announce(message, undefined, fields);
@@ -53,7 +54,7 @@ export function makeConsole({ bench, reduced, sound, announce, translate, onPrin
     bench.dataset.carrier = String(carrier);
     bench.dataset.line = selected;
     bench.dataset.next = !powered ? 'power' : !carrier ? 'ring' : !selected ? 'select' : !patch ? 'patch' : busy ? '' : 'print';
-    const instruction = translate(!powered ? 'Power the board' : !carrier ? 'Ring the line'
+    const instruction = translate(offline ? 'NO DIAL TONE: you are offline.' : !powered ? 'Power the board' : !carrier ? 'Ring the line'
       : !patch ? 'Patch a jack' : !busy ? 'Pull Print' : '');
     if (objective.textContent !== instruction) objective.textContent = instruction;
     objective.hidden = !instruction;
@@ -61,7 +62,9 @@ export function makeConsole({ bench, reduced, sound, announce, translate, onPrin
     for (const socket of bench.querySelectorAll('.socket')) {
       socket.classList.toggle('is-selected', selected === socket.dataset.route);
     }
-    sample(powered ? (busy ? 72 : patch ? 55 : 30) : 0,
+    bench.dataset.offline = String(offline);
+    if (offline) sample(0, 0, 0);
+    else sample(powered ? (busy ? 72 : patch ? 55 : 30) : 0,
       carrier ? 64 : ringing ? 38 : 0,
       reading === 'ready' ? 78 : reading === 'receiving' ? 97 : patch ? 57 : powered ? 9 : 0);
   }
@@ -236,6 +239,7 @@ export function makeConsole({ bench, reduced, sound, announce, translate, onPrin
 
   refresh();
   return {
+    setOffline(value) { offline = value; refresh(); },
     stopShortcut,
     runShortcut(key, done) {
       stopShortcut();

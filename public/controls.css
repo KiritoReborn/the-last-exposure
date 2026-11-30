@@ -378,3 +378,80 @@
   .room-page *, .room-page *::before, .room-page *::after { animation: none !important; transition: none !important; }
   .sparks { display: none; }
 }
+
+/* Offline: honest banner, dark lamps, saved jacks stay lit. */
+.offline-banner:not([hidden]) {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: .6rem;
+  padding: .5rem .8rem;
+  color: #2a1a16;
+  font-weight: 600;
+  background: #ddd0b9 url('/materials/paper.svg');
+  border-left: .3rem solid #a3402e;
+}
+[data-offline="true"] .socket .line-lamp,
+[data-offline="true"] .call-lights i { background: #1c1311 !important; box-shadow: none !important; animation: none !important; }
+[data-offline="true"] .socket.is-saved .line-lamp { background: var(--brass) !important; }
+.socket.is-dead { opacity: .55; }
+.socket[data-mark]::after {
+  justify-self: center;
+  font: 600 .66rem/1 'IBM Plex Mono', monospace;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--brass);
+  content: attr(data-mark);
+}
+.socket.is-dead[data-mark]::after { color: #c9a99a; }
+
+/* Help desk: plain and readable first, brass and paper second. */
+.help-desk { width: min(100%, 36rem); margin-top: .7rem; color: #2a1a16; }
+.help-desk > summary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: .3rem 1rem;
+  color: #1c120d;
+  font-weight: 700;
+  background: var(--brass);
+  border-radius: .25rem;
+  cursor: pointer;
+}
+.help-body {
+  display: grid;
+  gap: .7rem;
+  margin-top: .45rem;
+  padding: 1rem 1.1rem;
+  background: #ece2cf url('/materials/paper.svg');
+  border-radius: .2rem;
+  box-shadow: 0 .6rem 1.4rem #0008;
+}
+.help-body p { margin: 0; color: #2a1a16; }
+.help-body a { color: #6b2a16; font-weight: 600; text-decoration: underline; }
+.help-tools { display: flex; flex-wrap: wrap; gap: .4rem; }
+.help-tools:not([hidden]) { display: flex; }
+.help-tools button {
+  min-height: 2.75rem;
+  padding: .3rem .8rem;
+  color: #2a1a16;
+  font: inherit;
+  background: #f6efe2;
+  border: 1px solid #8a6040;
+  border-radius: .2rem;
+  cursor: pointer;
+}
+.help-status:empty { display: none; }
+.help-search { display: grid; gap: .25rem; }
+.help-search[hidden] { display: none; }
+.help-search input {
+  min-height: 2.75rem;
+  padding: .3rem .6rem;
+  color: #1c120d;
+  font: inherit;
+  background: #fffaf0;
+  border: 1px solid #8a6040;
+}
+.help-body h2 { margin: 0 0 .3rem; font-size: 1rem; color: #2a1a16; }
+.help-body ul { display: grid; gap: .2rem; margin: 0; padding-left: 1.1rem; }
+.help-body [hidden] { display: none; }

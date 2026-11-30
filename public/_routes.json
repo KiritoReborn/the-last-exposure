@@ -1,5 +1,5 @@
 {
   "version": 1,
   "include": ["/*"],
-  "exclude": ["/style.css", "/room.css", "/controls.css", "/depth.css", "/instruments.css", "/desk.css", "/destinations.css", "/pages.css", "/favicon.svg", "/exchange.js", "/controls.js", "/depth.js", "/instruments.js", "/desk.js", "/locale.js", "/guestbook.js", "/note-presets.js", "/destination.js", "/destination-depth.js", "/routes.js", "/photograph.js", "/print-room.js", "/sound.js", "/rope.js", "/sw.js", "/sw-register.js", "/materials/*", "/prints/photos/*", "/fonts/*", "/icons/*", "/sounds/*", "/bg/*"]
+  "exclude": ["/style.css", "/room.css", "/controls.css", "/depth.css", "/instruments.css", "/desk.css", "/destinations.css", "/pages.css", "/favicon.svg", "/exchange.js", "/controls.js", "/depth.js", "/instruments.js", "/desk.js", "/locale.js", "/guestbook.js", "/help.js", "/note-presets.js", "/destination.js", "/destination-depth.js", "/routes.js", "/photograph.js", "/print-room.js", "/sound.js", "/rope.js", "/sw.js", "/sw-register.js", "/materials/*", "/prints/photos/*", "/fonts/*", "/icons/*", "/sounds/*", "/bg/*"]
 }
