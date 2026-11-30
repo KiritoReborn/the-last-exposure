@@ -224,6 +224,10 @@ const panel = makeConsole({
     achievements.ring();
     wall.onEvent('ring');
   },
+  onSelect: (key) => {
+    const socket = sockets.find((choice) => choice.dataset.route === key);
+    if (socket) connect(socket, false, false, true);
+  },
 });
 const selector = bench.querySelector('#line-selector');
 const dialRoutes = ['home', 'prints', 'logbook', 'credits'];

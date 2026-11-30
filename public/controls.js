@@ -1,4 +1,4 @@
-export function makeConsole({ bench, reduced, sound, announce, translate, onPrint, onPowerOff, onRing }) {
+export function makeConsole({ bench, reduced, sound, announce, translate, onPrint, onPowerOff, onRing, onSelect }) {
   const guard = bench.querySelector('#power-guard');
   const power = bench.querySelector('#main-power');
   const crank = bench.querySelector('#ring-crank');
@@ -131,6 +131,9 @@ export function makeConsole({ bench, reduced, sound, announce, translate, onPrin
     sound.mechanism('detent');
     say(selected ? 'Selected {line}. Seat the plug.' : 'Choose a line.', { line: selectedLabel });
     refresh();
+    // One choice, two ways: the selector routes the cord itself, so the
+    // visitor never has to pick the same line twice.
+    if (selected && selected !== patch) onSelect?.(selected);
   });
   const knob = selector.closest('.selector').querySelector('i');
   let turnStart;
@@ -274,10 +277,11 @@ export function makeConsole({ bench, reduced, sound, announce, translate, onPrin
     },
     keyboardBypass() { return manual && !(powered && carrier && selected); },
     canPatch(key, shortcut) {
-      if (shortcut || !manual || (powered && carrier && selected && (selected === key || key === 'secret'))) return true;
+      // Plugging any jack is a valid choice once the line is awake; the
+      // selector follows the cord instead of having to match it.
+      if (shortcut || !manual || (powered && carrier)) return true;
       sound.mechanism('denied');
-      say(!powered ? 'Switch on main power to connect.' : !carrier ? 'Ring to wake the lost line.' :
-        !selected ? 'Choose a line with the selector.' : 'Seat the plug in the selected jack.');
+      say(!powered ? 'Switch on main power to connect.' : 'Ring to wake the lost line.');
       return false;
     },
     patched(key, force = false) {
@@ -291,6 +295,9 @@ export function makeConsole({ bench, reduced, sound, announce, translate, onPrin
         selected = key === 'secret' ? '' : key;
         selector.value = selected;
         if (!crankAngle) spinCrank(720);
+      } else if (key) {
+        selected = key === 'secret' ? '' : key;
+        selector.value = selected;
       }
       refresh();
       return force || !manual;

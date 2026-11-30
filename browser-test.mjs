@@ -221,9 +221,13 @@ try {
   await page.eval(() => document.querySelector('#line-selector').focus());
   await press(page, 'End', 35);
   assert.equal(await page.eval(() => document.querySelector('#line-selector').value), 'credits');
+  // Choosing a line routes the cord by itself: no second pick needed.
+  await waitFor(() => state(page), 'patched');
+  await assertPlugSeated(page, 'credits');
+  // Plugging a different jack moves the selector to follow the cord.
   await page.eval(() => document.querySelector('[data-route=prints]').focus());
   await press(page, 'Enter', 13);
-  assert.match(await page.eval(() => document.querySelector('#line-status').textContent), /selected jack/);
+  assert.equal(await page.eval(() => document.querySelector('#line-selector').value), 'prints');
   await click(page, '[data-route=credits]');
   assert.equal(await state(page), 'patched');
   assert.equal(await objective(), 'PULL PRINT');
