@@ -4,6 +4,7 @@ const copy = {
   'Pull the lamp chain': ['लैंप की चेन खींचें', 'దీపం గొలుసు లాగండి'],
   'THE LINE IS STILL OPEN': ['लाइन अब भी खुली है', 'లైన్ ఇంకా తెరిచే ఉంది'],
   'Lights out': ['बत्ती गुल', 'దీపాలు ఆరిపోయాయి'],
+  '1968: this photo exchange was torn down with its night operator still on shift. Every dead link reconnects to their last photographs.': ['1968: यह फ़ोटो एक्सचेंज रात के ऑपरेटर के ड्यूटी पर रहते ही ढहा दिया गया। हर टूटा लिंक उनकी आख़िरी तस्वीरों से जुड़ जाता है।', '1968: రాత్రి ఆపరేటర్ డ్యూటీలో ఉండగానే ఈ ఫోటో ఎక్స్ఛేంజ్‌ను కూల్చేశారు. ప్రతి తెగిన లింక్ వారి చివరి ఫోటోలకు కలుస్తుంది.'],
   'No page at': ['इस पते पर पेज नहीं मिला', 'ఈ చిరునామాలో పేజీ లేదు'],
   'The line went dead before the photograph came through.': [
     'तस्वीर आने से पहले ही लाइन कट गई।', 'ఫోటో అందకముందే లైన్ తెగిపోయింది.',

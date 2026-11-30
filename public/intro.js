@@ -81,10 +81,10 @@ if (chain && !reducedMotion.matches && !alreadySeen) {
   afterimage.setAttribute('aria-hidden', 'true');
   afterimage.innerHTML = `
     <svg viewBox="0 0 120 100" focusable="false">
-      <path d="M60 7C34 7 21 27 25 52l5 36 30 8 31-8 4-36C98 27 85 7 60 7z" fill="#d6d0c4" fill-opacity=".72"/>
-      <ellipse cx="46" cy="43" rx="8" ry="5" fill="#20191a" fill-opacity=".82"/>
-      <ellipse cx="74" cy="43" rx="8" ry="5" fill="#20191a" fill-opacity=".82"/>
-      <path d="M46 69q14-13 28 0" fill="none" stroke="#20191a" stroke-opacity=".82" stroke-width="5"/>
+      <path d="M60 7C34 7 21 27 25 52l5 36 30 8 31-8 4-36C98 27 85 7 60 7z" fill="#cfc7bc" fill-opacity=".9"/>
+      <ellipse cx="46" cy="43" rx="9" ry="6" fill="#191416" fill-opacity=".95"/>
+      <ellipse cx="74" cy="43" rx="9" ry="6" fill="#191416" fill-opacity=".95"/>
+      <path d="M46 69q14-13 28 0" fill="none" stroke="#191416" stroke-opacity=".92" stroke-width="6"/>
     </svg>
   `;
   document.querySelector('.exposure')?.append(afterimage);

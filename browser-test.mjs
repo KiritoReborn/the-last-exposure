@@ -271,6 +271,7 @@ try {
   await go(back, '/logbok');
   await click(back, '#quick-connect');
   assert.equal(await state(back), 'ready');
+  await back.eval(() => document.querySelector('#destination').scrollIntoView({ block: 'center' }));
   const keyCenter = await center(back, '#destination');
   await mouse(back, 'mousePressed', keyCenter);
   await mouse(back, 'mouseReleased', keyCenter);

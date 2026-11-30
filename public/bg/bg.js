@@ -317,17 +317,18 @@ export function initBackground(rootEl, { reducedMotion = false, onChalk } = {}) 
     host.classList.toggle('is-secret', secret);
     void host.offsetWidth;
     host.classList.add('is-lightning');
+    host.dispatchEvent(new CustomEvent('exchange:lightning', { bubbles: true }));
     lightningEnd = window.setTimeout(() => host.classList.remove('is-lightning', 'is-secret'), 125);
     clearTimeout(lightningTimer);
     if (!document.hidden) {
-      lightningTimer = window.setTimeout(triggerLightning, random(24000, 42000));
+      lightningTimer = window.setTimeout(triggerLightning, random(9000, 18000));
     }
   };
 
   const scheduleLightning = () => {
     if (staticMode || destroyed || document.hidden) return;
     clearTimeout(lightningTimer);
-    lightningTimer = window.setTimeout(triggerLightning, random(24000, 42000));
+    lightningTimer = window.setTimeout(triggerLightning, random(9000, 18000));
   };
 
   const updateParallax = (x, y) => {

@@ -221,7 +221,7 @@
   place-items: center;
   opacity: 0;
   pointer-events: none;
-  filter: blur(2px);
+  filter: blur(1px);
 }
 .intro-afterimage svg { width: 25%; height: 58%; }
 .intro-afterimage.is-visible { animation: intro-afterimage 150ms steps(2, end) both; }
@@ -288,7 +288,7 @@
   100% { opacity: .12; transform: translate(-50%, -2%) rotate(4deg); }
 }
 @keyframes intro-afterimage {
-  0%, 35% { opacity: .34; }
+  0%, 35% { opacity: .42; }
   100% { opacity: 0; }
 }
 @keyframes intro-call {

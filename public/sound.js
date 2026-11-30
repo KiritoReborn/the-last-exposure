@@ -189,6 +189,12 @@ export function createSound(toggle, { recordings: useRecordings = false, transla
         for (let i = 0; i < 4; i++) texture({ frequency: 920, gain: .045, duration: .067, delay: i * .13 });
       }
     },
+    thunder() {
+      if (!playing) return;
+      const lag = .35 + Math.random() * .9; // light first, then sound
+      texture({ frequency: 1400, gain: .05, duration: .25, delay: lag });
+      for (let i = 0; i < 5; i++) texture({ frequency: 55 + i * 18, gain: .2 - i * .03, duration: 2.6 - i * .3, delay: lag + .05 + i * .22 });
+    },
     rustle() {
       if (!playing || context.currentTime - lastRustle < .12) return;
       lastRustle = context.currentTime;

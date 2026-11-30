@@ -49,6 +49,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const compact = matchMedia('(max-width: 675px)');
 const achievements = makeAchievements(document.querySelector('#achievement-toast'), document.querySelector('.desk-records'));
 const wall = initBackground(document.querySelector('.shell'), { onChalk: () => achievements.award('chalk') });
+document.addEventListener('exchange:lightning', () => sound.thunder());
 document.body.classList.add('has-background');
 addEventListener('pagehide', (event) => { if (!event.persisted) wall.destroy(); });
 const cordSpace = addRoomDepth(document.body, bench, reduced, moveCord);
