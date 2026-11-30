@@ -29,7 +29,7 @@ function handlePointerMove(event) {
   const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
   plaque.style.setProperty('--glint-x', `${x * 100}%`);
   plaque.style.setProperty('--glint-y', `${y * 100}%`);
-  plaque.style.transform = `rotateX(${(0.5 - y) * 7}deg) rotateY(${(x - 0.5) * 8}deg)`;
+  plaque.style.transform = `rotateX(${(0.5 - y) * 2}deg) rotateY(${(x - 0.5) * 2.5}deg)`;
 }
 
 document.addEventListener('pointermove', handlePointerMove, { passive: true });

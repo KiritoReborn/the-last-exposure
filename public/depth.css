@@ -139,8 +139,8 @@
     background-position: calc(50% - var(--room-x) * 5px) calc(var(--room-y) * -3px);
   }
   .room-page .workbench {
-    --max-pitch: 6deg;
-    --max-yaw: 8deg;
+    --max-pitch: 1.5deg;
+    --max-yaw: 2deg;
     isolation: auto;
     z-index: 0;
     background: none;
@@ -252,6 +252,6 @@
     box-shadow: inset 0 2px #e0a77450, inset 0 -3px #210e0b80, 3px 3px #52321f, 5px 6px var(--case-edge);
   }
   .room-page .workbench { transform-origin: center 40%; }
-  .room-page .workbench { --max-pitch: 4deg; --max-yaw: 5deg; }
+  .room-page .workbench { --max-pitch: 1deg; --max-yaw: 1.5deg; }
   .case-faces { --case-depth: 26px; inset: -.34rem -.35rem; }
 }
