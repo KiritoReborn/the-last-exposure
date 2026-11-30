@@ -70,7 +70,7 @@ Headless Chromium verified the document status and dragged the plug onto the Pri
 
 The receiver checks for `home.jpg`, `prints.jpg`, `logbook.jpg`, `credits.jpg` and `secret.jpg` in `public/prints/photos/` via a same-origin availability request. It crops and develops the installed photo in the browser and draws an exposure if the JPEG is unavailable. The Latin fonts load from `public/fonts/` with system fallbacks.
 
-The cabinet uses Poly Haven timber, the Sound control uses Lucide icons, and the receiver mixes synthesized sound with CC0 samples through Web Audio. The [asset register](ASSETS.md#sound-effects) lists the recorded cues.
+The cabinet uses downscaled Poly Haven WebP timber, the Sound control uses Lucide icons, and the receiver mixes synthesized sound with CC0 samples through Web Audio. The front-desk photo is a progressive JPEG and the Caveat web font is subset to the app's Latin glyphs. The [asset register](ASSETS.md#sound-effects) lists the recorded cues.
 
 See [ASSETS.md](ASSETS.md) for the original shortlist and [the UI source review](.review/ui-sources.md) for the physical-control studies.
 

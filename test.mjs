@@ -86,6 +86,12 @@ try {
 
   const missingPage = await check('/deep/lost/page');
   assert.match(missingPage.body, /<bdi id="missing-path">\/deep\/lost\/page<\/bdi>/);
+  const compressed = await fetch(`http://127.0.0.1:${port}/deep/lost/page`, {
+    headers: { 'Accept-Encoding': 'gzip' },
+  });
+  assert.equal(compressed.status, 404);
+  assert.equal(compressed.headers.get('Content-Encoding'), 'gzip');
+  assert.match(await compressed.text(), /<bdi id="missing-path">\/deep\/lost\/page<\/bdi>/);
   for (const href of ['/', '/prints/', '/logbook/', '/credits/']) {
     assert.ok(missingPage.body.includes(`href="${href}"`));
   }

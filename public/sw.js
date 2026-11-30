@@ -1,7 +1,7 @@
 import { renderMissingPath } from './routes.js';
 
 const cachePrefix = 'forgotten-exchange-';
-const cacheName = cachePrefix + 'v3';
+const cacheName = cachePrefix + 'v4';
 const pages = new Set(['/', '/prints/', '/logbook/', '/credits/']);
 const shell = [
   ...pages, '/404.html', '/favicon.svg',

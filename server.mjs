@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { photoIds, renderMissingPath } from './public/routes.js';
 
 const mime = {
@@ -40,13 +41,23 @@ export async function makeServer() {
 
   return createServer(async (req, res) => {
     const end = (status, type, body, extra = {}) => {
+      const compressible = /^(?:text\/|image\/svg\+xml)/.test(type) && Buffer.byteLength(body) >= 1024;
+      const acceptsGzip = req.headers['accept-encoding']?.split(',').some((entry) => {
+        const [name, ...parameters] = entry.split(';').map((token) => token.trim().toLowerCase());
+        const quality = parameters.find((parameter) => /^q\s*=/.test(parameter));
+        return name === 'gzip' && (!quality || Number(quality.split('=')[1]) > 0);
+      });
+      const compressed = compressible && acceptsGzip;
+      const data = compressed ? gzipSync(body) : body;
       res.writeHead(status, {
         'content-type': type,
-        'content-length': Buffer.byteLength(body),
+        'content-length': Buffer.byteLength(data),
         'x-content-type-options': 'nosniff',
+        ...(compressible ? { vary: 'Accept-Encoding' } : {}),
+        ...(compressed ? { 'content-encoding': 'gzip' } : {}),
         ...extra,
       });
-      res.end(req.method === 'HEAD' ? undefined : body);
+      res.end(req.method === 'HEAD' ? undefined : data);
     };
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       return end(405, 'text/plain; charset=utf-8', 'Method not allowed', { allow: 'GET, HEAD' });
