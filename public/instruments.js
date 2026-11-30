@@ -34,7 +34,7 @@ export function startScope(bench, reduced) {
       else ink.lineTo(x, y);
     }
     ink.stroke();
-    if (visible && powered && !reduced.matches) frame = requestAnimationFrame(paint);
+    if (visible && powered && !settled && !reduced.matches) frame = requestAnimationFrame(paint);
   }
 
   function refresh() {

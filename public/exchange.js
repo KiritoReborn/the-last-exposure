@@ -5,6 +5,7 @@ import { makeRope } from './rope.js';
 import { makeConsole } from './controls.js';
 import { addRoomDepth } from './depth.js';
 import { makeAchievements, startRotary, startScope } from './instruments.js';
+import { initBackground } from './bg/bg.js';
 
 const rawPath = window.location.pathname;
 const address = document.querySelector('#missing-path');
@@ -40,6 +41,9 @@ const cordGrab = cord.querySelector('#cord-grab');
 const paths = [...cord.querySelectorAll('path')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const compact = matchMedia('(max-width: 675px)');
+const wall = initBackground(document.querySelector('.shell'));
+document.body.classList.add('has-background');
+addEventListener('pagehide', (event) => { if (!event.persisted) wall.destroy(); });
 const cordSpace = addRoomDepth(document.body, bench, reduced, moveCord);
 const toggle = document.querySelector('#sound-toggle');
 const sound = createSound(toggle, { recordings: true });
@@ -170,7 +174,10 @@ const panel = makeConsole({
   bench, reduced, sound, announce,
   onPrint: () => receive(),
   onPowerOff: () => disconnect(),
-  onRing: achievements.ring,
+  onRing() {
+    achievements.ring();
+    wall.onEvent('ring');
+  },
 });
 const selector = bench.querySelector('#line-selector');
 const dialRoutes = ['home', 'prints', 'logbook', 'credits'];
@@ -365,7 +372,13 @@ function connect(socket, auto = false, restore = false, showActions = false) {
   loadPhoto(key).then((image) => { if (image) photos.set(key, image); });
   announce(`Line connected to ${key === 'secret' ? 'the unmarked jack' : routes[key].label}. Pull Print to receive the photograph.`);
   if (!restore) sound.mechanism('patch');
-  if (!restore && key === 'secret') achievements.award('secret');
+  if (!restore) {
+    wall.onEvent('connect');
+    if (key === 'secret') {
+      achievements.award('secret');
+      wall.onEvent('secret');
+    }
+  }
   if (!restore && !reduced.matches) {
     if (tip) seating = { start: performance.now(), from: tip };
     scatterSparks(socket);
