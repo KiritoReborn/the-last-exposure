@@ -294,3 +294,13 @@
   }
   .room-page .ticket-machine { margin-right: 2.55rem; }
 }
+@media (min-width: 676px) and (max-width: 930px) {
+  .patch-extras .retired .engraving {
+    max-width: 100%;
+    padding-inline: .12rem;
+    overflow: hidden;
+    font-size: .68rem;
+    letter-spacing: -.045em;
+    text-overflow: ellipsis;
+  }
+}

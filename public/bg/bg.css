@@ -795,6 +795,9 @@
     right: calc(var(--gutter) + .7rem);
   }
 }
+@media (min-width: 676px) and (max-width: 930px) {
+  .room-page.has-background .ticket-machine { max-width: 59%; }
+}
 @media (max-width: 675px) {
   .room-page.has-background .mast { padding-top: 5.35rem; }
   .room-page .exchange-bg {
