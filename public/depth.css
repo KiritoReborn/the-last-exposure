@@ -13,6 +13,42 @@
 }
 .room-page .shell { overflow-x: clip; }
 
+/* Smoked, wired glass in the wall behind the operator's desk. */
+.room-page .shell::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: clamp(4.4rem, 8vh, 6rem);
+  right: var(--gutter);
+  width: min(35%, 29rem);
+  height: clamp(5.4rem, 12vw, 9rem);
+  pointer-events: none;
+  border: .26rem solid #6d5140;
+  border-bottom-color: #211410;
+  border-right-color: #3d281d;
+  background:
+    linear-gradient(100deg, transparent 48%, #291a15ad 49% 50%, #9871586e 50.2% 50.6%, transparent 51%),
+    radial-gradient(ellipse at var(--light-x) var(--light-y), #e2ae7b4f, #452b23b0 82%),
+    #37302a;
+  box-shadow: inset 0 1px 4px #ffe9c280, inset 0 -3px 8px #180b09aa, 0 3px 9px #1008079c;
+}
+
+.room-page .pendant i {
+  background:
+    radial-gradient(ellipse at var(--light-x) 22%, #ffe5bf94, transparent 52%),
+    linear-gradient(175deg, #a68769ba 0%, #62433cb8 28%, #836b61b5 58%, #3b292ab8 81%, #e8c3a0bd 95%),
+    url('/materials/brass.svg') center / 100% 100%;
+  filter: saturate(.72);
+}
+.room-page .pendant i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(104deg, transparent 27%, #fff0d64d 40%, #fff3cf13 43%, transparent 56%);
+  background-position: calc(var(--room-x) * 18px) center;
+  pointer-events: none;
+}
+
 #cord-origin { position: absolute; inset: 0 auto auto 0; pointer-events: none; }
 #tilt-toggle { min-width: 2.75rem; }
 #tilt-toggle::before { display: none; }
@@ -39,8 +75,41 @@
   content: '';
 }
 .room-page .jack::before { inset: -.22rem; }
+.room-page .secret .jack::before {
+  inset: -.43rem -.28rem -.2rem;
+  border: 1px solid #dfd1b770;
+  border-bottom-color: #dbb887b5;
+  border-radius: 54% 54% 42% 42%;
+  background:
+    radial-gradient(ellipse at var(--light-x) var(--light-y), #fff2d1ba, transparent 37%),
+    radial-gradient(ellipse at 65% 38%, #aab4b437, #65707131 51%, #12111243 79%, #dfc79b6b 98%);
+  box-shadow: inset 0 1px 2px #fff1c565, inset 0 -2px 4px #0d0707a8;
+}
 .meter {
   box-shadow: inset 0 2px 5px #372414a3, inset 0 -2px #f4ddb575, 0 2px #080504;
+}
+.meter::after {
+  border: 1px solid #fff9db6b;
+  background:
+    radial-gradient(ellipse 72% 36% at var(--light-x) var(--light-y), #fff4d27d, transparent 95%),
+    linear-gradient(155deg, #fff7dd75 4%, transparent 28%, #fbedc517 54%, #38252344 100%);
+  box-shadow: inset 0 1px 3px #fff3d578, inset 0 -2px 2px #503a2377;
+}
+.room-page .teletype {
+  background: linear-gradient(118deg, #4c3f2cde, #251c17f0 63%);
+  color: #f0dbb9;
+  box-shadow: inset 0 0 0 1px #a889667b, inset 0 2px 5px #ffe9bb23, inset 0 -2px 3px #110b08;
+}
+.room-page .teletype strong:not([hidden]) { color: #ffe4a8; }
+@supports (backdrop-filter: blur(6px)) {
+  .room-page .shell::before {
+    background-color: #38322b5c;
+    backdrop-filter: blur(11px) saturate(.75);
+  }
+  .room-page .teletype {
+    background: linear-gradient(118deg, #79644789, #312e27a8 63%);
+    backdrop-filter: blur(6px) saturate(.8);
+  }
 }
 .power-control #power-guard i {
   background-image: radial-gradient(ellipse at var(--light-x) var(--light-y), #f39d6266, transparent 70%);
@@ -105,8 +174,12 @@
     translate: calc(var(--room-x) * 12px) calc(var(--room-y) * 7px);
     transition: translate .28s ease-out;
   }
+  .room-page .shell::before {
+    translate: calc(var(--room-x) * 4px) calc(var(--room-y) * 3px);
+    transition: translate .28s ease-out;
+  }
   .room-page .board {
-    transform-style: preserve-3d;
+    transform-style: flat;
     translate: calc(var(--room-x) * 5px) calc(var(--room-y) * 3px);
     transition: translate .28s ease-out;
   }
@@ -115,6 +188,8 @@
     display: block;
     position: absolute;
     inset: -.46rem -.8rem -.5rem -.48rem;
+    perspective: 850px;
+    perspective-origin: 50% -10%;
     transform-style: preserve-3d;
     pointer-events: none;
   }
@@ -129,20 +204,20 @@
     inset: 0 auto 0 100%;
     width: var(--case-depth);
     transform-origin: left center;
-    transform: rotateY(90deg);
+    transform: rotateY(calc(80deg - var(--room-x) * 8deg));
   }
   .case-faces i:nth-child(2) {
     inset: 0 100% 0 auto;
     width: var(--case-depth);
     transform-origin: right center;
-    transform: rotateY(-90deg);
+    transform: rotateY(calc(-80deg - var(--room-x) * 8deg));
   }
   .case-faces i:nth-child(3) {
     inset: auto 0 100%;
     height: var(--case-depth);
     background-color: #b98953;
     transform-origin: center bottom;
-    transform: rotateX(90deg);
+    transform: rotateX(calc(77deg + var(--room-y) * 6deg));
   }
   #main-power i::before { transform: perspective(4rem) rotate(25deg) rotateX(-34deg); }
   #main-power[aria-pressed="true"] i::before { transform: perspective(4rem) rotate(-28deg) rotateX(36deg); }
@@ -169,6 +244,13 @@
 }
 
 @media (max-width: 675px) {
+  .room-page .shell::before {
+    top: .3rem;
+    right: 0;
+    width: 48%;
+    height: 3.25rem;
+    opacity: .72;
+  }
   .room-page :is(.board, .printer) {
     box-shadow: inset 0 2px #e0a77450, inset 0 -3px #210e0b80, 3px 3px #52321f, 5px 6px var(--case-edge);
   }
