@@ -37,9 +37,10 @@ function check(path, method = 'GET') {
 
 try {
   const valid = ['/', '/prints/', '/logbook/', '/credits/', '/style.css', '/room.css', '/controls.css', '/destinations.css',
-    '/exchange.js', '/controls.js', '/rope.js', '/destination.js',
+    '/depth.css', '/instruments.css', '/pages.css', '/bg/bg.css', '/bg/bg.js', '/bg/assets/night-skyline.svg',
+    '/exchange.js', '/controls.js', '/depth.js', '/instruments.js', '/rope.js', '/destination.js', '/destination-depth.js',
     '/routes.js', '/photograph.js', '/print-room.js', '/sound.js', '/favicon.svg',
-    '/materials/walnut.svg', '/materials/paper.svg', '/materials/brass.svg', '/fonts/caveat-latin.woff2'];
+    '/materials/walnut.svg', '/materials/paper.svg', '/materials/brass.svg', '/fonts/caveat-latin.woff2', '/sounds/plug.mp3'];
   const missing = ['/ghost', '/deep/lost/page', '/%2e%2e/PLAN.md', '/..%5cPLAN.md', '/prints/photos/missing.jpg', '/references/uiverse/LICENSE.txt'];
   await Promise.all(valid.map(async (path) => assert.equal((await check(path)).status, 200, path)));
   await Promise.all(missing.map(async (path) => {

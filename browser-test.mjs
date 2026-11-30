@@ -8,7 +8,7 @@ const scripts = process.env.TASTE_SKILL_DIR
   ? pathToFileURL(join(resolve(process.env.TASTE_SKILL_DIR), 'scripts/lib/cdp.mjs'))
   : new URL('../.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs', import.meta.url);
 const { Browser, sleep } = await import(scripts);
-const shots = fileURLToPath(new URL('./.taste-skill/v2/review-fixes/browser/', import.meta.url));
+const shots = fileURLToPath(new URL('./.taste-skill/final/', import.meta.url));
 await mkdir(shots, { recursive: true });
 const browser = await Browser.launch({ extraArgs: ['--disable-back-forward-cache', '--disable-gpu'] });
 async function openPage(config) {
@@ -107,8 +107,20 @@ try {
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `
     window.layoutShift = 0;
     window.audioStartCount = 0;
+    window.recordedCueCount = 0;
+    const recordings = new WeakSet();
     window.AudioContext = class extends AudioContext {
       constructor(...args) { super(...args); window.audioStartCount++; }
+      async decodeAudioData(data) {
+        const buffer = await super.decodeAudioData(data);
+        recordings.add(buffer);
+        return buffer;
+      }
+    };
+    const startSource = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (recordings.has(this.buffer)) window.recordedCueCount++;
+      return startSource.apply(this, args);
     };
     new PerformanceObserver((records) => {
       for (const entry of records.getEntries()) if (!entry.hadRecentInput) window.layoutShift += entry.value;
@@ -178,10 +190,15 @@ try {
   await mouse(page, 'mouseReleased', soundPoint);
   await waitFor(() => page.eval(() => document.querySelector('#sound-toggle').getAttribute('aria-pressed')), 'true');
   assert.equal(await page.eval(() => window.audioStartCount), 1);
+  await sleep(200);
+  await click(page, '#quick-connect');
+  await waitFor(() => page.eval(() => window.recordedCueCount >= 2), true);
 
   // Physical console sequence, denied out-of-order operation, teletype and navigation dance.
   await go(page, '/ghost/deep');
   assert.equal(await page.eval(() => document.querySelector('#sound-toggle').textContent), 'Resume sound');
+  const objective = () => page.eval(() => document.querySelector('#objective').innerText.toUpperCase());
+  assert.equal(await objective(), 'POWER THE BOARD');
   await click(page, '#ring-crank');
   assert.match(await page.eval(() => document.querySelector('#dispatch-text').textContent), /Main power is off/);
   await page.eval(() => document.querySelector('#power-guard').focus());
@@ -189,10 +206,12 @@ try {
   assert.equal(await page.eval(() => document.querySelector('#power-guard').getAttribute('aria-pressed')), 'true');
   assert.equal(await page.eval(() => document.querySelector('#main-power').getAttribute('aria-disabled')), 'false');
   await click(page, '#main-power');
+  assert.equal(await objective(), 'RING THE LINE');
   assert.match(await page.eval(() => document.querySelector('.meter-value').textContent), /30 percent/);
   await page.eval(() => document.querySelector('#ring-crank').focus());
   await press(page, 'Enter', 13);
   await waitFor(() => page.eval(() => document.querySelector('#line-selector').disabled), false);
+  assert.equal(await objective(), 'PATCH A JACK');
   await page.eval(() => document.querySelector('#line-selector').focus());
   await press(page, 'End', 35);
   assert.equal(await page.eval(() => document.querySelector('#line-selector').value), 'credits');
@@ -201,14 +220,20 @@ try {
   assert.match(await page.eval(() => document.querySelector('#line-status').textContent), /selected jack/);
   await click(page, '[data-route=credits]');
   assert.equal(await state(page), 'patched');
+  assert.equal(await objective(), 'PULL PRINT');
   await assertPlugSeated(page, 'credits');
   await page.eval(() => document.querySelector('#print-lever').focus());
   await press(page, 'Enter', 13);
   await waitFor(() => state(page), 'receiving');
   await sleep(380);
+  assert.ok(await page.eval(() => {
+    const progress = document.querySelector('#feed-progress');
+    return !progress.hidden && progress.value > 0 && progress.value < progress.max;
+  }));
   await screenshot(page, 'desktop-feeding');
   await waitFor(() => state(page), 'ready');
   await assertPlugSeated(page, 'credits');
+  assert.ok(await page.eval(() => document.querySelector('.delivered-stamp').getClientRects().length === 1));
   assert.equal(await active(page), 'print-lever');
   await press(page, 'Tab', 9);
   assert.equal(await active(page), 'destination');
@@ -353,12 +378,146 @@ try {
     document.querySelector('.desk-ledger').getBoundingClientRect().top > document.querySelector('.mast p').getBoundingClientRect().bottom));
   await screenshot(noScript, 'no-script');
 
+  const cable = await openPage({ width: 1440, height: 900, reducedMotion: true });
+  await go(cable, '/gallry');
+  assert.ok(await cable.eval(() => document.querySelector('.exchange-bg').classList.contains('is-static')));
+  await cable.eval(() => document.querySelector('.exchange-bg__torch-key').focus());
+  await press(cable, 'Enter', 13);
+  assert.equal(await cable.eval(() => document.querySelector('#wall-chalk').getAttribute('aria-hidden')), 'false');
+  await click(cable, '#quick-connect');
+  const gripPoint = await cable.eval(() => {
+    const path = document.querySelector('#cord-grab');
+    const point = path.getPointAtLength(path.getTotalLength() * .55);
+    const box = path.ownerSVGElement.getBoundingClientRect();
+    return { x: box.left + point.x, y: box.top + point.y };
+  });
+  await mouse(cable, 'mousePressed', gripPoint);
+  assert.equal(await state(cable), 'interrupted', 'The cable can be picked up midway along its length');
+  await mouse(cable, 'mouseMoved', { x: gripPoint.x - 95, y: gripPoint.y - 48 });
+  await mouse(cable, 'mouseReleased', { x: gripPoint.x - 95, y: gripPoint.y - 48 });
+  await cable.eval(() => document.querySelector('[data-digit="1"]').focus());
+  for (const digit of ['4', '0', '4']) await press(cable, digit, 48 + Number(digit));
+  await waitFor(() => state(cable), 'ready');
+  await assertPlugSeated(cable, 'secret');
+  assert.match(await cable.eval(() => document.querySelector('#achievement-toast').textContent), /Dialled 404/);
+  await click(cable, '#flip-print');
+  assert.equal(await cable.eval(() => getComputedStyle(document.querySelector('.print-faces .exposure')).visibility), 'hidden');
+  assert.equal(await cable.eval(() => getComputedStyle(document.querySelector('#print-back')).visibility), 'visible');
+  assert.equal(await cable.eval(() => sessionStorage.getItem('exchange.achievement.secret')), 'yes');
+  await cable.eval(() => {
+    for (let turns = 0; turns < 5; turns++) document.querySelector('#ring-crank').click();
+  });
+  assert.equal(await cable.eval(() => sessionStorage.getItem('exchange.achievement.rings')), 'yes');
+  await cable.close();
+
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    const room = await openPage({ width, height, mobile: width === 390 });
+    const monitor = observe(room);
+    for (const domain of ['Runtime', 'Network', 'Log']) await room.send(domain + '.enable');
+    if (width === 390) {
+      await room.send('Page.addScriptToEvaluateOnNewDocument', { source: `
+        Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {
+          value: async () => 'granted', configurable: true
+        });
+      ` });
+    }
+    await go(room, '/gallry');
+    await waitFor(() => room.eval(() => document.body.hasAttribute('data-opening')), false);
+    if (width === 1440) {
+      await room.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1190, y: 620 });
+      await waitFor(() => room.eval(() => Number(document.body.style.getPropertyValue('--room-x')) > .5), true);
+    }
+    await sleep(350);
+    assert.ok(await room.eval(() => document.documentElement.scrollWidth === innerWidth));
+    assert.ok(await room.eval(() => document.querySelector('.exchange-bg__wipe').getClientRects().length === 1));
+    await screenshot(room, `room-${width}`, width === 390);
+    if (width === 390) await screenshot(room, 'fold-390');
+
+    if (width === 1440) {
+      await click(room, '#power-guard');
+      await click(room, '#main-power');
+      const poised = await center(room, '#ring-crank');
+      await room.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...poised });
+      await sleep(360);
+      const crank = await center(room, '#ring-crank i');
+      await mouse(room, 'mousePressed', crank);
+      const end = { x: crank.x + 43, y: crank.y + 5 };
+      await mouse(room, 'mouseMoved', end);
+      const turn = () => room.eval(() => parseFloat(document.querySelector('#ring-crank').style.getPropertyValue('--turn')));
+      const dragged = await turn();
+      assert.ok(dragged > 30, `The wheel follows the pointer (${dragged}°)`);
+      await mouse(room, 'mouseReleased', end);
+      assert.ok(await turn() > dragged, 'The crank coasts on release');
+      assert.ok(await room.eval(() => document.querySelector('.exchange-bg').classList.contains('is-headlights')));
+      await waitFor(() => room.eval(() => document.querySelector('#line-selector').disabled), false);
+      const dial = await center(room, '.rotary');
+      const digit = await center(room, '[data-digit="2"]');
+      const dx = digit.x - dial.x;
+      const dy = digit.y - dial.y;
+      const spin = Math.PI / 5;
+      const dialed = {
+        x: dial.x + dx * Math.cos(spin) - dy * Math.sin(spin),
+        y: dial.y + dx * Math.sin(spin) + dy * Math.cos(spin),
+      };
+      await mouse(room, 'mousePressed', digit);
+      await mouse(room, 'mouseMoved', dialed);
+      assert.ok(await room.eval(() => document.querySelector('.finger-wheel').classList.contains('is-turning')));
+      await mouse(room, 'mouseReleased', dialed);
+      assert.equal(await room.eval(() => document.querySelector('#line-selector').value), 'prints');
+      await click(room, '[data-route=prints]');
+      assert.ok(await room.eval(() => document.querySelector('.exchange-bg').classList.contains('is-surge')));
+      await sleep(720);
+      await room.eval(() => document.querySelector('#print-lever').scrollIntoView({ block: 'nearest' }));
+      const lever = await center(room, '#print-lever');
+      const pulledTo = { x: lever.x, y: lever.y + 41 };
+      await mouse(room, 'mousePressed', lever);
+      await mouse(room, 'mouseMoved', pulledTo);
+      const leverTravel = await room.eval(() => parseFloat(document.querySelector('#print-lever').style.getPropertyValue('--pull-angle')));
+      assert.ok(leverTravel > 35 && leverTravel < 70, 'The lever resists a full throw while held');
+      await mouse(room, 'mouseReleased', pulledTo);
+      assert.ok(await room.eval(() => !document.querySelector('#print-lever').style.getPropertyValue('--pull-angle')));
+    } else {
+      await click(room, '#tilt-toggle');
+      await waitFor(() => room.eval(() => document.querySelector('#tilt-toggle').getAttribute('aria-pressed')), 'true');
+      await room.eval(() => {
+        for (const [beta, gamma] of [[40, 0], [53, -11]]) {
+          dispatchEvent(new DeviceOrientationEvent('deviceorientation', { beta, gamma }));
+        }
+      });
+      await waitFor(() => room.eval(() => Number(document.body.style.getPropertyValue('--room-x')) < -.4), true);
+      await click(room, '[data-route=prints]');
+    }
+    await waitFor(() => state(room), 'ready');
+    await assertPlugSeated(room, 'prints');
+    if (width === 1440) {
+      await room.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 220, y: 460 });
+      await sleep(350);
+      await assertPlugSeated(room, 'prints');
+    } else {
+      await click(room, '#tilt-toggle');
+      await waitFor(() => room.eval(() => document.querySelector('#tilt-toggle').getAttribute('aria-pressed')), 'false');
+    }
+    await sleep(850);
+    await screenshot(room, `delivered-${width}`, true);
+    await click(room, '#flip-print');
+    assert.equal(await room.eval(() => document.querySelector('#print-back').getAttribute('aria-hidden')), 'false');
+    await sleep(660);
+    await screenshot(room, `print-back-${width}`, true);
+    await click(room, '#flip-print');
+    assert.deepEqual(monitor.errors, []);
+    assert.deepEqual(monitor.failedAssets, []);
+    await room.close();
+  }
+
   for (const [pathname, selector] of [['/', '.operator-note'], ['/prints/', '.print-line'], ['/logbook/', '.ledger-spread'], ['/credits/', '.plaque']]) {
     const name = pathname.split('/')[1] || 'front';
     for (const width of [1440, 390]) {
       const destination = await openPage({ width, height: width === 1440 ? 900 : 844, mobile: width === 390, reducedMotion: true });
+      const monitor = observe(destination);
+      for (const domain of ['Runtime', 'Network', 'Log']) await destination.send(domain + '.enable');
       await go(destination, pathname);
       assert.ok(await destination.eval((query) => Boolean(document.querySelector(query)) && document.documentElement.scrollWidth === innerWidth, selector));
+      assert.equal(await destination.eval(() => document.querySelector('.back-desk').pathname), '/');
       await screenshot(destination, `${name}-${width}`);
       if (pathname === '/prints/') {
         assert.equal(await destination.eval(() => document.querySelectorAll('[data-inspect]').length), 4);
@@ -367,10 +526,18 @@ try {
         await press(destination, 'Escape', 27);
         assert.ok(await destination.eval(() => !document.querySelector('dialog').open));
       }
+      if (pathname === '/logbook/') {
+        await click(destination, '[data-turn-page]');
+        assert.equal(await destination.eval(() => document.querySelector('.ledger-leaf--one').getAttribute('aria-hidden')), 'true');
+        assert.equal(await destination.eval(() => getComputedStyle(document.querySelector('.ledger-leaf--one')).visibility), 'hidden');
+        assert.equal(await destination.eval(() => getComputedStyle(document.querySelector('.ledger-leaf--two')).visibility), 'visible');
+      }
+      assert.deepEqual(monitor.errors, []);
+      assert.deepEqual(monitor.failedAssets, []);
       await destination.close();
     }
   }
-  console.log(`Chromium passed keyboard, manual procedure, shortcut, drag/unplug/snap, plug seating, mobile reach and cord bounds, caption clearance, secret/reset, audio opt-in, no-script, Back, destinations, and same-origin requests. Initial CLS ${cls.toFixed(4)}.`);
+  console.log(`Chromium passed keyboard, manual procedure, shortcut, cord and crank drag, rotary, lever, plug seating, tilt, print feed and flip, achievements, wall effects, mobile layout, audio opt-in, no-script, Back, destinations, and same-origin requests. Initial CLS ${cls.toFixed(4)}.`);
 } finally {
   await browser.close();
 }
