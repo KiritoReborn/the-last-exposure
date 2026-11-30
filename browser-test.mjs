@@ -551,6 +551,26 @@ try {
     await room.close();
   }
 
+  const language = await openPage({ width: 360, height: 740, mobile: true, reducedMotion: true });
+  await go(language, '/logbok');
+  await language.eval(() => document.querySelector('#exchange-language').focus());
+  await press(language, 'ArrowDown', 40);
+  await waitFor(() => language.eval(() => document.documentElement.lang), 'hi');
+  assert.match(await language.eval(() => document.querySelector('#quick-route').textContent), /रोजनामचा/);
+  await screenshot(language, 'hindi-360', true);
+  await press(language, 'ArrowDown', 40);
+  await waitFor(() => language.eval(() => document.documentElement.lang), 'te');
+  await go(language, '/logbok');
+  assert.match(await language.eval(() => document.querySelector('h1').textContent), /చిరునామాలో/);
+  assert.equal(await language.eval(() => document.querySelector('#sound-toggle').getAttribute('aria-label')), 'శబ్దం');
+  await click(language, '#quick-connect');
+  await waitFor(() => state(language), 'ready');
+  assert.match(await language.eval(() => document.querySelector('#line-status').textContent), /ఫోటో అందింది/);
+  assert.ok(await language.eval(() => document.documentElement.scrollWidth === innerWidth));
+  await screenshot(language, 'telugu-360', true);
+  await language.eval(() => localStorage.removeItem('forgotten-exchange.language'));
+  await language.close();
+
   for (const [pathname, selector] of [['/', '.operator-note'], ['/prints/', '.print-line'], ['/logbook/', '.ledger-spread'], ['/credits/', '.plaque']]) {
     const name = pathname.split('/')[1] || 'front';
     for (const width of [1440, 390]) {

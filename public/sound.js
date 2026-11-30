@@ -13,7 +13,7 @@ const recordings = {
   finish: [['paper-tear', .7]],
 };
 
-export function createSound(toggle, { recordings: useRecordings = false } = {}) {
+export function createSound(toggle, { recordings: useRecordings = false, translate = (text) => text } = {}) {
   let preferred = false;
   let playing = false;
   let context;
@@ -28,7 +28,7 @@ export function createSound(toggle, { recordings: useRecordings = false } = {}) 
   try { preferred = localStorage.getItem(preferenceKey) === 'on'; } catch {}
 
   function label() {
-    text.textContent = playing ? 'Sound on' : preferred ? 'Resume sound' : 'Sound off';
+    text.textContent = translate(toggle.disabled ? 'Sound unavailable' : playing ? 'Sound on' : preferred ? 'Resume sound' : 'Sound off');
     toggle.setAttribute('aria-pressed', String(playing));
   }
 
@@ -108,7 +108,7 @@ export function createSound(toggle, { recordings: useRecordings = false } = {}) 
         const Audio = window.AudioContext ?? window.webkitAudioContext;
         if (!Audio) {
           toggle.disabled = true;
-          text.textContent = 'Sound unavailable';
+          text.textContent = translate('Sound unavailable');
           return false;
         }
         context = new Audio();
@@ -164,6 +164,7 @@ export function createSound(toggle, { recordings: useRecordings = false } = {}) 
 
   label();
   return {
+    refreshLabel: label,
     mechanism(kind) {
       if (!playing) return;
       const cues = {

@@ -7,7 +7,10 @@ import { addRoomDepth } from './depth.js';
 import { makeAchievements, startRotary, startScope } from './instruments.js';
 import { initBackground } from './bg/bg.js';
 import { addDeskObjects } from './desk.js';
+import { makeLocale } from './locale.js';
 
+const locale = makeLocale(document.querySelector('#exchange-language'));
+const { t } = locale;
 const rawPath = window.location.pathname;
 const address = document.querySelector('#missing-path');
 const displayPath = sanitizePath(rawPath);
@@ -48,12 +51,13 @@ document.body.classList.add('has-background');
 addEventListener('pagehide', (event) => { if (!event.persisted) wall.destroy(); });
 const cordSpace = addRoomDepth(document.body, bench, reduced, moveCord);
 const toggle = document.querySelector('#sound-toggle');
-const sound = createSound(toggle, { recordings: true });
+const sound = createSound(toggle, { recordings: true, translate: t });
 const desk = addDeskObjects(sound, reduced, achievements);
 const beam = document.querySelector('.room-beam');
 toggle.hidden = false;
 const ticket = document.querySelector('[data-ticket]');
 const typed = ticket.querySelector('.typed-ticket');
+typed.dataset.prefix = t('No page at') + ' ';
 const opening = new AbortController();
 const skip = document.querySelector('#skip-opening');
 let typeFrame = 0;
@@ -95,9 +99,10 @@ if (!reduced.matches) {
 
 const match = matchRoute(rawPath);
 const suggested = sockets.find((socket) => socket.dataset.route === (match ?? 'home'));
-const suggestion = match ? 'Closest match' : 'Suggested line';
+const suggestion = match ? 'Closest match: {line}' : 'Suggested line: {line}';
 const quickRoute = document.querySelector('#quick-route');
-quickRoute.textContent = `${suggestion}: ${routes[suggested.dataset.route].label}`;
+const suggest = () => t(suggestion, { line: routes[suggested.dataset.route].label });
+quickRoute.textContent = suggest();
 suggested.setAttribute('aria-describedby', quickRoute.id);
 suggested.classList.add('is-suggested');
 shortcut.hidden = false;
@@ -136,14 +141,36 @@ const rope = makeRope();
 const photos = new Map();
 const seed = hash(rawPath);
 const initial = { seed, scene: routes.home.scene, partial: true, haunted };
-function announce(message, strip = message) {
-  dispatch.textContent = strip;
-  status.textContent = message;
+let announcement;
+let printCaption = 'Transmission interrupted.';
+let printAlt = 'A partially received photograph of the exchange.';
+let printLine;
+let destinationLabel;
+function renderAnnouncement() {
+  const [message, strip, fields] = announcement;
+  dispatch.textContent = t(strip, fields);
+  status.textContent = t(message, fields);
+}
+function announce(message, strip = message, fields) {
+  announcement = [message, strip, fields];
+  renderAnnouncement();
+}
+function renderPrintCopy() {
+  note.textContent = t(printCaption);
+  print.setAttribute('aria-label', t(printAlt, { line: printLine }));
+  if (destinationLabel) destination.textContent = t('Go to {line}', { line: destinationLabel });
+}
+function setPrintCopy(caption, alt, line) {
+  printCaption = caption;
+  printAlt = alt ?? printAlt;
+  printLine = line ?? printLine;
+  renderPrintCopy();
 }
 function clearDestination() {
   destination.hidden = true;
   destination.removeAttribute('href');
   destination.textContent = '';
+  destinationLabel = undefined;
   flip.hidden = true;
   stopFeed();
   showPrintBack(false);
@@ -190,7 +217,7 @@ function fadeExposure(paint) {
   before.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320 }).finished.then(() => before.remove(), () => before.remove());
 }
 const panel = makeConsole({
-  bench, reduced, sound, announce,
+  bench, reduced, sound, announce, translate: t,
   onPrint: () => receive(),
   onPowerOff: () => disconnect(),
   onRing() {
@@ -211,13 +238,24 @@ startRotary(bench, reduced, (digit, echo) => {
   const key = dialRoutes[Number(digit) - 1];
   if (!key || selector.disabled) {
     sound.mechanism('detent');
-    announce(key ? 'Ring the line to use the rotary selector.' : `Dial pulse ${digit} received.`);
+    if (key) announce('Ring the line to use the rotary selector.');
+    else announce('Dial pulse {digit} received.', undefined, { digit });
     return;
   }
   selector.value = key;
   selector.dispatchEvent(new Event('change'));
 });
-announce(`${quickRoute.textContent}. Waiting for main power.`, `${quickRoute.textContent}. Power off.`);
+announce('{suggestion}. Waiting for main power.', '{suggestion}. Power off.', { suggestion: suggest });
+renderPrintCopy();
+locale.onChange(() => {
+  skipOpening();
+  quickRoute.textContent = suggest();
+  sound.refreshLabel();
+  panel.refresh();
+  renderAnnouncement();
+  renderPrintCopy();
+  moveCord();
+});
 bench.hidden = false;
 const pivot = { x: plugTip.offsetLeft + plugTip.offsetWidth / 2, y: plugTip.offsetTop + plugTip.offsetHeight / 2 };
 plug.style.transformOrigin = `${pivot.x}px ${pivot.y}px`;
@@ -390,7 +428,8 @@ function connect(socket, auto = false, restore = false, showActions = false) {
   const automatic = panel.patched(key, auto);
   panel.refresh();
   loadPhoto(key).then((image) => { if (image) photos.set(key, image); });
-  announce(`Line connected to ${key === 'secret' ? 'the unmarked jack' : routes[key].label}. Pull Print to receive the photograph.`);
+  announce('Line connected to {line}. Pull Print to receive the photograph.', undefined,
+    { line: key === 'secret' ? 'the unmarked jack' : routes[key].label });
   if (!restore) sound.mechanism('patch');
   if (!restore) {
     wall.onEvent('connect');
@@ -427,7 +466,7 @@ function receive(restore = false) {
     drawExposure(print, { ...exposure, image: renderedImage });
   };
 
-  announce(last ? 'Receiving on the unmarked line.' : `Receiving from ${line.label}.`);
+  announce(last ? 'Receiving on the unmarked line.' : 'Receiving from {line}.', undefined, { line: line.label });
 
   const complete = () => {
     clearTimeout(cue);
@@ -436,21 +475,20 @@ function receive(restore = false) {
     if (phase !== 'feed' || renderedImage !== photos.get(key)) paint();
     phase = 'complete';
     finishReception = null;
-    note.textContent = line.note;
-    print.setAttribute('aria-label', last ? 'The missing operator’s last photograph.' : `A developed photograph from ${line.label}.`);
     if (!last) {
       destination.href = line.href;
-      destination.textContent = `Go to ${line.label.replace(/^The /, 'the ')}`;
+      destinationLabel = line.label.replace(/^The /, 'the ');
       destination.hidden = false;
     }
+    setPrintCopy(line.note, last ? 'The missing operator’s last photograph.' : 'A developed photograph from {line}.', line.label);
     reset.hidden = false;
     flip.hidden = false;
     bench.dataset.phase = '';
     changeState('ready');
     achievements.develop(key);
     if (!restore) sound.complete();
-    announce(last ? `Last print received. ${line.note} Plug another line to continue.` : `Print received. ${line.note} The destination key is ready.`,
-      last ? 'Last print received. Plug another line.' : 'Print complete. Destination ready.');
+    announce(last ? 'Last print received. {note} Plug another line to continue.' : 'Print received. {note} The destination key is ready.',
+      last ? 'Last print received. Plug another line.' : 'Print complete. Destination ready.', { note: line.note });
     moveCord();
     if (compact.matches && revealControls) {
       const action = last ? reset : destination;
@@ -473,7 +511,7 @@ function receive(restore = false) {
     cue = setTimeout(() => {
       paint();
       phase = 'feed';
-      note.textContent = 'Receiving photograph…';
+      setPrintCopy('Receiving photograph…', 'A partially received photograph of the exchange.');
       bench.dataset.phase = 'feed';
       startFeed();
     }, 120);
@@ -573,8 +611,7 @@ function disconnect() {
   }
   clearDestination();
   reset.hidden = true;
-  note.textContent = 'Transmission interrupted.';
-  print.setAttribute('aria-label', 'A partially received photograph of the exchange.');
+  setPrintCopy('Transmission interrupted.', 'A partially received photograph of the exchange.');
   drawExposure(print, { ...initial, image: photos.get('home') });
   print.parentElement.querySelector('.prior-exposure')?.remove();
   bench.dataset.phase = '';

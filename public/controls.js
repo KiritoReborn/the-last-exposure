@@ -1,4 +1,4 @@
-export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerOff, onRing }) {
+export function makeConsole({ bench, reduced, sound, announce, translate, onPrint, onPowerOff, onRing }) {
   const guard = bench.querySelector('#power-guard');
   const power = bench.querySelector('#main-power');
   const crank = bench.querySelector('#ring-crank');
@@ -17,7 +17,8 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
   let crankAngle = 0;
 
   const flag = (el, attr, value) => el.setAttribute(attr, String(value));
-  const say = (message) => announce(message);
+  const say = (message, fields) => announce(message, undefined, fields);
+  const selectedLabel = () => selector.selectedOptions[0].text;
   function spinCrank(distance, duration = 670) {
     crankAngle += distance;
     crank.style.setProperty('--spin-time', `${duration}ms`);
@@ -52,8 +53,8 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
     bench.dataset.carrier = String(carrier);
     bench.dataset.line = selected;
     bench.dataset.next = !powered ? 'power' : !carrier ? 'ring' : !selected ? 'select' : !patch ? 'patch' : busy ? '' : 'print';
-    const instruction = !powered ? 'Power the board' : !carrier ? 'Ring the line'
-      : !patch ? 'Patch a jack' : !busy ? 'Pull Print' : '';
+    const instruction = translate(!powered ? 'Power the board' : !carrier ? 'Ring the line'
+      : !patch ? 'Patch a jack' : !busy ? 'Pull Print' : '');
     if (objective.textContent !== instruction) objective.textContent = instruction;
     objective.hidden = !instruction;
     bench.querySelector('.selector').style.setProperty('--detent', `${-65 + selector.selectedIndex * 32}deg`);
@@ -128,7 +129,7 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
     if (patch && patch !== selector.value) onPowerOff();
     selected = selector.value;
     sound.mechanism('detent');
-    say(selected ? `Selected ${selector.selectedOptions[0].text}. Seat the plug.` : 'Choose a line.');
+    say(selected ? 'Selected {line}. Seat the plug.' : 'Choose a line.', { line: selectedLabel });
     refresh();
   });
   const knob = selector.closest('.selector').querySelector('i');
@@ -264,7 +265,7 @@ export function makeConsole({ bench, reduced, sound, announce, onPrint, onPowerO
         selected = key;
         selector.value = key;
         sound.mechanism('detent');
-        say(`Carrier detected. Selected ${selector.selectedOptions[0].text}.`);
+        say('Carrier detected. Selected {line}.', { line: selectedLabel });
         refresh();
       }, 460);
       setTimeout(() => {

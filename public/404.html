@@ -28,23 +28,28 @@
       <span aria-hidden="true">12</span><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
     </div>
     <div class="opening-shade" aria-hidden="true"></div>
-    <button id="skip-opening" type="button" hidden>Skip opening</button>
+    <button id="skip-opening" type="button" data-copy hidden>Skip opening</button>
     <header class="mast">
       <div class="ticket-machine">
         <div class="ticket" data-ticket>
-          <h1 id="error-title">No page at <bdi id="missing-path">this address</bdi></h1>
+          <h1 id="error-title"><span data-copy>No page at</span> <bdi id="missing-path">this address</bdi></h1>
           <span class="typed-ticket" aria-hidden="true"></span>
         </div>
       </div>
       <div class="mast-controls">
-        <a class="home-link" href="/" title="Return to the front desk">Home <span aria-hidden="true">↗</span></a>
-        <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" title="Toggle room audio" hidden><span>Sound off</span></button>
-        <button id="tilt-toggle" class="sound-toggle" type="button" aria-label="Room tilt" aria-pressed="false" title="Enable device tilt" hidden>Tilt</button>
-        <button id="quick-connect" class="quick-connect" type="button" aria-describedby="quick-route" title="Run the controls and receive the suggested print" hidden>Connect me</button>
+        <a class="home-link" href="/" title="Return to the front desk" data-copy-title><span data-copy>Home</span> <span aria-hidden="true">↗</span></a>
+        <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" data-copy-aria-label aria-pressed="false" title="Toggle room audio" data-copy-title hidden><span>Sound off</span></button>
+        <button id="tilt-toggle" class="sound-toggle" type="button" aria-label="Room tilt" data-copy-aria-label aria-pressed="false" title="Enable device tilt" data-copy-title data-copy hidden>Tilt</button>
+        <button id="quick-connect" class="quick-connect" type="button" aria-describedby="quick-route" title="Run the controls and receive the suggested print" data-copy-title data-copy hidden>Connect me</button>
+        <select id="exchange-language" aria-label="Language" data-copy-aria-label hidden>
+          <option value="en" lang="en">EN</option>
+          <option value="hi" lang="hi">हिन्दी</option>
+          <option value="te" lang="te">తెలుగు</option>
+        </select>
         <span id="quick-route" class="sr-only"></span>
       </div>
-      <p>The line went dead before the photograph came through.</p>
-      <p id="offline-note" hidden>You’re offline. The exchange can still show you the way home.</p>
+      <p data-copy>The line went dead before the photograph came through.</p>
+      <p data-copy id="offline-note" hidden>You’re offline. The exchange can still show you the way home.</p>
     </header>
 
     <div class="workbench" id="workbench" data-enhanced data-ui hidden>
@@ -52,7 +57,7 @@
       <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <section class="receiver" aria-labelledby="receiver-title">
         <div class="printer">
-          <h2 id="receiver-title">Print receiver</h2>
+          <h2 id="receiver-title" data-copy>Print receiver</h2>
           <span class="lamp" aria-hidden="true"></span>
           <div class="roller" aria-hidden="true"><span></span><i></i><i></i></div>
         </div>
@@ -63,10 +68,10 @@
                 <canvas id="photograph" width="840" height="540" role="img" aria-label="A partially received photograph of the exchange."></canvas>
                 <button id="loupe" type="button" aria-label="Inspect the photograph with the loupe" aria-describedby="loupe-caption" title="Drag across the print or press Enter to inspect" hidden></button>
                 <span id="loupe-caption" class="sr-only" role="status"></span>
-                <progress id="feed-progress" aria-label="Print feed progress" max="100" value="0" hidden></progress>
+                <progress id="feed-progress" aria-label="Print feed progress" data-copy-aria-label max="100" value="0" hidden></progress>
                 <span class="delivered-stamp" aria-hidden="true">Delivered</span>
               </div>
-              <div class="print-back" id="print-back" aria-hidden="true">
+              <div class="print-back" id="print-back" aria-hidden="true" lang="en">
                 <p>Keep this by the line.<br>If the clock starts again, let it ring.</p>
                 <p>— The night operator</p>
               </div>
@@ -82,11 +87,11 @@
         <div class="case-faces" aria-hidden="true"><i></i><i></i><i></i></div>
         <span class="fasteners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <header class="board-heading">
-          <h2 id="board-title">The switchboard</h2>
-          <p>Operate the board or tap a socket to connect.</p>
+          <h2 id="board-title" data-copy>The switchboard</h2>
+          <p data-copy>Operate the board or tap a socket to connect.</p>
         </header>
         <div class="instrument-panel" role="group" aria-label="Line instruments">
-          <div class="meters">
+          <div class="meters" lang="en">
             <div class="meter"><i aria-hidden="true"></i><span>Bus</span><span class="sr-only meter-value">0 percent</span></div>
             <div class="meter"><i aria-hidden="true"></i><span>Line</span><span class="sr-only meter-value">0 percent</span></div>
             <div class="meter"><i aria-hidden="true"></i><span>Signal</span><span class="sr-only meter-value">0 percent</span></div>
@@ -106,33 +111,33 @@
         </div>
         <div class="power-bay">
           <div class="power-control">
-            <button id="power-guard" type="button" aria-label="Main power guard" aria-controls="main-power" title="Lift the safety cover" aria-pressed="false"><i aria-hidden="true"></i><span>Guard</span></button>
-            <button id="main-power" type="button" aria-pressed="false" aria-disabled="true" title="Switch power to the board"><i aria-hidden="true"></i><span>Main power</span></button>
+            <button id="power-guard" type="button" aria-label="Main power guard" data-copy-aria-label aria-controls="main-power" title="Lift the safety cover" aria-pressed="false"><i aria-hidden="true"></i><span data-copy>Guard</span></button>
+            <button id="main-power" type="button" aria-pressed="false" aria-disabled="true" title="Switch power to the board"><i aria-hidden="true"></i><span data-copy>Main power</span></button>
           </div>
-          <button id="ring-crank" type="button" aria-label="Ring crank" aria-pressed="false" aria-disabled="true" title="Turn the crank to wake the line"><i aria-hidden="true"></i><span>Ring</span></button>
+          <button id="ring-crank" type="button" aria-label="Ring crank" data-copy-aria-label aria-pressed="false" aria-disabled="true" title="Turn the crank to wake the line"><i aria-hidden="true"></i><span data-copy>Ring</span></button>
           <label class="selector">
-            <i aria-hidden="true"></i><span>Line selector</span>
+            <i aria-hidden="true"></i><span data-copy>Line selector</span>
             <select id="line-selector" aria-disabled="true" title="Choose a line after ringing">
-              <option value="">Choose</option>
-              <option value="home">Front desk</option>
-              <option value="prints">Prints</option>
-              <option value="logbook">Logbook</option>
-              <option value="credits">Credits</option>
+              <option value="" data-copy>Choose</option>
+              <option value="home" data-copy>Front desk</option>
+              <option value="prints" data-copy>Prints</option>
+              <option value="logbook" data-copy>Logbook</option>
+              <option value="credits" data-copy>Credits</option>
             </select>
           </label>
         </div>
         <div class="sockets">
           <button class="socket" type="button" data-route="home" aria-pressed="false" title="Patch the front desk">
-            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Front desk</span>
+            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving" data-copy>Front desk</span>
           </button>
           <button class="socket" type="button" data-route="prints" aria-pressed="false" title="Patch the prints line">
-            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Prints</span>
+            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving" data-copy>Prints</span>
           </button>
           <button class="socket" type="button" data-route="logbook" aria-pressed="false" title="Patch the logbook line">
-            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Logbook</span>
+            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving" data-copy>Logbook</span>
           </button>
           <button class="socket" type="button" data-route="credits" aria-pressed="false" title="Patch the credits line">
-            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving">Credits</span>
+            <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span><span class="engraving" data-copy>Credits</span>
           </button>
         </div>
         <div class="patch-extras">
@@ -144,7 +149,7 @@
             <div class="retired"><span class="engraving">Glass</span><i class="jack"></i></div>
             <div class="retired"><span class="engraving">Broad Ln</span><i class="jack"></i></div>
             <div class="retired"><span class="engraving">Harbour</span><i class="jack"></i></div>
-            <button class="socket secret" type="button" data-route="secret" aria-label="Unmarked socket" aria-pressed="false" title="Unmarked socket">
+            <button class="socket secret" type="button" data-route="secret" aria-label="Unmarked socket" data-copy-aria-label aria-pressed="false" title="Unmarked socket" data-copy-title>
               <span class="line-lamp" aria-hidden="true"></span><span class="jack" aria-hidden="true"></span>
             </button>
           </div>
@@ -167,14 +172,14 @@
         <div class="board-foot">
           <span class="grommet" aria-hidden="true"></span>
           <span class="cradle" aria-hidden="true"></span>
-          <button id="print-lever" class="key-test" type="button" aria-label="Print lever" aria-disabled="true" title="Pull down to feed the photograph"><i aria-hidden="true"></i> Print</button>
+          <button id="print-lever" class="key-test" type="button" aria-label="Print lever" data-copy-aria-label aria-disabled="true" title="Pull down to feed the photograph"><i aria-hidden="true"></i> <span data-copy>Print</span></button>
         </div>
       </section>
 
       <div class="receiver-actions">
         <a id="destination" hidden></a>
-        <button id="reset-line" type="button" title="Unplug and choose a different socket" hidden>Plug another line</button>
-        <button id="flip-print" type="button" aria-pressed="false" aria-controls="print-back" title="Read the back of the photograph" hidden>Flip print</button>
+        <button id="reset-line" type="button" title="Unplug and choose a different socket" data-copy hidden>Plug another line</button>
+        <button id="flip-print" type="button" aria-pressed="false" aria-controls="print-back" title="Read the back of the photograph" data-copy hidden>Flip print</button>
       </div>
 
       <span id="cord-origin" aria-hidden="true"></span>
@@ -190,13 +195,13 @@
       <p id="line-status" class="sr-only" role="status" aria-live="polite"></p>
     </div>
 
-    <aside class="desk-ledger">
+    <aside class="desk-ledger" lang="en">
       <a href="/logbook/">Operator’s logbook</a>
       <p>The last call came from a room with no door. I left the receiver running.</p>
       <p id="visit-note" hidden></p>
     </aside>
 
-    <section class="desk-records" aria-label="Operator’s records" hidden>
+    <section class="desk-records" lang="en" aria-label="Operator’s records" hidden>
       <div class="print-progress">
         <label for="developed-progress" id="developed-count">Developed 0 of 5 prints</label>
         <progress id="developed-progress" value="0" max="5"></progress>
@@ -206,7 +211,7 @@
         <ol id="discovery-list"></ol>
       </details>
     </section>
-    <section class="desk-props" aria-label="Things on the operator’s desk" hidden>
+    <section class="desk-props" lang="en" aria-label="Things on the operator’s desk" hidden>
       <div class="desk-object">
         <button class="prop-control telephone" id="handset" type="button" aria-controls="handset-caption" aria-pressed="false" title="Lift the receiver">
           <span class="prop-model" aria-hidden="true"><i></i><b></b></span>Telephone
@@ -256,16 +261,16 @@
 
     <nav class="directory" aria-labelledby="directory-title">
       <details open>
-        <summary id="directory-title">Pages you can reach</summary>
+        <summary id="directory-title" data-copy>Pages you can reach</summary>
         <ul>
-          <li><a href="/">Front desk</a></li>
-          <li><a href="/prints/">Developed prints</a></li>
-          <li><a href="/logbook/">The logbook</a></li>
-          <li><a href="/credits/">Credits</a></li>
+          <li><a href="/" data-copy>Front desk</a></li>
+          <li><a href="/prints/" data-copy>Developed prints</a></li>
+          <li><a href="/logbook/" data-copy>The logbook</a></li>
+          <li><a href="/credits/" data-copy>Credits</a></li>
         </ul>
       </details>
     </nav>
-    <div id="achievement-toast" class="achievement-toast" role="status"></div>
+    <div id="achievement-toast" class="achievement-toast" lang="en" role="status"></div>
   </main>
 </body>
 </html>

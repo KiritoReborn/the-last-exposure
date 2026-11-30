@@ -74,7 +74,7 @@
 }
 .room-page .mast h1 { animation: none; }
 .typed-ticket { display: none; position: absolute; inset: .9rem 1.1rem auto; }
-.typed-ticket::before { content: 'No page at '; color: transparent; white-space: pre; }
+.typed-ticket::before { content: attr(data-prefix); color: transparent; white-space: pre; }
 .room-page .mast p { margin: .7rem 0 0 1rem; color: #f1dbc3; }
 .room-page .mast-controls {
   position: fixed;
@@ -87,7 +87,41 @@
   border-block: 1px solid #674530;
 }
 .room-page .home-link { padding: .43rem .6rem; color: #f7d8a8; }
+.room-page .home-link span[data-copy] { margin-inline-start: 0; }
 .room-page .sound-toggle { min-height: 2.35rem; }
+#exchange-language {
+  max-width: 5.1rem;
+  min-height: 2.35rem;
+  padding: .16rem .22rem;
+  border: 1px solid #a3774d;
+  border-bottom: 3px solid #100805;
+  background: #332219;
+  color: #fbe0b2;
+  font: 600 .91rem/1.1 system-ui, sans-serif;
+  cursor: pointer;
+}
+#exchange-language:hover { background: #493021; }
+:root[lang="hi"] { --local-type: 'Nirmala UI', 'Noto Sans Devanagari', system-ui, sans-serif; }
+:root[lang="te"] { --local-type: 'Nirmala UI', 'Noto Sans Telugu', system-ui, sans-serif; }
+html:is([lang="hi"], [lang="te"]) .room-page :is(.mast, .receiver, .board, .receiver-actions, .directory, #skip-opening) {
+  --display: var(--local-type);
+  --instrument: var(--local-type);
+  font-family: var(--local-type);
+}
+html:is([lang="hi"], [lang="te"]) .room-page .receiver figcaption { font: 500 .95rem/1.35 var(--local-type); }
+html:is([lang="hi"], [lang="te"]) .room-page .meters { --instrument: 'IBM Plex Mono', monospace; }
+html:is([lang="hi"], [lang="te"]) .room-page .mast h1 { font-weight: 650; line-height: 1.16; }
+html:is([lang="hi"], [lang="te"]) .room-page .ticket[data-typing] .typed-ticket { display: none; }
+html:is([lang="hi"], [lang="te"]) .room-page .ticket[data-typing] #missing-path { color: inherit; }
+@media (max-width: 420px) {
+  html:is([lang="hi"], [lang="te"]) #sound-toggle span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 
 .pendant {
   position: absolute;
