@@ -1,0 +1,7 @@
+name = "the-last-exposure"
+pages_build_output_dir = "public"
+compatibility_date = "2026-11-01"
+
+[[kv_namespaces]]
+binding = "NOTES"
+id = "8fb207a885424022aa08a1ddf437b6f6"

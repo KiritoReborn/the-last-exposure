@@ -82,12 +82,12 @@
 @keyframes atmos-print-out {
   to {
     opacity: 0;
-    transform: translate(-22vw, 3vh) rotate(-5deg);
+    transform: translate(-22vw, 3vh) rotate(-2.5deg);
   }
 }
 
 @keyframes atmos-print-in {
-  from { opacity: 0; transform: translate(8vw, 2vh) rotate(2deg); }
+  from { opacity: 0; transform: translate(8vw, 2vh) rotate(2.5deg); }
   to { opacity: 1; transform: none; }
 }
 

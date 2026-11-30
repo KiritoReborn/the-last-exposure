@@ -162,7 +162,7 @@ if (prints.length && !reducedMotion.matches) {
       if (state.dragging || reducedMotion.matches) return;
       const rect = element.getBoundingClientRect();
       const side = (event.clientX - rect.left) / rect.width - 0.5;
-      state.targetAngle = state.baseAngle + side * 8;
+      state.targetAngle = Math.max(-2.7, Math.min(2.7, state.baseAngle + side * 2.5));
       wakeSpring();
     });
     element.addEventListener('pointerleave', () => {
@@ -189,7 +189,7 @@ if (prints.length && !reducedMotion.matches) {
       state.targetX = dx;
       state.targetY = dy;
       state.targetZ = Math.min(160, Math.max(0, -dy * 0.65));
-      state.targetAngle = state.baseAngle + Math.max(-25, Math.min(25, dx * 0.09 + dy * 0.035));
+      state.targetAngle = Math.max(-2.7, Math.min(2.7, state.baseAngle + dx * 0.03 + dy * 0.012));
       wakeSpring();
     });
     const finishDrag = () => {
@@ -227,8 +227,8 @@ if (prints.length && !reducedMotion.matches) {
     let active = false;
     for (const state of states) {
       const ease = (value, velocity, target) => {
-        velocity += (target - value) * 155 * dt;
-        velocity *= Math.exp(-15 * dt);
+        velocity += (target - value) * 220 * dt;
+        velocity *= Math.exp(-22 * dt);
         value += velocity * dt;
         if (Math.abs(target - value) < 0.025 && Math.abs(velocity) < 0.08) {
           value = target;

@@ -172,7 +172,7 @@ try {
   await mouse(page, 'mouseMoved', { x: home.x, y: home.y - 61 });
   assert.equal(await page.eval(() => document.querySelector('.is-drop-target')), null);
   await mouse(page, 'mouseMoved', { x: home.x, y: home.y + 29 });
-  assert.equal(await page.eval(() => document.querySelector('.is-drop-target')?.dataset.route), 'home');
+  await waitFor(() => page.eval(() => document.querySelector('.is-drop-target')?.dataset.route), 'home', 1500);
   await mouse(page, 'mouseReleased', { x: home.x, y: home.y + 29 });
   await waitFor(() => state(page), 'ready');
   assert.ok(await page.eval(() => {
@@ -613,7 +613,8 @@ try {
       if (pathname === '/logbook/') {
         await click(destination, '[data-turn-page]');
         assert.equal(await destination.eval(() => document.querySelector('.ledger-leaf--one').getAttribute('aria-hidden')), 'true');
-        assert.equal(await destination.eval(() => getComputedStyle(document.querySelector('.ledger-leaf--one')).visibility), 'hidden');
+        // The leaf hides once its page-turn animation (760 ms) completes.
+        await waitFor(() => destination.eval(() => getComputedStyle(document.querySelector('.ledger-leaf--one')).visibility), 'hidden');
         assert.equal(await destination.eval(() => getComputedStyle(document.querySelector('.ledger-leaf--two')).visibility), 'visible');
       }
       assert.deepEqual(monitor.errors, []);
