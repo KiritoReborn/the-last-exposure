@@ -21,6 +21,9 @@ const print = document.querySelector('#photograph');
 const note = document.querySelector('#print-note');
 const destination = document.querySelector('#destination');
 const reset = document.querySelector('#reset-line');
+const flip = document.querySelector('#flip-print');
+const printBack = document.querySelector('#print-back');
+const printFaces = printBack.parentElement;
 const status = document.querySelector('#line-status');
 const dispatch = document.querySelector('#dispatch-text');
 const shortcut = document.querySelector('#quick-connect');
@@ -118,7 +121,16 @@ function clearDestination() {
   destination.hidden = true;
   destination.removeAttribute('href');
   destination.textContent = '';
+  flip.hidden = true;
+  showPrintBack(false);
 }
+function showPrintBack(flipped) {
+  flip.setAttribute('aria-pressed', String(flipped));
+  printFaces.toggleAttribute('data-flipped', flipped);
+  printBack.setAttribute('aria-hidden', String(!flipped));
+  print.parentElement.setAttribute('aria-hidden', String(flipped));
+}
+flip.addEventListener('click', () => showPrintBack(!printFaces.hasAttribute('data-flipped')));
 function fadeExposure(paint) {
   if (reduced.matches) { paint(); return; }
   print.parentElement.querySelector('.prior-exposure')?.remove();
@@ -274,6 +286,11 @@ function plugClunk() {
       { opacity: .67, offset: .19 },
       { opacity: .29 },
     ], { duration: 310, easing: 'ease-out' }),
+    bench.animate([
+      { '--dolly': 1 },
+      { '--dolly': 1.045, offset: .38 },
+      { '--dolly': 1 },
+    ], { duration: 680, easing: 'ease-in-out' }),
   ];
   if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(15);
 }
@@ -346,6 +363,7 @@ function receive(restore = false) {
       destination.hidden = false;
     }
     reset.hidden = false;
+    flip.hidden = false;
     bench.dataset.phase = '';
     changeState('ready');
     if (!restore) sound.complete();

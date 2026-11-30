@@ -39,6 +39,7 @@
     </header>
 
     <div class="workbench" id="workbench" data-enhanced hidden>
+      <div class="desk-surface" aria-hidden="true"></div>
       <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <section class="receiver" aria-labelledby="receiver-title">
         <div class="printer">
@@ -48,9 +49,15 @@
         </div>
         <div class="receiver-slot">
           <figure class="print">
-            <div class="exposure">
-              <canvas id="photograph" width="840" height="540" role="img" aria-label="A partially received photograph of the exchange."></canvas>
-              <span class="delivered-stamp" aria-hidden="true">Delivered</span>
+            <div class="print-faces">
+              <div class="exposure">
+                <canvas id="photograph" width="840" height="540" role="img" aria-label="A partially received photograph of the exchange."></canvas>
+                <span class="delivered-stamp" aria-hidden="true">Delivered</span>
+              </div>
+              <div class="print-back" id="print-back" aria-hidden="true">
+                <p>Keep this by the line.<br>If the clock starts again, let it ring.</p>
+                <p>— The night operator</p>
+              </div>
             </div>
             <figcaption>
               <span id="print-note">Transmission interrupted.</span>
@@ -60,6 +67,7 @@
       </section>
 
       <section class="board" aria-labelledby="board-title">
+        <div class="case-faces" aria-hidden="true"><i></i><i></i><i></i></div>
         <span class="fasteners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <header class="board-heading">
           <h2 id="board-title">The switchboard</h2>
@@ -126,6 +134,7 @@
       <div class="receiver-actions">
         <a id="destination" hidden></a>
         <button id="reset-line" type="button" hidden>Plug another line</button>
+        <button id="flip-print" type="button" aria-pressed="false" aria-controls="print-back" hidden>Flip print</button>
       </div>
 
       <span id="cord-origin" aria-hidden="true"></span>
