@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12090c">
+  <title>Front desk · The Forgotten Exchange</title>
+  <link rel="icon" href="/public/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../pages.css">
+  <script src="/public/destination.js" type="module"></script>
+  <script src="../depth.js" type="module"></script>
+</head>
+<body class="proto-page v3-page">
+  <div class="v3-scene" aria-hidden="true">
+    <div class="v3-scene__back" data-depth="0.18"></div>
+    <div class="v3-scene__desk" data-depth="0.48"></div>
+  </div>
+  <a class="skip" href="#main">Skip to content</a>
+  <main id="main" class="proto-shell">
+    <nav class="proto-nav" aria-label="Exchange directory" data-depth="0.18">
+      <a class="back-desk" href="./" aria-current="page">Home</a>
+      <a href="../prints/">Prints</a>
+      <a href="../logbook/">Logbook</a>
+      <a href="../credits/">Credits</a>
+      <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" hidden><span>Sound off</span></button>
+      <button class="tilt-toggle" type="button" data-tilt-toggle aria-pressed="false" hidden>Enable tilt</button>
+      <span class="tilt-status" role="status" aria-live="polite"></span>
+    </nav>
+
+    <section class="desk-scene" aria-labelledby="desk-title">
+      <header class="desk-mast" data-depth="0.32">
+        <div>
+          <h1 id="desk-title">The Forgotten <br>Exchange</h1>
+          <p class="tag">A night desk still warm from the last shift. Photographs once travelled these lines; the operator never came back for the morning watch.</p>
+          <a class="line-key" href="/public/ghost/deep">Open an interrupted line <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <aside class="visit-meter" aria-label="Visit counter" data-depth="0.56">
+        <span class="label">Visits tonight</span>
+        <div class="digits" id="visit-digits" aria-live="polite">
+          <span>0</span><span>0</span><span>0</span><span>1</span>
+        </div>
+      </aside>
+
+      <article class="operator-note" aria-labelledby="operator-note-title" data-depth="0.72">
+        <h2 id="operator-note-title">From the night operator</h2>
+        <p>If you found this desk empty, you arrived after the last call.</p>
+        <p>Hold the line kindly. A photograph is still waiting somewhere on the wire. Put it through when the receiver lights.</p>
+        <p>I left the unmarked jack warm. Check it if the room goes quiet.</p>
+      </article>
+      <figure class="desk-photo" data-depth="0.5">
+        <img src="/public/prints/photos/home.jpg" width="1280" height="960" alt="Interior of an abandoned building with damaged walls exposing room outlines">
+        <figcaption>Where the exchange used to stand.</figcaption>
+      </figure>
+    </section>
+
+    <section class="directory-board" aria-labelledby="dir-title" data-depth="0.42">
+      <h2 id="dir-title">Directory board</h2>
+      <ul class="jack-row">
+        <li><a href="../prints/"><span class="jack-hole" aria-hidden="true"></span><span class="jack-label">Prints</span></a></li>
+        <li><a href="../logbook/"><span class="jack-hole" aria-hidden="true"></span><span class="jack-label">Logbook</span></a></li>
+        <li><a href="../credits/"><span class="jack-hole" aria-hidden="true"></span><span class="jack-label">Credits</span></a></li>
+      </ul>
+    </section>
+
+    <footer class="proto-footer" data-depth="0.18">
+      <p><a href="/public/ghost/deep">Return to the interrupted line</a></p>
+    </footer>
+  </main>
+</body>
+</html>
