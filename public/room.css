@@ -114,6 +114,8 @@ html:is([lang="hi"], [lang="te"]) .room-page .mast h1 { font-weight: 650; line-h
 html:is([lang="hi"], [lang="te"]) .room-page .ticket[data-typing] .typed-ticket { display: none; }
 html:is([lang="hi"], [lang="te"]) .room-page .ticket[data-typing] #missing-path { color: inherit; }
 @media (max-width: 420px) {
+  /* Two-line Telugu and Hindi labels grow the plate instead of spilling off it. */
+  html:is([lang="hi"], [lang="te"]) .room-page .sockets .engraving { height: auto; min-height: 1.75rem; padding-block: .12rem; line-height: 1.1; }
   html:is([lang="hi"], [lang="te"]) #sound-toggle span {
     position: absolute;
     width: 1px;
