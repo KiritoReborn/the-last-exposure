@@ -3,6 +3,7 @@ import { drawExposure, hash, loadPhoto } from './photograph.js';
 import { createSound } from './sound.js';
 import { makeRope } from './rope.js';
 import { makeConsole } from './controls.js';
+import { addRoomDepth } from './depth.js';
 
 const rawPath = window.location.pathname;
 const address = document.querySelector('#missing-path');
@@ -33,6 +34,7 @@ const cord = document.querySelector('#cord');
 const paths = [...cord.querySelectorAll('path')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const compact = matchMedia('(max-width: 675px)');
+const cordSpace = addRoomDepth(document.body, bench, reduced);
 const toggle = document.querySelector('#sound-toggle');
 const sound = createSound(toggle);
 toggle.hidden = false;
@@ -150,9 +152,9 @@ loadingHome.then(() => loadPhoto(suggested.dataset.route)).then((image) => {
   if (image) photos.set(suggested.dataset.route, image);
 });
 
-function center(element, space) {
+function center(element, toLocal) {
   const bounds = element.getBoundingClientRect();
-  return { x: bounds.left + bounds.width / 2 - space.left, y: bounds.top + bounds.height / 2 - space.top };
+  return toLocal(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
 }
 
 function drawCord(now = performance.now()) {
@@ -179,25 +181,29 @@ function drawCord(now = performance.now()) {
 }
 
 function moveCord() {
-  const rect = cord.getBoundingClientRect();
-  const space = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
-  space.floor = compact.matches ? board.getBoundingClientRect().bottom - space.top - 11 : space.height - 8;
+  const toLocal = cordSpace();
+  const space = { width: cord.clientWidth, height: cord.clientHeight };
+  const boardRect = board.getBoundingClientRect();
+  space.floor = compact.matches
+    ? toLocal(boardRect.left + boardRect.width / 2, boardRect.bottom).y - 11
+    : space.height - 8;
   bounds = space;
   settleUntil = performance.now() + 1050;
-  origin = center(grommet, space);
+  origin = center(grommet, toLocal);
   const target = drag ? hover : active;
   if (target) {
-    const jack = center(target.querySelector('.jack'), space);
+    const jack = center(target.querySelector('.jack'), toLocal);
     cordTarget = { ...jack, angle: jack.x - origin.x < 80 ? -105 : -61, scale: .80 };
   } else if (drag) {
+    const cursor = toLocal(drag.x, drag.y);
     cordTarget = {
-      x: Math.max(0, Math.min(space.width, drag.x - space.left)),
-      y: Math.max(0, Math.min(space.height + 30, drag.y - space.top)),
+      x: Math.max(0, Math.min(space.width, cursor.x)),
+      y: Math.max(0, Math.min(space.height + 30, cursor.y)),
       angle: drag.angle,
       scale: 1,
     };
   } else {
-    const dock = center(cradle, space);
+    const dock = center(cradle, toLocal);
     cordTarget = { x: dock.x + 30, y: dock.y - 3, angle: -4, scale: 1 };
   }
   if ((reduced.matches || (active && !drag)) && cordFrame) {

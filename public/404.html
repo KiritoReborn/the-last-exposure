@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/room.css">
   <link rel="stylesheet" href="/controls.css">
+  <link rel="stylesheet" href="/depth.css">
   <script>document.documentElement.classList.add('exchange-js');</script>
   <script src="/exchange.js" type="module"></script>
 </head>
@@ -30,6 +31,7 @@
       <div class="mast-controls">
         <a class="home-link" href="/">Home <span aria-hidden="true">↗</span></a>
         <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" hidden><span>Sound off</span></button>
+        <button id="tilt-toggle" class="sound-toggle" type="button" aria-pressed="false" hidden>Room tilt</button>
         <button id="quick-connect" class="quick-connect" type="button" aria-describedby="quick-route" hidden>Connect me</button>
         <span id="quick-route" class="sr-only"></span>
       </div>
@@ -125,6 +127,7 @@
         <button id="reset-line" type="button" hidden>Plug another line</button>
       </div>
 
+      <span id="cord-origin" aria-hidden="true"></span>
       <svg id="cord" class="cord" aria-hidden="true">
         <path id="cord-shadow" class="cord-shadow"></path>
         <path id="cord-line" class="cord-line"></path>
