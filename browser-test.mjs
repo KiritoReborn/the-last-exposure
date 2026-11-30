@@ -439,6 +439,23 @@ try {
     await screenshot(room, `room-${width}`, width === 390);
     if (width === 390) await screenshot(room, 'fold-390');
 
+    if (width === 390) {
+      await click(room, '#handset');
+      assert.match(await room.eval(() => document.querySelector('#handset-caption').textContent), /third switchboard/);
+      await click(room, '#desk-drawer summary');
+      assert.equal(await room.eval(() => document.querySelector('#desk-drawer a').pathname), '/');
+      await click(room, '#desk-drawer summary');
+      await click(room, '#desk-envelopes summary');
+      assert.equal(await room.eval(() => document.querySelector('#desk-envelopes').open), true);
+      await click(room, '#desk-envelopes summary');
+      await click(room, '#desk-bell');
+      await click(room, '#equip-loupe');
+      await click(room, '#loupe');
+      assert.match(await room.eval(() => document.querySelector('#loupe-caption').textContent), /III/);
+      await click(room, '#equip-loupe');
+      await room.eval(() => window.scrollTo(0, 0));
+    }
+
     if (width === 1440) {
       await click(room, '#power-guard');
       await click(room, '#main-power');

@@ -6,6 +6,7 @@ import { makeConsole } from './controls.js';
 import { addRoomDepth } from './depth.js';
 import { makeAchievements, startRotary, startScope } from './instruments.js';
 import { initBackground } from './bg/bg.js';
+import { addDeskObjects } from './desk.js';
 
 const rawPath = window.location.pathname;
 const address = document.querySelector('#missing-path');
@@ -48,6 +49,7 @@ const cordSpace = addRoomDepth(document.body, bench, reduced, moveCord);
 const toggle = document.querySelector('#sound-toggle');
 const sound = createSound(toggle, { recordings: true });
 const achievements = makeAchievements(document.querySelector('#achievement-toast'));
+const desk = addDeskObjects(sound, reduced, achievements);
 const beam = document.querySelector('.room-beam');
 toggle.hidden = false;
 const ticket = document.querySelector('[data-ticket]');
@@ -166,6 +168,7 @@ function showPrintBack(flipped) {
   printFaces.toggleAttribute('data-flipped', flipped);
   printBack.setAttribute('aria-hidden', String(!flipped));
   print.parentElement.setAttribute('aria-hidden', String(flipped));
+  if (flipped) desk.stow();
 }
 flip.addEventListener('click', () => showPrintBack(!printFaces.hasAttribute('data-flipped')));
 function fadeExposure(paint) {

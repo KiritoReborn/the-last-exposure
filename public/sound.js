@@ -177,6 +177,7 @@ export function createSound(toggle, { recordings: useRecordings = false } = {}) 
         release: [115, .07, .12, 65],
         denied: [106, .035, .17, 74],
         hover: [360, .014, .038, 285],
+        bell: [1520, .09, .42, 1490],
       };
       const [frequency, gain, duration, slide] = cues[kind];
       tone('triangle', frequency, master, gain, duration, slide);

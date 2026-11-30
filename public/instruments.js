@@ -162,6 +162,9 @@ export function makeAchievements(toast) {
     secret: 'Found the unmarked jack',
     rings: 'Rang 5 times',
     echo: 'Dialled 404',
+    handset: 'Heard the night operator',
+    bell: 'Rang the service bell',
+    loupe: 'Read the rack mark through the loupe',
   };
   const earned = new Set();
   const pending = [];
