@@ -168,8 +168,9 @@ export function initBackground(rootEl, { reducedMotion = false, onChalk } = {}) 
     if (!context) return;
     const paused = time < rainPausedUntil;
     context.clearRect(0, 0, rainWidth, rainHeight);
-    const pace = delivered ? .38 : 1;
-    context.globalAlpha = delivered ? .58 : 1;
+    // Storm while the line is dead, a light drizzle once the print is delivered.
+    const pace = delivered ? .32 : 1.25;
+    context.globalAlpha = delivered ? .45 : 1;
     for (const drop of rainDrops) {
       if (!paused && !staticMode) {
         drop.y += drop.speed * delta * pace;
@@ -181,7 +182,7 @@ export function initBackground(rootEl, { reducedMotion = false, onChalk } = {}) 
         if (drop.x < -5 || drop.x > rainWidth + 5) drop.x = random(0, rainWidth);
       }
       context.strokeStyle = `rgba(241, 230, 214, ${drop.alpha})`;
-      context.lineWidth = drop.width;
+      context.lineWidth = delivered ? drop.width : drop.width * 1.2;
       context.beginPath();
       context.moveTo(drop.x, drop.y - drop.length);
       context.lineTo(drop.x + drop.drift * 0.05, drop.y);

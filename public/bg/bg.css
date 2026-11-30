@@ -479,6 +479,13 @@
     radial-gradient(ellipse at 17% 83%, #ff5c6114 0, transparent 37%);
   mix-blend-mode: screen;
 }
+/* The lamp's warm pool follows a mouse; pointer moves are ignored in static (reduced-motion) mode. */
+.exchange-bg.has-torch .exchange-bg__lamp-glow {
+  background:
+    radial-gradient(circle 260px at var(--torch-x) var(--torch-y), #e6b66f1f 0, #d9ab680a 45%, transparent 70%),
+    radial-gradient(ellipse at 79% 96%, #d9ab6824 0, #d9ab680d 18%, transparent 42%),
+    radial-gradient(ellipse at 17% 83%, #ff5c6114 0, transparent 37%);
+}
 
 .exchange-bg__lightning {
   position: absolute;
