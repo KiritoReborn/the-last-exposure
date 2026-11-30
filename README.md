@@ -1,8 +1,21 @@
 # The Last Exposure: The Forgotten Exchange
 
-A 404 page for the haX.baby Haunted world. A broken address interrupts a photograph in an abandoned exchange. Connect the plug to a socket and the receiver develops a print with a note and a link. One socket is unmarked.
+A 404 page for the haX.baby Haunted world (The Last Transmission). A broken address interrupts a photograph in an abandoned exchange. Connect the plug to a socket and the receiver develops a print with a note and a link. One socket is unmarked.
+
+**The story.** In 1968 a photo exchange, which sent photographs down phone lines, was torn down with its night operator still on shift. Every broken link is a call into that dead exchange. The missing page arrives as a half-received photograph; restore the line and the operator's last photographs print out: 11:52 pm the pier, 11:58 pm the stairs to the switch room, 12:04 am the road out, and the next morning, all that was left of the building.
 
 [Live site](https://the-last-exposure.pages.dev/) · [Try an interrupted line](https://the-last-exposure.pages.dev/ghost) · [GitHub repository](https://github.com/KiritoReborn/the-last-exposure)
+
+## Side quests (all six)
+
+| # | Side quest | Where to see it |
+|---|---|---|
+| 01 | Guestbook of the lost | Preset-phrase notes, shared through Cloudflare KV |
+| 02 | It knows the way back | `/logbok` suggests the logbook |
+| 03 | Sound, with a mute | Silent until clicked; visible Sound toggle |
+| 04 | Works offline | Service worker serves the 404 with a real 404 status |
+| 05 | A secret for the curious | Unmarked jack, dial 404, pull the lamp chain |
+| 06 | Lost in three languages | English, हिन्दी, తెలుగు |
 
 ## Run locally
 

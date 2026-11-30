@@ -12,3 +12,6 @@ assets-v3/.staging/
 .chrome-profile/
 .profile-*/
 /BRIEF.md
+/proto/
+/.review/live-shots/
+/FINAL-STEPS.md
