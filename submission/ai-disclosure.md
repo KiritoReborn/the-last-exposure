@@ -4,11 +4,11 @@
 
 | Tool | Role |
 | --- | --- |
-| **Claude (Opus 5.5)** | Planning, orchestration, and review |
-| **Codex (GPT-6.2 Sol)** | Implementation, testing and deployment |
+| **Claude (Opus 5.5)** | Planning, orchestration, review, and round-2 finishing implementation |
+| **Codex (GPT-6.2 Sol)** | Main implementation, testing, and deployment |
 | **Antigravity (Gemini 4 Hydrogen)** | Visual review and live bug hunt |
-| **Cursor (Composer)** | Destination-room prototypes and Iron Nest interaction research |
-| **GitHub Copilot** | Asset sourcing, destination-page depth effects and interactive room background |
+| **Cursor** | Destination-room prototypes, Iron Nest interaction research, and submission docs |
+| **GitHub Copilot** | Asset sourcing, storm background, destination-page depth and atmosphere, and brief compliance audit |
 | **ChatGPT** | Concept brainstorming |
 
 ## Bundled assets

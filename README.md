@@ -23,6 +23,17 @@ The optional `node browser-test.mjs` suite exercises the interaction in Chromium
 
 The exchange opens silently. Use the Sound button to start its synthesized drone and mechanical effects, which include CC0 recordings. A saved opt-in labels the button Resume sound on your next visit. The print and status text carry the information from the sound cues.
 
+## How to explore
+
+- Open [/ghost/deep](https://the-last-exposure.pages.dev/ghost/deep) and watch the storm window give way to the operator's desk; click, tap, scroll, or press a key to skip the opening.
+- Lift the power guard and switch on the desk; the exchange starts with sound off.
+- Press Ring, then use the rotary dial to choose a line; try 404 for the wrong-number mystery.
+- Drag or keyboard-operate the cord to a jack, then pull Print to develop the destination and its route home.
+- Inspect the unmarked jack for the secret exposure, then browse the discoveries tray at [/prints/](https://the-last-exposure.pages.dev/prints/).
+- Visit the [/logbook/](https://the-last-exposure.pages.dev/logbook/) and leave one of its preset phrases for the next lost visitor.
+- Change the language between English, Hindi, and Telugu; the interface and helpful route copy change with it.
+- After one connected visit has warmed the cache, go offline and open an unseen path such as `/anything` to see the exchange still answer with a 404.
+
 ## Cloudflare Pages
 
 Run Wrangler from the repository root so it finds both `functions/` and `public/`. Cloudflare Pages uses the root `404.html` for missing paths, including nested paths. The Pages middleware inserts the sanitized address into that response so it works with JavaScript disabled.
@@ -76,11 +87,11 @@ See [ASSETS.md](ASSETS.md) for the original shortlist and [the UI source review]
 
 ## Credits and AI disclosure
 
-- **Claude (Opus 5.5)** handled planning, orchestration and review.
-- **Codex (GPT-6.2 Sol)** handled implementation, testing and deployment.
+- **Claude (Opus 5.5)** handled planning, orchestration, review, and round-2 finishing implementation.
+- **Codex (GPT-6.2 Sol)** handled the main implementation, testing, and deployment.
 - **Antigravity (Gemini 4 Hydrogen)** handled visual review and the live bug hunt.
-- **Cursor (Composer)** prototyped the destination rooms and researched Iron Nest interactions.
-- **GitHub Copilot** sourced assets and developed the destination-page depth effects and interactive room background.
+- **Cursor** prototyped the destination rooms, researched Iron Nest interactions, and prepared the submission docs.
+- **GitHub Copilot** sourced assets, created the storm background, developed destination-page depth and atmosphere, and audited brief compliance.
 - **ChatGPT** helped brainstorm the concept.
 
 ### Bundled assets

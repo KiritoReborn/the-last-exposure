@@ -1,0 +1,110 @@
+@import url("/bg/bg.css");
+
+@view-transition {
+  navigation: auto;
+}
+
+.proto-page .atmos-backdrop {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  opacity: .4;
+  pointer-events: none;
+}
+
+.proto-page .atmos-backdrop .exchange-bg,
+.proto-page .atmos-backdrop .exchange-bg * {
+  pointer-events: none !important;
+}
+
+.proto-page .atmos-backdrop::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(
+    circle 18rem at var(--lamp-x, 50vw) var(--lamp-y, 45vh),
+    rgb(217 171 104 / .28),
+    rgb(217 171 104 / .09) 38%,
+    transparent 72%
+  );
+}
+
+.proto-page .proto-shell {
+  z-index: 2;
+}
+
+.proto-page .skip {
+  z-index: 40;
+}
+
+.prints-page .print-line {
+  view-transition-name: atmos-print;
+}
+
+::view-transition {
+  background: #080606;
+}
+
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 560ms;
+}
+
+::view-transition-old(root) {
+  animation: atmos-fade-out 220ms ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: atmos-fade-in 360ms ease-out 200ms both;
+}
+
+::view-transition-old(atmos-print) {
+  animation: atmos-print-out 480ms cubic-bezier(.68, 0, .8, .2) both;
+}
+
+::view-transition-new(atmos-print) {
+  animation: atmos-print-in 480ms cubic-bezier(.2, .75, .3, 1) both;
+}
+
+@keyframes atmos-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes atmos-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes atmos-print-out {
+  to {
+    opacity: 0;
+    transform: translate(-22vw, 3vh) rotate(-5deg);
+  }
+}
+
+@keyframes atmos-print-in {
+  from { opacity: 0; transform: translate(8vw, 2vh) rotate(2deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  .proto-page .atmos-backdrop {
+    display: none;
+  }
+
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(atmos-print),
+  ::view-transition-new(atmos-print) {
+    animation: none !important;
+  }
+}

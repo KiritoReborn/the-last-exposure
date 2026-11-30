@@ -1,9 +1,7 @@
-# Project story
+# The Last Exposure
 
-**World:** Haunted (haX.baby 404 Hackathon)
+The Forgotten Exchange is an abandoned photo desk where lost addresses arrive as interrupted transmissions. A storm fills the window; then the operator's lamp wakes the desk: ticket, gauges, receiver, rotary dial, cord and a tray for prints that made it through.
 
-The Forgotten Exchange once sent photographs down telephone lines. Your broken address left a picture half received — the lost destination is that unfinished print, waiting on an abandoned switchboard.
+Raise power, ring, dial a line (or 404), patch the plug and pull Print. The receiver develops a photograph and a route home. The unmarked secret jack holds the operator's last exposure; the discoveries tray keeps the prints you uncover. In the logbook, visitors leave a preset phrase for the next person.
 
-You arrive under a red lamp: no page at the path you typed, a damaged photo stalled in the receiver. Drag the plug to a socket, or Tab and Enter. Light runs the cable; brass rollers feed the print; a handwritten note names the real page. One socket has no label. It holds the operator’s last exposure.
-
-Built as plain HTML, CSS, JavaScript, canvas and SVG — no libraries, no build step. Cloudflare Pages serves a root `404.html` that returns a true HTTP 404 with the requested address in the markup, so escape links work with JavaScript off. Self-hosted OFL fonts, public-domain photographs, Poly Haven wood, and a Sound control that stays silent until you ask for the drone.
+The exchange still answers after its service-worker cache is warmed online. English, Hindi and Telugu are available from the language control. It starts silent, offers a visible sound toggle, and skips its opening motion when reduced motion is preferred.
